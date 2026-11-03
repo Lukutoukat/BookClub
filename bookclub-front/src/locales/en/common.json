@@ -17,7 +17,7 @@
         "suggest": "Suggest",
         "switch": "Switch",
         "update": "Update",
-        "manageCycle": "Manage cycle",
+        "createCycle": "Create a cycle",
         "manageClub": "Manage club",
         "deleteClub": "Delete club",
         "loginTab": "Go to login",

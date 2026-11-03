@@ -191,12 +191,12 @@ const SettingsTab = ( {bookclubId, isAdmin } : SettingsTabProps) => {
 						/>	
 					</CardContent>
 					<SectionHeader
-						title={t('club.settings.manageCycle.title')}
-						description={t('club.settings.manageCycle.description')}
+						title={t('club.settings.createCycle.title')}
+						description={t('club.settings.createCycle.description')}
 					/>
 					<CardContent className='card-content'>
 						<Button asChild className="flex-1 min-w-0">
-							<Link to={`/newcycle/${bookclubId}`}>{t('actions.manageCycle', { ns: 'common' })}</Link>
+							<Link to={`/newcycle/${bookclubId}`}>{t('actions.createCycle', { ns: 'common' })}</Link>
 						</Button>
 					</CardContent>
 					<SectionHeader

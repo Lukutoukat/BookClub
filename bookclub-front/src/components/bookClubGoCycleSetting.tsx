@@ -16,7 +16,7 @@ export const bookClubGoCycleSetting = ({ bookclubId }: Props) => {
 			<SectionHeader title={t('club.adminPanelTitle', { ns: 'pages' })} />
 			<div className="flex gap-2 md:gap-4 px-4 sm:px-6 md:px-8">
 				<Button asChild className="flex-1 min-w-0">
-					<Link to={`/newcycle/${bookclubId}`}>{t('actions.manageCycle')}</Link>
+					<Link to={`/newcycle/${bookclubId}`}>{t('actions.createCycle')}</Link>
 				</Button>
 				<Button asChild className="flex-1 min-w-0">
 					<Link to={`/bookclubsettings/${bookclubId}`}>{t('actions.manageClub')}</Link>

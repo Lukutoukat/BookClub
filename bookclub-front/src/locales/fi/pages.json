@@ -157,9 +157,9 @@
                 "deleteQuestion": "Haluatko varmasti poistaa käyttäjän '{{name}}' kerhosta?",
                 "deleteWarning": "Jäsenen poistamista ei voi peruuttaa."
             },
-            "manageCycle": {
-                "title": "Hallitse sykliä",
-                "description": "Voit hallita nykyistä sykliä täältä"
+            "createCycle": {
+                "title": "Luo uusi sykli",
+                "description": "Aloita uusi sykli kirjakerhossasi."
             },
             "manageClub": {
                 "title": "Hallitse kerhoa",

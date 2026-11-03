@@ -156,9 +156,9 @@
                 "deleteQuestion": "Är du säker på att du vill ta bort användaren '{{name}}' från klubben?",
                 "deleteWarning": "När medlemmen har tagits bort kan det inte ångras."
             },
-            "manageCycle": {
-                "title": "Hantera cykel",
-                "description": "Här kan du hantera den aktuella cykeln"
+            "createCycle": {
+                "title": "Skapa en cykel",
+                "description": "Starta en ny cykel för din bokklubb."
             },
             "manageClub": {
                 "title": "Hantera klubb",

@@ -157,9 +157,9 @@
                 "deleteQuestion": "Are you sure you want to remove '{{name}}' from the club?",
                 "deleteWarning": "Once the member is removed, it cannot be undone."
             },
-            "manageCycle": {
-                "title": "Manage Cycle",
-                "description": "You can manage the current cycle from here."
+            "createCycle": {
+                "title": "Create a cycle",
+                "description": "Start a new cycle for your book club."
             },
             "manageClub": {
                 "title": "Manage Club",
