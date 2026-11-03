@@ -158,7 +158,7 @@
                 "deleteWarning": "Once the member is removed, it cannot be undone."
             },
             "createCycle": {
-                "title": "Create a cycle",
+                "title": "Create new cycle",
                 "description": "Start a new cycle for your book club."
             },
             "manageClub": {

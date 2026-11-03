@@ -157,7 +157,7 @@
                 "deleteWarning": "När medlemmen har tagits bort kan det inte ångras."
             },
             "createCycle": {
-                "title": "Skapa en cykel",
+                "title": "Skapa en ny cykel",
                 "description": "Starta en ny cykel för din bokklubb."
             },
             "manageClub": {
