@@ -95,8 +95,7 @@ const HomeTab = ({bookclubId}: HomeTabProps) => {
 					<BookList ref={bookListRef} show="over" cycleId={currentCycle.id}/>
 				</>
 			)}
-		</>
-	)
+		</>)
 }
 
 
@@ -177,44 +176,45 @@ const SettingsTab = ( {bookclubId, isAdmin } : SettingsTabProps) => {
 	return (
 		<>
 			{isAdmin && (
-				<>
-				<Card className="card-base">
-					<SectionHeader 
-						title={t('club.settings.manageMembers.title')}
-						description={t('club.settings.manageMembers.description')}
-					/>
-					<CardContent>
-						<BookclubMemberList 
-							bookclubId={bookclubId}
-							canManageMembers={true}
-							className='member-list'
-						/>	
-					</CardContent>
-					<SectionHeader
-						title={t('club.settings.createCycle.title')}
-						description={t('club.settings.createCycle.description')}
-					/>
-					<CardContent className='card-content'>
-						<Button asChild className="flex-1 min-w-0">
-							<Link to={`/newcycle/${bookclubId}`}>{t('actions.createCycle', { ns: 'common' })}</Link>
-						</Button>
-					</CardContent>
-					<SectionHeader
-						title={t('club.settings.manageClub.title')}
-						description={t('club.settings.manageClub.description')}
-					/>
-					<CardContent className="card-content">
-						<ButtonDialog
-							buttonText={t('actions.deleteClub', { ns: 'common' })}
-							buttonOnClick={handleDeletion}
-							alertDialogDescription={t('club.settings.deleteWarning')}
-							alertDialogContinueText={t('actions.delete', { ns: 'common' })}
-							alertDialogText={t('club.settings.deleteQuestion')}
+				<div className="grid w-full grid-cols-1 items-start gap-6 2xl:grid-cols-2">
+					<div className="flex flex-col gap-6">
+						<Card className="settings-card">
+							<SectionHeader
+								title={t('club.settings.createCycle.title')}
+								description={t('club.settings.createCycle.description')}
+							/>
+							<CardContent className="card-content">
+								<Button asChild className="flex-1 min-w-0">
+									<Link to={`/newcycle/${bookclubId}`}>{t('actions.createCycle', { ns: 'common' })}</Link>
+								</Button>
+							</CardContent>
+						</Card>
+						<Card className="settings-card">
+							<SectionHeader
+								title={t('club.settings.manageClub.title')}
+								description={t('club.settings.manageClub.description')}
+							/>
+							<CardContent className="card-content">
+								<ButtonDialog
+									buttonText={t('actions.deleteClub', { ns: 'common' })}
+									buttonOnClick={handleDeletion}
+									alertDialogDescription={t('club.settings.deleteWarning')}
+									alertDialogContinueText={t('actions.delete', { ns: 'common' })}
+									alertDialogText={t('club.settings.deleteQuestion')}
+								/>
+							</CardContent>
+						</Card>
+					</div>
+					<Card className="settings-card">
+						<SectionHeader
+							title={t('club.settings.manageMembers.title')}
+							description={t('club.settings.manageMembers.description')}
 						/>
-					</CardContent>
-				</Card>
-				<br/>
-				</>
+						<CardContent>
+							<BookclubMemberList bookclubId={bookclubId} canManageMembers={true} className="member-list" />
+						</CardContent>
+					</Card>
+				</div>
 			)}
 			{!isAdmin && (
 				<Card>
