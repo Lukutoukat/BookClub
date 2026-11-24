@@ -36,6 +36,7 @@ const userExtractor = async (req: Request, res: Response, next: NextFunction) =>
     }
     next()
   } catch (err) {
+    console.error('Auth error:', err)
     if (err instanceof Error && err.name === 'TokenExpiredError') {
       return res.status(401).json({ error: 'token expired' })
     }

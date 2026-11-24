@@ -10,9 +10,10 @@ import CycleItem from './CycleItem'
 
 type Props = {
 	bookclubId: string
+	canEditCycles?: boolean
 }
 
-const CycleHistoryList = ({ bookclubId }: Props) => {
+const CycleHistoryList = ({ bookclubId, canEditCycles = false }: Props) => {
 	const { t } = useTranslation()
 	const [cycles, setCycles] = useState<CycleFields[]>([])
 	const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -44,7 +45,7 @@ const CycleHistoryList = ({ bookclubId }: Props) => {
 			<CardContent className="card-content">
 				<div className="space-y-3">
 					{cycles.map((cycle) => (
-						<CycleItem key={cycle.id} cycle={cycle} />
+						<CycleItem key={cycle.id} cycle={cycle} canEdit={canEditCycles} />
 					))}
 				</div>
 				<ErrorMessageDisplay message={errorMessage as string} remove={removeErrorMessage} />

@@ -15,6 +15,13 @@ jest.mock('../db.ts', () => ({
             findFirst: jest.fn(),
             update: jest.fn()
         },
+        bookProposed: {
+            findMany: jest.fn()
+        },
+        bookVoted: {
+            deleteMany: jest.fn()
+        },
+        $transaction: jest.fn(),
         user: {
             findUnique: jest.fn()
         }
@@ -64,6 +71,7 @@ const authHeaders = () => {
 describe('/api/cycles', () => {
     beforeEach(() => {
         jest.clearAllMocks()
+        ;(prisma.$transaction as jest.Mock).mockImplementation((callback) => callback(prisma))
         jest.spyOn(console, 'error').mockImplementation(() => {
         })
         process.env.SECRET = 'testsecret'
@@ -98,14 +106,36 @@ describe('/api/cycles', () => {
             expect(prisma.cycle.create).toHaveBeenCalledWith({
                 data: {
                     bookclub_id: '1',
-                    proposalEnd: '2026-06-30',
-                    votingEnd: '2026-07-01',
+                    proposalEnd: new Date('2026-06-30'),
+                    votingEnd: new Date('2026-07-01'),
                     votingSystem: 'binary'
                 }
             })
 
             expect(response.status).toBe(200)
             expect(response.body).toEqual(mockCycle)
+        })
+
+        it('requires club ID and both phase dates', async () => {
+            const response = await request(app)
+                .post('/api/cycles')
+                .set(authHeaders())
+                .send({bookclub_id: '1'})
+
+            expect(response.status).toBe(400)
+            expect(response.body).toEqual({error: 'bookclub_id, proposalEnd, and votingEnd are required!'})
+            expect(prisma.cycle.create).not.toHaveBeenCalled()
+        })
+
+        it('rejects invalid or reversed phase dates on creation', async () => {
+            for (const payload of [
+                {...mockCycle, proposalEnd: 'not-a-date'},
+                {...mockCycle, proposalEnd: '2026-07-02', votingEnd: '2026-07-01'}
+            ]) {
+                const response = await request(app).post('/api/cycles').set(authHeaders()).send(payload)
+                expect(response.status).toBe(400)
+            }
+            expect(prisma.cycle.create).not.toHaveBeenCalled()
         })
 
         it('returns 500 if create fails', async () => {
@@ -128,7 +158,9 @@ describe('/api/cycles', () => {
             ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue(null)
 
             const response = await request(app).post('/api/cycles').set(authHeaders()).send({
-                bookclub_id: '2'
+                bookclub_id: '2',
+                proposalEnd: '2026-06-30',
+                votingEnd: '2026-07-01'
             })
 
             expect(prisma.bookClubMembers.findFirst).toHaveBeenCalledTimes(1)
@@ -152,7 +184,9 @@ describe('/api/cycles', () => {
             })
 
             const response = await request(app).post('/api/cycles').set(authHeaders()).send({
-                bookclub_id: '3'
+                bookclub_id: '3',
+                proposalEnd: '2026-06-30',
+                votingEnd: '2026-07-01'
             })
 
             expect(prisma.bookClubMembers.findFirst).toHaveBeenCalledTimes(1)
@@ -198,13 +232,13 @@ describe('/api/cycles', () => {
             const response = await request(app)
                 .post('/api/cycles')
                 .set(authHeaders())
-                .send({bookclub_id: '1', votingSystem: 'three-level'})
+                .send({...mockCycle, votingSystem: 'three-level'})
 
             expect(response.status).toBe(200)
             expect(prisma.cycle.create).toHaveBeenCalledTimes(1)
         })
 
-        it('accepts missing voting system', async () => {
+        it('accepts missing voting system when required dates are provided', async () => {
             ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
                 user_role: 0
             })
@@ -213,7 +247,7 @@ describe('/api/cycles', () => {
             const response = await request(app)
                 .post('/api/cycles')
                 .set(authHeaders())
-                .send({bookclub_id: '1'})
+                .send({bookclub_id: '1', proposalEnd: '2026-06-30', votingEnd: '2026-07-01'})
 
             expect(response.status).toBe(200)
             expect(prisma.cycle.create).toHaveBeenCalledTimes(1)
@@ -337,8 +371,8 @@ describe('/api/cycles', () => {
             expect(prisma.cycle.update).toHaveBeenCalledWith({
                 where: {id: '1'},
                 data: {
-                    proposalEnd: '2026-06-30',
-                    votingEnd: '2026-07-01'
+                    proposalEnd: new Date('2026-06-30'),
+                    votingEnd: new Date('2026-07-01')
                 }
             })
         })
@@ -355,7 +389,7 @@ describe('/api/cycles', () => {
 
             expect(prisma.cycle.update).toHaveBeenCalledWith({
                 where: {id: '1'},
-                data: {proposalEnd: '2026-06-30'}
+                data: {proposalEnd: new Date('2026-06-30')}
             })
         })
 
@@ -371,23 +405,85 @@ describe('/api/cycles', () => {
 
             expect(prisma.cycle.update).toHaveBeenCalledWith({
                 where: {id: '1'},
-                data: {votingEnd: '2026-07-01'}
+                data: {votingEnd: new Date('2026-07-01')}
             })
         })
 
-        it('updates with empty data when no dates are provided', async () => {
-            ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue(existingCycle)
-            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({user_role: 0})
-            ;(prisma.cycle.update as jest.Mock).mockResolvedValue(existingCycle)
-
-            await request(app)
+        it('rejects empty updates', async () => {
+            const response = await request(app)
                 .put('/api/cycles/1')
                 .set(authHeaders())
                 .send({})
 
+            expect(response.status).toBe(400)
+            expect(response.body).toEqual({error: 'At least one cycle field must be provided!'})
+            expect(prisma.cycle.update).not.toHaveBeenCalled()
+        })
+
+        it('rejects invalid date values', async () => {
+            const response = await request(app)
+                .put('/api/cycles/1')
+                .set(authHeaders())
+                .send({proposalEnd: 'not-a-date'})
+
+            expect(response.status).toBe(400)
+            expect(response.body).toEqual({error: 'Invalid cycle date!'})
+            expect(prisma.cycle.findUnique).toHaveBeenCalledWith({where: {id: '1'}})
+        })
+
+        it('rejects dates where voting ends before proposal ends', async () => {
+            ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue(existingCycle)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({user_role: 0})
+
+            const response = await request(app)
+                .put('/api/cycles/1')
+                .set(authHeaders())
+                .send({proposalEnd: '2026-07-10', votingEnd: '2026-07-09'})
+
+            expect(response.status).toBe(400)
+            expect(response.body).toEqual({error: 'Voting end must be after proposal end!'})
+            expect(prisma.cycle.findUnique).toHaveBeenCalledWith({where: {id: '1'}})
+            expect(prisma.cycle.update).not.toHaveBeenCalled()
+        })
+
+        it('preserves votes when only cycle dates change', async () => {
+            ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue(existingCycle)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({user_role: 0})
+            ;(prisma.cycle.update as jest.Mock).mockResolvedValue(existingCycle)
+
+            const response = await request(app)
+                .put('/api/cycles/1')
+                .set(authHeaders())
+                .send({proposalEnd: '2026-06-30'})
+
+            expect(response.status).toBe(200)
+            expect(prisma.bookVoted.deleteMany).not.toHaveBeenCalled()
+        })
+
+        it('clears cycle votes when voting system changes', async () => {
+            ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({
+                ...existingCycle,
+                votingSystem: 'three-level'
+            })
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({user_role: 0})
+            ;(prisma.bookProposed.findMany as jest.Mock).mockResolvedValue([{id: 'proposal-1'}, {id: 'proposal-2'}])
+            ;(prisma.cycle.update as jest.Mock).mockResolvedValue({
+                ...existingCycle,
+                votingSystem: 'binary'
+            })
+
+            const response = await request(app)
+                .put('/api/cycles/1')
+                .set(authHeaders())
+                .send({votingSystem: 'binary'})
+
+            expect(response.status).toBe(200)
+            expect(prisma.bookVoted.deleteMany).toHaveBeenCalledWith({
+                where: {proposal_id: {in: ['proposal-1', 'proposal-2']}}
+            })
             expect(prisma.cycle.update).toHaveBeenCalledWith({
                 where: {id: '1'},
-                data: {}
+                data: {votingSystem: 'binary'}
             })
         })
 
@@ -397,7 +493,7 @@ describe('/api/cycles', () => {
             const response = await request(app)
                 .put('/api/cycles/999')
                 .set(authHeaders())
-                .send({})
+                .send({proposalEnd: '2026-06-30'})
 
             expect(response.status).toBe(404)
             expect(response.body).toEqual({error: 'Cycle not found'})
@@ -411,7 +507,7 @@ describe('/api/cycles', () => {
             const response = await request(app)
                 .put('/api/cycles/1')
                 .set(authHeaders())
-                .send({})
+                .send({proposalEnd: '2026-06-30'})
 
             expect(response.status).toBe(400)
             expect(response.body).toEqual({error: 'User is not member of book club!'})
@@ -425,7 +521,7 @@ describe('/api/cycles', () => {
             const response = await request(app)
                 .put('/api/cycles/1')
                 .set(authHeaders())
-                .send({})
+                .send({proposalEnd: '2026-06-30'})
 
             expect(response.status).toBe(403)
             expect(response.body).toEqual({error: 'User is not admin of book club!'})
@@ -438,7 +534,7 @@ describe('/api/cycles', () => {
             const response = await request(app)
                 .put('/api/cycles/1')
                 .set(authHeaders())
-                .send({})
+                .send({proposalEnd: '2026-06-30'})
 
             expect(response.status).toBe(500)
             expect(response.body).toEqual({error: 'database error'})
@@ -452,7 +548,7 @@ describe('/api/cycles', () => {
             const response = await request(app)
                 .put('/api/cycles/1')
                 .set(authHeaders())
-                .send({})
+                .send({proposalEnd: '2026-06-30'})
 
             expect(response.status).toBe(500)
             expect(response.body).toEqual({error: 'database error'})

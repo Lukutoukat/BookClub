@@ -54,6 +54,13 @@ const renderRangeEditor = (range: DateRange | undefined, setDateRange = vi.fn())
 		</RangeCalendarComponent>
 	)
 
+const renderRangeEditorAllowingPastDates = (range: DateRange | undefined, setDateRange = vi.fn()) =>
+	render(
+		<RangeCalendarComponent dateRange={range} setDateRange={setDateRange} allowPastDates>
+			<button type="button">Save cycle</button>
+		</RangeCalendarComponent>
+	)
+
 describe('RangeCalendarComponent', () => {
 	it('opens a single-date calendar from the suggestions end box', async () => {
 		const user = userEvent.setup()
@@ -127,6 +134,16 @@ describe('RangeCalendarComponent', () => {
 
 		await user.click(screen.getByRole('button', { name: /voting phase ends/i }))
 		expect(screen.getByTestId('march-date-disabled').textContent).toBe('false')
+	})
+
+	it('allows past dates when editing an existing cycle', async () => {
+		const user = userEvent.setup()
+		renderRangeEditorAllowingPastDates(
+			{ from: new Date('2030-03-05T12:00:00'), to: new Date('2030-03-20T12:00:00') }
+		)
+
+		await user.click(screen.getByRole('button', { name: /suggestion phase ends/i }))
+		expect(screen.getByTestId('past-date-disabled').textContent).toBe('false')
 	})
 
 	it('rejects a voting end date before the suggestion phase ends', async () => {

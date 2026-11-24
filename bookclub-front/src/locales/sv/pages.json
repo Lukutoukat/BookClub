@@ -119,6 +119,15 @@
         "binary": "Binärt",
         "threeLevelDescription": "Tre-nivå röstningssystem: Varje medlem betygsätter hur villig de är att läsa varje föreslagen bok: vill läsa, kan tänka sig att läsa eller vill inte läsa. Röstningssystemet kan inte ändras efter att cykeln har skapats.",
         "binaryDescription": "Binärt röstningssystem: Varje medlem kan rösta för eller emot varje föreslagen bok. Röstningssystemet kan inte ändras efter att cykeln har skapats.",
+        "edit": {
+            "title": "Redigera cykel",
+            "description": "Ändra fasernas tidsfrister eller röstningssystem.",
+            "invalidDates": "Ange tidsfrister för båda faserna.",
+            "invalidOrder": "Omröstningen måste sluta efter förslagsfasen.",
+            "votingSystemChangeTitle": "Ändra röstningssystem?",
+            "votingSystemChangeWarning": "Om du ändrar röstningssystemet tas alla röster för den här cykeln bort. Detta kan inte ångras.",
+            "confirmVotingSystemChange": "Byt system och ta bort röster"
+        },
         "date": {
             "suggestEndTitle": "Förslagsfasen slutar",
             "votingEndTitle": "Omrötsningsfasen slutar",

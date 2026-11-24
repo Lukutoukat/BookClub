@@ -120,6 +120,15 @@
         "binary": "Binary",
         "threeLevelDescription": "Three-level voting system: Each member rates how willing they are to read each proposed book: want to read, could read, or do not want to read. The voting system cannot be changed after the cycle is created.",
         "binaryDescription": "Binary voting system: Each member can vote for or against each proposed book. The voting system cannot be changed after the cycle is created.",
+        "edit": {
+            "title": "Edit cycle",
+            "description": "Change phase deadlines or voting system.",
+            "invalidDates": "Enter both phase deadlines.",
+            "invalidOrder": "Voting must end after the suggestion phase.",
+            "votingSystemChangeTitle": "Change voting system?",
+            "votingSystemChangeWarning": "Changing the voting system deletes all votes for this cycle. This cannot be undone.",
+            "confirmVotingSystemChange": "Change system and clear votes"
+        },
         "date": {
             "suggestEndTitle": "Suggestion phase ends",
             "votingEndTitle": "Voting phase ends",

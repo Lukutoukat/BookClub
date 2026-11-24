@@ -131,12 +131,13 @@ const MembersTab = ( {bookclubId} : MembersTabProps ) => {
  */
 interface HistoryTabProps {
 	bookclubId: string
+	isAdmin: boolean
 }
 
-const HistoryTab = ( {bookclubId } : HistoryTabProps) => {
+const HistoryTab = ( {bookclubId, isAdmin } : HistoryTabProps) => {
 	return (
 		<>
-			<CycleHistoryList bookclubId={bookclubId}/>
+			<CycleHistoryList bookclubId={bookclubId} canEditCycles={isAdmin} />
 		</>
 	)
 }
@@ -316,7 +317,7 @@ const BookclubPage = () => {
 			{
 				id: 'history',
 				label: t('club.tabs.history'),
-				content: <HistoryTab bookclubId={bookclubId}/>
+				content: <HistoryTab bookclubId={bookclubId} isAdmin={isAdmin} />
 			},
 			{
 				id: 'settings',

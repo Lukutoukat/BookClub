@@ -13,7 +13,7 @@
     "coverage": "jest --coverage",
     "format": "prettier --write .",
     "lint": "eslint .",
-    "start": "node index.ts",  
+    "start": "node index.ts",
     "dev": "npx prisma generate && concurrently \"tsc --watch\" \"node --watch index.ts\""
   },
   "dependencies": {
@@ -31,7 +31,8 @@
     "pg": "^8.20.0",
     "prisma": "^6.19.3",
     "qs": "^6.15.2",
-    "typescript-eslint": "^8.59.3"
+    "typescript-eslint": "^8.59.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@jest/globals": "^30.4.1",

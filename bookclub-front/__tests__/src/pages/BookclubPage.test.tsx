@@ -69,7 +69,9 @@ vi.mock('@/components/bookClubGoCycleSetting', () => ({
 }))
 
 vi.mock('@/components/CycleHistoryList', () => ({
-    default: () => <div>Cycle history</div>,
+    default: ({canEditCycles}: {canEditCycles?: boolean}) => (
+        <div data-testid="cycle-history" data-can-edit={String(Boolean(canEditCycles))}>Cycle history</div>
+    ),
 }))
 
 vi.mock('@/components/ButtonDialog', () => ({
@@ -190,6 +192,19 @@ describe('BookclubPage', () => {
         await user.click(screen.getByRole('tab', {name: 'History'}))
 
         expect(await screen.findByText('Cycle history')).toBeInTheDocument()
+    })
+
+    it('enables cycle editing in history for club admins', async () => {
+        vi.mocked(cycleService.getLatestCycle).mockResolvedValue({ id: 1, phase: 'proposal' } as any)
+        vi.mocked(bookclubmembersService.get).mockResolvedValue([
+            {bookclub_id: BOOKCLUB_ID, user_role: 0}
+        ] as any)
+
+        const user = userEvent.setup()
+        render(<BookclubPage />)
+        await user.click(screen.getByRole('tab', {name: 'History'}))
+
+        expect(await screen.findByTestId('cycle-history')).toHaveAttribute('data-can-edit', 'true')
     })
 
     it('renders the Settings tab when selected', async () => {

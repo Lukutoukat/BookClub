@@ -23,16 +23,17 @@ export interface CycleWithStatus {
 
 export type Cycle = CycleFields
 export type CreateCycle = Omit<CycleFields, 'id'>
+export type UpdateCycle = Pick<CycleFields, 'proposalEnd' | 'votingEnd' | 'votingSystem'>
 
 const getClubCycles = (bookclubId: string) => {
 	return axios
-		.get<Cycle[]>(`${baseUrl}/${bookclubId}`)
+		.get<Cycle[]>(`${baseUrl}/${bookclubId}`,getAuthConfig())
 		.then((res) => res.data)
 }
 
 const getLatestCycle = (bookclubId: string) => {
 	return axios
-		.get<CycleWithStatus | null>(`${baseUrl}/latest/${bookclubId}`)
+		.get<CycleWithStatus | null>(`${baseUrl}/latest/${bookclubId}`,getAuthConfig())
 		.then((res) => {
 			const cycle = res.data
 			if (!cycle) {
@@ -54,7 +55,7 @@ const getLatestCycle = (bookclubId: string) => {
 
 const endLatestCyclePhase = (bookclubId: string) => {
 	return axios
-		.get<CycleWithStatus>(`${baseUrl}/latest/${bookclubId}`)
+		.get<CycleWithStatus>(`${baseUrl}/latest/${bookclubId}`,getAuthConfig())
 		.then((res) => {
 			const cycle = res.data
 			const now = new Date()
@@ -91,4 +92,10 @@ const create = (cycle: CreateCycle) => {
 		.then((res) => res.data)
 }
 
-export default { create, getLatestCycle, endLatestCyclePhase, getClubCycles }
+const update = (cycleId: string, changes: UpdateCycle) => {
+	return axios
+		.put<Cycle>(`${baseUrl}/${cycleId}`, changes, getAuthConfig())
+		.then((res) => res.data)
+}
+
+export default { create, update, getLatestCycle, endLatestCyclePhase, getClubCycles }

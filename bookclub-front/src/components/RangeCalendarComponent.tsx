@@ -17,9 +17,10 @@ type Props = {
 	dateRange: DateRange | undefined
 	setDateRange: (range: DateRange | undefined) => void
 	children: React.ReactNode
+	allowPastDates?: boolean
 }
 
-export const RangeCalendarComponent = ({ dateRange, setDateRange, children }: Props) => {
+export const RangeCalendarComponent = ({ dateRange, setDateRange, children, allowPastDates = false }: Props) => {
 	const formatTimeValue = (date: Date | undefined) => {
 		if (!date) return '12:00'
 		return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
@@ -136,7 +137,7 @@ export const RangeCalendarComponent = ({ dateRange, setDateRange, children }: Pr
 												defaultMonth={dateRange?.from ?? new Date()}
 												onSelect={handleSuggestionsDateSelect}
 												numberOfMonths={1}
-												disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0)) || (dateRange?.to !== undefined && applyTimeToDate(date, startTime) >= dateRange.to)}
+												disabled={(date) => (!allowPastDates && date < new Date(new Date().setHours(0, 0, 0, 0))) || (dateRange?.to !== undefined && applyTimeToDate(date, startTime) >= dateRange.to)}
 											/>
 										</PopoverContent>
 									</Popover>
@@ -174,7 +175,7 @@ export const RangeCalendarComponent = ({ dateRange, setDateRange, children }: Pr
 												defaultMonth={dateRange?.to ?? dateRange?.from ?? new Date()}
 												onSelect={handleVotingDateSelect}
 												numberOfMonths={1}
-												disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0)) || (dateRange?.from !== undefined && applyTimeToDate(date, endTime) <= dateRange.from)}
+												disabled={(date) => (!allowPastDates && date < new Date(new Date().setHours(0, 0, 0, 0))) || (dateRange?.from !== undefined && applyTimeToDate(date, endTime) <= dateRange.from)}
 											/>
 										</PopoverContent>
 									</Popover>

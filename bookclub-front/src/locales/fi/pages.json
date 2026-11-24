@@ -120,6 +120,15 @@
         "binary": "Binäärinen",
         "threeLevelDescription": "Kolmitasoinen äänestysjärjestelmä: Jokainen jäsen arvostelee, kuinka halukas hän on lukemaan jokaisen ehdotetun kirjan: haluaa lukea, voisi lukea tai ei halua lukea. Äänestysjärjestelmää ei voi muuttaa kierroksen luomisen jälkeen.",
         "binaryDescription": "Binäärinen äänestysjärjestelmä: Jokainen jäsen voi äänestää jokaisesta ehdotetusta kirjasta puolesta tai vastaan. Äänestysjärjestelmää ei voi muuttaa kierroksen luomisen jälkeen.",
+        "edit": {
+            "title": "Muokkaa lukukierrosta",
+            "description": "Muuta vaiheiden määräaikoja tai äänestysjärjestelmää.",
+            "invalidDates": "Anna molempien vaiheiden määräajat.",
+            "invalidOrder": "Äänestyksen on päätyttävä ehdotusvaiheen jälkeen.",
+            "votingSystemChangeTitle": "Vaihda äänestysjärjestelmää?",
+            "votingSystemChangeWarning": "Äänestysjärjestelmän vaihtaminen poistaa kaikki tämän kierroksen äänet. Tätä ei voi kumota.",
+            "confirmVotingSystemChange": "Vaihda järjestelmä ja poista äänet"
+        },
         "date": {
             "suggestEndTitle": "Ehdotusvaihe päättyy",
             "votingEndTitle": "Äänestysvaihe päättyy",

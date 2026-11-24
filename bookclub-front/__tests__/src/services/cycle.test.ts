@@ -166,3 +166,23 @@ test('create returns created cycle', async () => {
 
 	expect(result).toEqual(mockCycle)
 })
+
+test('update sends cycle changes to the cycle endpoint', async () => {
+	const updatedCycle = {
+		...mockCycle,
+		proposalEnd: new Date('2026-01-20T12:00:00Z'),
+		votingEnd: new Date('2026-01-30T12:00:00Z'),
+		votingSystem: 'binary'
+	}
+	mockedAxios.put.mockResolvedValue({ data: updatedCycle })
+
+	const changes = {
+		proposalEnd: updatedCycle.proposalEnd,
+		votingEnd: updatedCycle.votingEnd,
+		votingSystem: updatedCycle.votingSystem
+	}
+	const result = await cycle.update('1', changes)
+
+	expect(mockedAxios.put).toHaveBeenCalledWith('/api/cycles/1', changes, expect.any(Object))
+	expect(result).toEqual(updatedCycle)
+})
