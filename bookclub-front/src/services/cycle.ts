@@ -55,33 +55,42 @@ const getLatestCycle = (bookclubId: string) => {
 
 const endLatestCyclePhase = (bookclubId: string) => {
 	return axios
-		.get<CycleWithStatus>(`${baseUrl}/latest/${bookclubId}`,getAuthConfig())
+		.get<CycleWithStatus[]>(`${baseUrl}/latest/${bookclubId}`,getAuthConfig())
 		.then((res) => {
-			const cycle = res.data
+			const cycle = res.data[0]
 			const now = new Date()
 
-			// Determine current phase
-			let phase = 'proposal'
-			if (cycle.proposalEnd && new Date(cycle.proposalEnd) < now) {
-				phase = 'voting'
-			}
-			if (cycle.votingEnd && new Date(cycle.votingEnd) < now) {
-				phase = 'over'
+			console.log(cycle)
+
+			const proposalEnd = cycle.proposalEnd ? new Date(cycle.proposalEnd) : null
+			const votingEnd = cycle.votingEnd ? new Date(cycle.votingEnd) : null
+
+			const phase =
+			votingEnd && votingEnd < now
+				? 'over'
+				: proposalEnd && proposalEnd < now
+				? 'voting'
+				: 'proposal'
+
+			const payload =
+			phase === 'proposal' && proposalEnd && proposalEnd > now
+				? { proposalEnd: now }
+				: phase === 'voting' && votingEnd && votingEnd > now
+				? { votingEnd: now }
+				: null
+
+			console.log('endPhase check:', { phase, proposalEnd, votingEnd, now, payload })
+			if (!payload) {
+			return
 			}
 
-			if (phase == 'proposal' && cycle.proposalEnd && new Date(cycle.proposalEnd) > now) {
-				return axios
-					.put<Cycle>(`${baseUrl}/${cycle.id}`, { proposalEnd: now }, getAuthConfig())
-					.then((res) => res.data)
-			}
+			const { data } = axios.put<Cycle>(
+			`${baseUrl}/${cycle.id}`,
+			payload,
+			getAuthConfig()
+			)
 
-			if (phase == 'voting' && cycle.votingEnd && new Date(cycle.votingEnd) > now) {
-				return axios
-					.put<Cycle>(`${baseUrl}/${cycle.id}`, { votingEnd: now }, getAuthConfig())
-					.then((res) => res.data)
-			}
-
-			return cycle
+			return data
 		}
 	)
 }

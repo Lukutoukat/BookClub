@@ -61,14 +61,11 @@ export async function createCycle(newCycle: newCycle): Promise<Cycle> {
   });
 }
 
-export async function getCyclesByBookclub(bookclubId: string, userId: string, limit: number | undefined) {
-  const member = await prisma.bookClubMembers.findFirst({
-    where: { bookclub_id: bookclubId, user_id: userId },
-    select: { id: true }
-  })
-  if (!member) {
-    return null
-  }
+export async function getCyclesByBookclub(
+  bookclubId: string,
+  _userId: string | undefined,
+  limit: number | undefined
+) {
   return prisma.cycle.findMany({
     take: limit,
     where: {
@@ -82,7 +79,7 @@ export async function getCyclesByBookclub(bookclubId: string, userId: string, li
 
 export async function updateCycle(
   id: string,
-  userId: string,
+  _userId: string | undefined,
   updateData: unknown
 ) {
   const parsed = updateCycleSchema.safeParse(updateData)
@@ -111,22 +108,6 @@ export async function updateCycle(
 
   if (!cycle) {
     return { error: 'Cycle not found', status: 404 as const }
-  }
-
-  const result = await prisma.bookClubMembers.findFirst({
-    where: {
-      bookclub_id: cycle.bookclub_id,
-      user_id: userId
-    },
-    select: { user_role: true }
-  })
-
-  if (!result) {
-    return { error: 'User is not member of book club!', status: 400 as const }
-  }
-
-  if (result.user_role !== 0) {
-    return { error: 'User is not admin of book club!', status: 403 as const }
   }
 
   const nextProposalEnd = proposalEnd ?? new Date(cycle.proposalEnd)

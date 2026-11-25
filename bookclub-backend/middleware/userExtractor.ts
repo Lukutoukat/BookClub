@@ -1,40 +1,37 @@
 import { type Request, type Response, type NextFunction } from 'express'
-import { prisma } from '../db.ts'
-
 import jwt, { type JwtPayload } from 'jsonwebtoken'
-
-// interface User {
-//   id?: string,
-//   email: string,
-//   name: string,
-//   password?: string,
-//   password_hash?: string
-// }
+import { prisma } from '../db.ts'
 
 interface TokenPayload extends JwtPayload {
   id: string
 }
+
 const userExtractor = async (req: Request, res: Response, next: NextFunction) => {
+  if (!process.env.SECRET) {
+    console.error('Auth config error: SECRET environment variable is missing')
+    return res.status(500).json({ error: 'server configuration error' })
+  }
+
+  if (!req.token) {
+    return res.status(401).json({ error: 'token missing' })
+  }
+
   try {
-    if (!req.token) {
-      throw new Error('token missing')
+    const decoded = jwt.verify(req.token, process.env.SECRET)
+    if (typeof decoded !== 'object' || decoded === null || typeof (decoded as TokenPayload).id !== 'string') {
+      return res.status(401).json({ error: 'invalid token' })
     }
-    if (!process.env.SECRET) {
-      throw new Error('variable missing')
-    }
-    const decodedToken = jwt.verify(req.token, process.env.SECRET) as TokenPayload
-    console.log('token verified')
+
     const user = await prisma.user.findUnique({
-      where: {
-        id: decodedToken.id
-      }
+      where: { id: (decoded as TokenPayload).id }
     })
+
     if (!user) {
-      req.user = undefined
-    } else {
-      req.user = user
+      return res.status(401).json({ error: 'user not found' })
     }
-    next()
+
+    req.user = user
+    return next()
   } catch (err) {
     console.error('Auth error:', err)
     if (err instanceof Error && err.name === 'TokenExpiredError') {
@@ -42,7 +39,6 @@ const userExtractor = async (req: Request, res: Response, next: NextFunction) =>
     }
     return res.status(401).json({ error: 'invalid token' })
   }
-  return
 }
 
 export default userExtractor
