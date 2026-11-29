@@ -17,6 +17,7 @@ import ClubSettingsPage from './pages/BookClubSettingsPage'
 import { NotificationProvider } from './context/NotificationContext'
 import { BottomDescription } from './components/BottomDescription'
 import {AppProvider} from "@/context/AppContext.tsx";
+import { PageFooter } from './components/PageFooter'
 
 
 const App = () => {
@@ -53,7 +54,7 @@ const App = () => {
 									<Route path="*" element={<Navigate to="/login" replace />} />
 									<Route path="/passwordreset" element={<PasswordResetPage />} />
 								</Routes>
-								<BottomDescription />
+								<PageFooter />
 							</NotificationProvider>
 						</AppProvider>
 					</PageLayout>
@@ -80,7 +81,7 @@ const App = () => {
 								<Route path="*" element={<Navigate to="/home" replace />} />
 								<Route path="bookclubsettings/:bookclubId" element={<ClubSettingsPage />} />
 							</Routes>
-							<BottomDescription />
+							<PageFooter />
 						</NotificationProvider>
 					</AppProvider>
 				</PageLayout>
