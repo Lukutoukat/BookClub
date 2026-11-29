@@ -15,7 +15,6 @@ import { useEffect, useState } from 'react'
 import loginService, { type LoggedInUser } from './services/login'
 import ClubSettingsPage from './pages/BookClubSettingsPage'
 import { NotificationProvider } from './context/NotificationContext'
-import { BottomDescription } from './components/BottomDescription'
 import {AppProvider} from "@/context/AppContext.tsx";
 import { PageFooter } from './components/PageFooter'
 
