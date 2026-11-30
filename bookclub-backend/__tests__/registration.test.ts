@@ -14,7 +14,7 @@ import * as userService from '../services/userService.ts'
 const isExistingUser = userService.isExistingUser as jest.Mock
 const registerUser = userService.registerUser as jest.Mock
 
-const validUser = {email: 'a@b.com', name: 'Alice', password: 'secret1'}
+const validUser = {email: 'a@b.com', name: 'Alice', password: 'secretsecret'}
 
 describe('POST /api/users', () => {
     beforeEach(() => {
@@ -49,7 +49,7 @@ describe('POST /api/users', () => {
 
     it.each([
         ['invalid email', {...validUser, email: 'nope'}],
-        ['short password', {...validUser, password: 'x'}],
+        ['short password', {...validUser, password: 'secret'}],
         ['missing name', {...validUser, name: undefined}],
     ])('rejects %s before touching any service', async (_label, body) => {
         const res = await request(app).post('/api/users').send(body)
