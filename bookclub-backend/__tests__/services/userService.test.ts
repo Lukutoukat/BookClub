@@ -5,7 +5,7 @@ import {userCreationRequestSchema as schema, isExistingUser, registerUser} from 
 jest.mock('../../db.ts', () => ({prisma: {user: {findFirst: jest.fn(), create: jest.fn()}}}))
 jest.mock('bcrypt')
 
-const user = {email: 'a@b.com', name: 'Alice', password: 'secret1'}
+const user = {email: 'a@b.com', name: 'Alice', password: 'secretsecret'}
 const findFirst = prisma.user.findFirst as jest.Mock
 const create = prisma.user.create as jest.Mock
 

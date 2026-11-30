@@ -81,7 +81,7 @@ describe('RegistrationForm', () => {
 			render(<RegistrationForm/>)
 			const passwordInput = screen.getByLabelText('Password') as HTMLInputElement
 
-			expect(passwordInput.title).toContain('at least 6 characters')
+			expect(passwordInput.title).toContain('at least 10 characters')
 		})
 	})
 
