@@ -19,7 +19,7 @@
             "registration": {
                 "failed": "Rekisteröinti epäonnistui.",
                 "invalid_email": "Virheellinen sähköpostiosoite",
-                "password_too_short": "Salasana on liian lyhyt (vähintään 6 merkkiä).",
+                "password_too_short": "Salasana on liian lyhyt (vähintään 10 merkkiä).",
                 "existing_user": "Käyttäjä tällä osoitteella tai nimellä on jo olemassa."
             },
             "registrationFailed": "Rekisteröinti epäonnistui.",

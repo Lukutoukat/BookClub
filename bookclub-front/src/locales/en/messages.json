@@ -19,7 +19,7 @@
             "registration": {
                 "failed": "Registration failed.",
                 "invalid_email": "Invalid email",
-                "password_too_short": "Password is too short (6 characters required).",
+                "password_too_short": "Password is too short (10 characters required).",
                 "existing_user": "A user with this email or name already exists."
             },
             "registrationFailed": "Registration failed.",

@@ -6,7 +6,7 @@ import bcrypt from "bcrypt";
 export const userCreationRequestSchema = z.object({
     email: z.email("invalid_email"),
     name: z.string("invalid_name"),
-    password: z.string("invalid_password").min(6, "password_too_short")
+    password: z.string("invalid_password").min(10, "password_too_short")
 }, "invalid_request")
 
 export type UserCreationRequest = z.infer<typeof userCreationRequestSchema>
