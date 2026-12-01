@@ -1,6 +1,6 @@
 import { useState, useEffect, type ChangeEvent, type SubmitEventHandler } from 'react'
 
-import bookService, { type CreateBook, type Book, type BookFields } from '@/services/books'
+import bookService from '@/services/books'
 import { isValidISBN, cleanISBN } from '@/lib/isbnValidator'
 import { useTranslation } from 'react-i18next'
 
@@ -13,6 +13,7 @@ import { SectionHeader } from './SectionHeader'
 import { useNotification } from '@/context/NotificationContext'
 import { HelmetBookSearch } from './HelmetBookSearch'
 import { getPageCount, getPrimaryAuthor, type FinnaBook } from '@/services/finna'
+import type {Book, BookFields, CreateSavedBook} from "@/types.ts";
 
 interface BookFormState {
 	id?: string
@@ -52,7 +53,9 @@ type BookFormProps = {
 	buttonAction?: () => void
 	secondaryButtonText?: string
 	secondaryButtonAction?: () => void
-	onBookAdded?: () => Promise<void> | void
+	onBookAdded?: (book?: CreateSavedBook) => Promise<void> | void
+    helmetSearch?: boolean
+    headless?: boolean,
 	cycle_id: string
 	className?: string
 }
@@ -66,6 +69,8 @@ const BookForm = ({
 	secondaryButtonText,
 	secondaryButtonAction,
 	onBookAdded,
+    helmetSearch=true,
+    headless=false,
 	cycle_id,
 	className
 }: BookFormProps) => {
@@ -212,6 +217,24 @@ const BookForm = ({
 			return
 		}
 
+        if (headless) {
+            const bookToSubmit: CreateSavedBook = {
+                isbn: newBook.isbn ? cleanISBN(newBook.isbn) : undefined,
+                name: newBook.name,
+                author: newBook.author,
+                year: parseInt(newBook.year, 10),
+                pages: newBook.pages ? parseInt(newBook.pages, 10) : undefined,
+                comment: newBook.comment || undefined,
+                language: newBook.language || undefined,
+                genre: newBook.genre || undefined
+            }
+
+            if (onBookAdded)
+                void onBookAdded(bookToSubmit)
+
+            return
+        }
+
 		try {
 			if (bookToEdit !== undefined) {
 				if (typeof bookToEdit !== 'boolean') {
@@ -230,7 +253,7 @@ const BookForm = ({
 					await bookService.update(bookToEdit.id, bookToUpdateSubmit)
 					showSuccess(t('success.bookCreated'))
 				} else {
-					const bookToSubmit: CreateBook = {
+					const bookToSubmit: CreateSavedBook = {
 						isbn: newBook.isbn ? cleanISBN(newBook.isbn) : undefined,
 						name: newBook.name,
 						author: newBook.author,
@@ -252,7 +275,7 @@ const BookForm = ({
 					buttonAction()
 				}
 			} else {
-				const bookToSubmit: CreateBook = {
+				const bookToSubmit: CreateSavedBook = {
 					isbn: newBook.isbn ? cleanISBN(newBook.isbn) : undefined,
 					name: newBook.name,
 					author: newBook.author,
@@ -294,20 +317,22 @@ const BookForm = ({
 
 	return (
 		<Card className={`card-base ${className}`}>
-			<SectionHeader title={title ?? t('books.form.formTitle', { ns: 'pages' })} description={description ?? ''}>
-				{secondaryButtonAction && (
-					<Button
-						variant="secondary"
-						size="sm"
-						onClick={secondaryButtonAction}
-						className="gap-4 ml-auto shrink-0"
-					>
-						{secondaryButtonText ?? t('actions.cancel', { ns: 'common' })}
-					</Button>
-				)}
-			</SectionHeader>
-			<CardContent className="card-content">
-				<HelmetBookSearch onBookSelect={handleHelmetBookSelect} />
+            {!headless && (
+                <SectionHeader title={title ?? t('books.form.formTitle', {ns: 'pages'})} description={description ?? ''}>
+                    {secondaryButtonAction && (
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={secondaryButtonAction}
+                            className="gap-4 ml-auto shrink-0"
+                        >
+                            {secondaryButtonText ?? t('actions.cancel', {ns: 'common'})}
+                        </Button>
+                    )}
+                </SectionHeader>
+            )}
+            <CardContent className="card-content">
+                {helmetSearch && <HelmetBookSearch onBookSelect={handleHelmetBookSelect}/>}
 				<form onSubmit={handleSubmit} className="card-form">
 					<div className="form-grid">
 						<Field>

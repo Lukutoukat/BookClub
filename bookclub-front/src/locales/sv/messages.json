@@ -7,13 +7,21 @@
     },
     "success": {
         "bookCreated": "Boken har skapats!",
+        "bookDeleted": "Boken har tagits bort!",
         "bookProposed": "Boken har föreslagits!",
         "register": "Registreringen har sparats.",
         "memberRemoved": "Klubbmedlemmen har tagits bort.",
-        "promotedMember": "Det gick att uppgradera användaren till administratör."
+        "promotedMember": "Det gick att uppgradera användaren till administratör.",
+        "leftClub": "Avresan från klubben gick bra"
     },
     "error": {
         "api": {
+            "registration": {
+                "failed": "Registreringen misslyckades.",
+                "invalid_email": "Ogiltig e-postadress",
+                "password_too_short": "Lösenordet är för kort (10 tecken krävs).",
+                "existing_user": "En användare med denna e-postadress eller detta namn finns redan."
+            },
             "registrationFailed": "Registreringen misslyckades.",
             "saveBook": "Det gick inte att spara boken. Försök igen.",
             "loadBooks": "Det gick inte att ladda böckerna.",
@@ -46,7 +54,8 @@
             "bookAuthorLength": "Författaren får innehålla högst {{maxLength}} tecken.",
             "bookLanguageLength": "Språket får innehålla högst {{maxLength}} tecken.",
             "bookGenreLength": "Genren får innehålla högst {{maxLength}} tecken.",
-            "bookCommentLength": "Kommentaren får innehålla högst {{maxLength}} tecken."
+            "bookCommentLength": "Kommentaren får innehålla högst {{maxLength}} tecken.",
+            "bookclubIdMissing": "Bokklubbens ID saknas"
         },
         "generic": {
             "unexpected": "Ett oväntat fel inträffade."

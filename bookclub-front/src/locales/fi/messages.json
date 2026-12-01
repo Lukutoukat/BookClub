@@ -7,6 +7,7 @@
     },
     "success": {
         "bookCreated": "Kirja luotu onnistuneesti!",
+        "bookDeleted": "Kirja poistettu onnistuneesti!",
         "bookProposed": "Kirja ehdotettu onnistuneesti!",
         "register": "Rekisteröityminen tallennettu.",
         "memberRemoved": "Kerhon jäsen poistettu onnistuneesti.",
@@ -15,6 +16,12 @@
     },
     "error": {
         "api": {
+            "registration": {
+                "failed": "Rekisteröinti epäonnistui.",
+                "invalid_email": "Virheellinen sähköpostiosoite",
+                "password_too_short": "Salasana on liian lyhyt (vähintään 10 merkkiä).",
+                "existing_user": "Käyttäjä tällä osoitteella tai nimellä on jo olemassa."
+            },
             "registrationFailed": "Rekisteröinti epäonnistui.",
             "saveBook": "Kirjan tallentaminen epäonnistui. Yritä uudelleen.",
             "loadBooks": "Kirjojen lataaminen epäonnistui.",
@@ -47,7 +54,8 @@
             "bookAuthorLength": "Kirjailija voi sisältää enintään {{maxLength}} merkkiä.",
             "bookLanguageLength": "Kieli voi sisältää enintään {{maxLength}} merkkiä.",
             "bookGenreLength": "Genre voi sisältää enintään {{maxLength}} merkkiä.",
-            "bookCommentLength": "Kommentti voi sisältää enintään {{maxLength}} merkkiä."
+            "bookCommentLength": "Kommentti voi sisältää enintään {{maxLength}} merkkiä.",
+            "bookclubIdMissing": "Kirjakerhon id-tunnus puuttuu"
         },
         "generic": {
             "unexpected": "Tapahtui odottamaton virhe."

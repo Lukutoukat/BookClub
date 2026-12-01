@@ -134,7 +134,7 @@ describe('BookSelector', () => {
 		await user.click(screen.getByText('The Great Gatsby'))
 
 		await waitFor(() => {
-			expect(screen.getByText('Are you sure?')).toBeInTheDocument()
+			expect(screen.getByText('Are You Sure?')).toBeInTheDocument()
 			expect(screen.getByText(/Do you want to suggest 'The Great Gatsby'?/)).toBeInTheDocument()
 		})
 	})
@@ -154,7 +154,7 @@ describe('BookSelector', () => {
 		await user.click(screen.getByText('The Great Gatsby'))
 
 		await waitFor(() => {
-			expect(screen.getByText('Are you sure?')).toBeInTheDocument()
+			expect(screen.getByText('Are You Sure?')).toBeInTheDocument()
 		})
 
 		const continueButton = screen.getByRole('button', { name: /continue/i })
@@ -185,7 +185,7 @@ describe('BookSelector', () => {
 		await user.click(screen.getByText('The Great Gatsby'))
 
 		await waitFor(() => {
-			expect(screen.getByText('Are you sure?')).toBeInTheDocument()
+			expect(screen.getByText('Are You Sure?')).toBeInTheDocument()
 		})
 
 		const continueButton = screen.getByRole('button', { name: /continue/i })
@@ -218,11 +218,11 @@ describe('BookSelector', () => {
 		})
 	})
 
-	it('should close confirmation dialog when clicking Cancel', async () => {
+	it('should preserve the text after cancelling and allow clearing it without restoring the book name', async () => {
 		const user = userEvent.setup()
 		render(<BookSelector bookclubId="club1" />)
 
-		const input = screen.getByPlaceholderText('Search saved')
+		const input = screen.getByPlaceholderText('Search saved') as HTMLInputElement
 		await user.click(input)
 
 		await waitFor(() => {
@@ -232,15 +232,38 @@ describe('BookSelector', () => {
 		await user.click(screen.getByText('The Great Gatsby'))
 
 		await waitFor(() => {
-			expect(screen.getByText('Are you sure?')).toBeInTheDocument()
+			expect(screen.getByText('Are You Sure?')).toBeInTheDocument()
 		})
 
 		const cancelButton = screen.getByRole('button', { name: /Cancel/i })
 		await user.click(cancelButton)
 
 		await waitFor(() => {
-			expect(screen.queryByText('Are you sure?')).not.toBeInTheDocument()
+			expect(screen.queryByText('Are You Sure?')).not.toBeInTheDocument()
 		})
+
+		expect(input.value).toBe('The Great Gatsby')
+		await user.clear(input)
+		await user.click(document.body)
+		expect(input.value).toBe('')
+	})
+
+	it('should close the dropdown on outside click without clearing the search text', async () => {
+		const user = userEvent.setup()
+		render(<BookSelector bookclubId="club1" />)
+
+		const input = screen.getByPlaceholderText('Search saved') as HTMLInputElement
+		await user.click(input)
+		await user.type(input, 'Gatsby')
+
+		await waitFor(() => {
+			expect(screen.getByText('The Great Gatsby')).toBeInTheDocument()
+		})
+
+		await user.click(document.body)
+
+		expect(input.value).toBe('Gatsby')
+		expect(screen.queryByText('The Great Gatsby')).not.toBeInTheDocument()
 	})
 
 	it('should show "Loading books..." while fetching', async () => {
