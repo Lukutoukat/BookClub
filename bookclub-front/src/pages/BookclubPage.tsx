@@ -9,6 +9,7 @@ import bookclubmembersService from '@/services/bookclubmembers'
 import {SuggestBook} from '@/components/SuggestBook'
 import CycleHistoryList from '@/components/CycleHistoryList'
 import {BookclubMemberList} from '@/components/BookclubMemberList'
+import {ProposalLimitSettings} from '@/components/ProposalLimitSettings'
 import {Card, CardContent} from '@/components/ui/card'
 import {SectionHeader} from '@/components/SectionHeader'
 import {type Tab, TabbedColumn} from '@/components/TabbedColumn.tsx'
@@ -247,6 +248,7 @@ const SettingsTab = ( {bookclubId, isAdmin } : SettingsTabProps) => {
 							<Link to={`/newcycle/${bookclubId}`}>{t('actions.manageCycle', { ns: 'common' })}</Link>
 						</Button>
 					</CardContent>
+					<ProposalLimitSettings bookclubId={bookclubId} />
 					<SectionHeader
 						title={t('club.settings.manageClub.title')}
 						description={t('club.settings.manageClub.description')}
