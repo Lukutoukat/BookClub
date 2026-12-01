@@ -32,6 +32,7 @@ model BookClub {
   invite_code     String?           @unique
   status          Int?
   owner_id        String?
+  proposalLimit   Int?
   User            User?             @relation(fields: [owner_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
   BookClubMembers BookClubMembers[]
   Invite          Invite[]
@@ -85,8 +86,8 @@ model BookSaved {
   id      String  @id @default(uuid())
   user_id String?
   book_id String?
-  Book    Book?   @relation(fields: [book_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  User    User?   @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  Book    Book?   @relation(fields: [book_id], references: [id], onDelete: NoAction)
+  User    User?   @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }
 
 model Invite {
@@ -119,7 +120,7 @@ model Event {
   bookclub_id     String
   cycle_id        String?
   BookClub        BookClub          @relation(fields: [bookclub_id], references: [id], onDelete: Cascade)
-  Cycle           Cycle?            @relation(fields: [cycle_id], references:[id], onDelete: SetNull)
+  Cycle           Cycle?            @relation(fields: [cycle_id], references: [id], onDelete: SetNull)
   poll            EventPoll?
 }
 
@@ -150,4 +151,3 @@ model PollVote {
   user            User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@unique([option_id, user_id])
 }
-
