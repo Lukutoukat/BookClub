@@ -89,10 +89,10 @@ describe('CycleItem Component', () => {
 
 	it('shows the edit control only when the viewer can edit cycles', () => {
 		render(<CycleItem cycle={mockCycle} />)
-		expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+		expect(screen.queryByRole('button', { name: 'Edit Cycle' })).not.toBeInTheDocument()
 
 		render(<CycleItem cycle={mockCycle} canEdit />)
-		expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Edit Cycle' })).toBeInTheDocument()
 	})
 
 	it('updates cycle deadlines from the edit popover', async () => {
@@ -103,10 +103,10 @@ describe('CycleItem Component', () => {
 		})
 
 		render(<CycleItem cycle={mockCycle} canEdit />)
-		await user.click(screen.getByRole('button', { name: 'Edit' }))
+		await user.click(screen.getByRole('button', { name: 'Edit Cycle' }))
 		expect(screen.getByRole('button', { name: 'Suggestion phase ends' })).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: 'Voting phase ends' })).toBeInTheDocument()
-		await user.click(screen.getByRole('button', { name: 'Update' }))
+		await user.click(screen.getByRole('button', { name: 'Save', exact: true }))
 
 		expect(cycleService.update).toHaveBeenCalledWith('cycle-123', {
 			proposalEnd: expect.any(Date),
@@ -123,10 +123,9 @@ describe('CycleItem Component', () => {
 		})
 
 		render(<CycleItem cycle={mockCycle} canEdit />)
-		await user.click(screen.getByRole('button', { name: 'Edit' }))
-		await user.click(screen.getByRole('combobox', { name: 'Voting system' }))
-		await user.click(screen.getByRole('option', { name: 'Binary' }))
-		await user.click(screen.getByRole('button', { name: 'Update' }))
+		await user.click(screen.getByRole('button', { name: 'Edit Cycle' }))
+		await user.click(screen.getByRole('radio', { name: /Binary voting/ }))
+		await user.click(screen.getByRole('button', { name: 'Save', exact: true }))
 
 		expect(await screen.findByText(/deletes all votes for this cycle/i)).toBeInTheDocument()
 		expect(cycleService.update).not.toHaveBeenCalled()

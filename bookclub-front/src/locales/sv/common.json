@@ -1,5 +1,6 @@
 {
     "actions": {
+        "save": "Spara",
         "back": "Tillbaka",
         "cancel": "Avbryt",
         "close": "Stäng",
@@ -17,7 +18,6 @@
         "suggest": "Föreslå",
         "switch": "Byt",
         "update": "Uppdatera",
-        "createCycle": "Skapa ny",
         "manageClub": "Hantera klubb",
         "deleteClub": "Ta bort klubb",
         "loginTab": "Gå till inloggning",

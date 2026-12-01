@@ -1,5 +1,6 @@
 {
     "actions": {
+        "save": "Save",
         "back": "Back",
         "cancel": "Cancel",
         "close": "Close",
@@ -17,7 +18,6 @@
         "suggest": "Suggest",
         "switch": "Switch",
         "update": "Update",
-        "createCycle": "Create new",
         "manageClub": "Manage club",
         "deleteClub": "Delete club",
         "loginTab": "Go to login",

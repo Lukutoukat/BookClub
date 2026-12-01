@@ -113,13 +113,18 @@
     },
 
     "newCycleSettings": {
-        "title": "Asetukset",
-        "description": "Tämän kierroksen asetukset",
-        "votingSystem": "Äänestysjärjestelmä",
-        "threeLevel": "Kolmitasoinen",
-        "binary": "Binäärinen",
-        "threeLevelDescription": "Kolmitasoinen äänestysjärjestelmä: Jokainen jäsen arvostelee, kuinka halukas hän on lukemaan jokaisen ehdotetun kirjan: haluaa lukea, voisi lukea tai ei halua lukea. Äänestysjärjestelmää ei voi muuttaa kierroksen luomisen jälkeen.",
-        "binaryDescription": "Binäärinen äänestysjärjestelmä: Jokainen jäsen voi äänestää jokaisesta ehdotetusta kirjasta puolesta tai vastaan. Äänestysjärjestelmää ei voi muuttaa kierroksen luomisen jälkeen.",
+        "votingSystem": {
+			"title": "Äänestystapa",
+			"description": "Valitse, miten jäsenet äänestävät ehdotettuja kirjoja äänestysvaiheessa.",
+			"threeLevel": {
+				"title": "Kolmiportainen äänestys",
+				"description": "Jäsenet voivat antaa jokaiselle kirjalle äänen +1, 0 tai -1."
+			},
+			"binary": {
+				"title": "Kyllä/ei-äänestys",
+				"description": "Jäsenet äänestävät yksinkertaisesti kyllä tai ei kirjoille, jotka he haluavat lukea."
+			}
+		},
         "edit": {
             "title": "Muokkaa lukukierrosta",
             "description": "Muuta vaiheiden määräaikoja tai äänestysjärjestelmää.",
@@ -190,12 +195,9 @@
             "title": "Syklit ({{count}})",
             "defaultName": "Kirjakerho",
             "phase": {
-                "title": "Vaihe",
                 "suggestPhase": "Ehdotus:",
                 "votingPhase": "Äänestys:",
-                "winning": "Voittaja:",
-                "endCurrentPhase": "Päätä nykyinen vaihe",
-                "warning": "Nykyinen vaihe päätetään, eikä tätä toimintoa voi peruuttaa."
+                "winning": "Voittaja:"
             },
             "calendar": {
                 "title": "Valitse päivämäärät",

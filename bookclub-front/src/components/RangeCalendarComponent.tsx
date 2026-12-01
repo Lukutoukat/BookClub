@@ -5,20 +5,136 @@ import { enUS, fi, sv } from 'react-day-picker/locale'
 import { useTranslation } from 'react-i18next'
 
 import { Calendar } from '@/components/ui/calendar'
-import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldContent, FieldGroup } from '@/components/ui/field'
 import { Button } from '@/components/ui/button'
 import { InputField } from '@/components/ui/input-field'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { SectionHeader } from './SectionHeader'
+import { SubSectionHeader } from './SubSectionHeader'
 import { TimePicker } from './TimePicker'
 
 type Props = {
 	dateRange: DateRange | undefined
 	setDateRange: (range: DateRange | undefined) => void
-	children: React.ReactNode
+	children?: React.ReactNode
 	allowPastDates?: boolean
 }
+
+type PhaseFieldProps = {
+	title: string
+	description: string
+	timeLabel: string
+	timeId: string
+	saveLabel: string
+	open: boolean
+	onOpenChange: (open: boolean) => void
+	onClose: () => void
+	isTimeSelectOpen: boolean
+	onTimeDropdownOpenChange: (open: boolean) => void
+	selectedDate: Date | undefined
+	defaultMonth: Date
+	formattedValue: string
+	timeValue: string
+	onDateSelect: (date: Date | undefined) => void
+	onTimeChange: (time: string) => void
+	isDateDisabled: (date: Date) => boolean
+	calendarLocale: typeof enUS
+}
+
+const PhaseDateTimeField = ({
+	title,
+	description,
+	timeLabel,
+	timeId,
+	saveLabel,
+	open,
+	onOpenChange,
+	onClose,
+	isTimeSelectOpen,
+	onTimeDropdownOpenChange,
+	selectedDate,
+	defaultMonth,
+	formattedValue,
+	timeValue,
+	onDateSelect,
+	onTimeChange,
+	isDateDisabled,
+	calendarLocale
+}: PhaseFieldProps) => (
+	<Field className="min-w-0">
+		<div className="space-y-3 rounded-lg border border-border/70 bg-background/60 p-3 sm:p-4">
+			<div>
+				<p className="text-sm font-semibold text-foreground">{title}</p>
+				<p className="mt-1 text-xs text-muted-foreground">{description}</p>
+			</div>
+			<FieldContent>
+				<Popover
+					open={open}
+					onOpenChange={(nextOpen) => {
+						if (!nextOpen && isTimeSelectOpen) return
+						onOpenChange(nextOpen)
+					}}
+				>
+					<PopoverTrigger asChild>
+						<InputField asChild className="h-9 w-full">
+							<Button
+								type="button"
+								variant="outline"
+								aria-label={title}
+								className="h-9 w-full justify-between gap-2 overflow-hidden px-3 ring-inset-1 ring-muted"
+							>
+								<span
+									className={`min-w-0 flex-1 truncate pl-6 text-center ${
+										selectedDate ? 'font-medium text-foreground' : 'text-muted-foreground'
+									}`}
+								>
+									{formattedValue}
+								</span>
+								<CalendarIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+							</Button>
+						</InputField>
+					</PopoverTrigger>
+					<PopoverContent
+						align="start"
+						className="z-[60] w-auto p-0"
+						onInteractOutside={(e) => {
+							if (isTimeSelectOpen) e.preventDefault()
+						}}
+					>
+						<Calendar
+							mode="single"
+							locale={calendarLocale}
+							selected={selectedDate}
+							defaultMonth={defaultMonth}
+							onSelect={onDateSelect}
+							numberOfMonths={1}
+							disabled={isDateDisabled}
+						/>
+						<div className="space-y-3 border-t border-border p-3">
+							<TimePicker
+								label={timeLabel}
+								id={timeId}
+								value={timeValue}
+								onChange={onTimeChange}
+								onDropdownOpenChange={onTimeDropdownOpenChange}
+								disabled={!selectedDate}
+							/>
+							<div className="flex justify-end">
+								<Button
+									type="button"
+									size="sm"
+									className="h-8 px-3 text-xs"
+									onClick={onClose}
+								>
+									{saveLabel}
+								</Button>
+							</div>
+						</div>
+					</PopoverContent>
+				</Popover>
+			</FieldContent>
+		</div>
+	</Field>
+)
 
 export const RangeCalendarComponent = ({ dateRange, setDateRange, children, allowPastDates = false }: Props) => {
 	const formatTimeValue = (date: Date | undefined) => {
@@ -29,6 +145,7 @@ export const RangeCalendarComponent = ({ dateRange, setDateRange, children, allo
 	const [startTime, setStartTime] = useState(() => formatTimeValue(dateRange?.from))
 	const [endTime, setEndTime] = useState(() => formatTimeValue(dateRange?.to))
 	const [openPicker, setOpenPicker] = useState<'suggestions' | 'voting' | null>(null)
+	const [isTimeSelectOpen, setIsTimeSelectOpen] = useState(false)
 	const { t, i18n } = useTranslation('pages')
 	const currentLanguage = i18n.resolvedLanguage ?? i18n.language
 	const calendarLocale = currentLanguage.startsWith('fi') ? fi : currentLanguage.startsWith('sv') ? sv : enUS
@@ -60,7 +177,6 @@ export const RangeCalendarComponent = ({ dateRange, setDateRange, children, allo
 		const proposalEnd = applyTimeToDate(date, startTime)
 		if (dateRange?.to && proposalEnd >= dateRange.to) return
 		setDateRange({ from: proposalEnd, to: dateRange?.to })
-		setOpenPicker(null)
 	}
 
 	const handleVotingDateSelect = (date: Date | undefined) => {
@@ -68,7 +184,6 @@ export const RangeCalendarComponent = ({ dateRange, setDateRange, children, allo
 		const votingEnd = applyTimeToDate(date, endTime)
 		if (dateRange?.from && votingEnd <= dateRange.from) return
 		setDateRange({ from: dateRange?.from, to: votingEnd })
-		setOpenPicker(null)
 	}
 
 	const handleStartTimeChange = (newTime: string) => {
@@ -76,10 +191,7 @@ export const RangeCalendarComponent = ({ dateRange, setDateRange, children, allo
 			const updatedFrom = applyTimeToDate(dateRange.from, newTime)
 			if (dateRange.to && updatedFrom >= dateRange.to) return
 			setStartTime(newTime)
-			setDateRange({
-				...dateRange,
-				from: updatedFrom
-			})
+			setDateRange({ ...dateRange, from: updatedFrom })
 			return
 		}
 		setStartTime(newTime)
@@ -90,103 +202,70 @@ export const RangeCalendarComponent = ({ dateRange, setDateRange, children, allo
 			const updatedTo = applyTimeToDate(dateRange.to, newTime)
 			if (dateRange.from && updatedTo <= dateRange.from) return
 			setEndTime(newTime)
-			setDateRange({
-				...dateRange,
-				to: updatedTo
-			})
+			setDateRange({ ...dateRange, to: updatedTo })
 			return
 		}
 		setEndTime(newTime)
 	}
 
-	return (
-		<>
-			<Card className="card-base w-full max-w-full overflow-hidden">
-				<SectionHeader
-					title={t('club.cycle.calendar.title')}
-					description={t('club.cycle.calendar.description')}
-				/>
-				<CardContent className="card-content p-4 sm:p-6">
-					<FieldGroup className="grid gap-4 sm:grid-cols-2">
-						<Field className="min-w-0">
-							<div className="space-y-3 rounded-lg border border-border/70 bg-background/60 p-3 sm:p-4">
-								<div>
-									<p className="text-sm font-semibold text-foreground">{t('newCycleSettings.date.suggestEndTitle')}</p>
-									<p className="mt-1 text-xs text-muted-foreground">{t('newCycleSettings.date.suggestEndDescription')}</p>
-								</div>
-								<FieldContent className="gap-3">
-									<Popover
-										open={openPicker === 'suggestions'}
-										onOpenChange={(open) => setOpenPicker(open ? 'suggestions' : null)}
-									>
-										<PopoverTrigger asChild>
-											<InputField asChild className="h-9">
-												<Button type="button" variant="outline" aria-label={t('newCycleSettings.date.suggestEndTitle')} className="justify-between gap-3 whitespace-normal text-left">
-													<span className={dateRange?.from ? 'font-medium text-foreground' : 'text-muted-foreground'}>
-														{formatDateTime(dateRange?.from)}
-													</span>
-													<CalendarIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-												</Button>
-											</InputField>
-										</PopoverTrigger>
-										<PopoverContent align="start" className="w-auto p-2">
-											<Calendar
-												mode="single"
-													locale={calendarLocale}
-												selected={dateRange?.from}
-												defaultMonth={dateRange?.from ?? new Date()}
-												onSelect={handleSuggestionsDateSelect}
-												numberOfMonths={1}
-												disabled={(date) => (!allowPastDates && date < new Date(new Date().setHours(0, 0, 0, 0))) || (dateRange?.to !== undefined && applyTimeToDate(date, startTime) >= dateRange.to)}
-											/>
-										</PopoverContent>
-									</Popover>
-									<TimePicker label={t('newCycleSettings.date.phaseEndTime')} id="time-from" value={startTime} onChange={handleStartTimeChange} disabled={!dateRange?.from} />
-								</FieldContent>
-							</div>
-						</Field>
+	const saveLabel = t('actions.save', { ns: 'common', defaultValue: 'Save' })
+	const timeLabel = t('newCycleSettings.date.phaseEndTime')
 
-						<Field className="min-w-0">
-							<div className="space-y-3 rounded-lg border border-border/70 bg-background/60 p-3 sm:p-4">
-								<div>
-									<p className="text-sm font-semibold text-foreground">{t('newCycleSettings.date.votingEndTitle')}</p>
-									<p className="mt-1 text-xs text-muted-foreground">{t('newCycleSettings.date.votingEndDescription')}</p>
-								</div>
-								<FieldContent className="gap-3">
-									<Popover
-										open={openPicker === 'voting'}
-										onOpenChange={(open) => setOpenPicker(open ? 'voting' : null)}
-									>
-										<PopoverTrigger asChild>
-											<InputField asChild className="h-9">
-												<Button type="button" variant="outline" aria-label={t('newCycleSettings.date.votingEndTitle')} className="justify-between gap-3 whitespace-normal text-left">
-													<span className={dateRange?.to ? 'font-medium text-foreground' : 'text-muted-foreground'}>
-														{formatDateTime(dateRange?.to)}
-													</span>
-													<CalendarIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-												</Button>
-											</InputField>
-										</PopoverTrigger>
-										<PopoverContent align="start" className="w-auto p-2">
-											<Calendar
-												mode="single"
-													locale={calendarLocale}
-												selected={dateRange?.to}
-												defaultMonth={dateRange?.to ?? dateRange?.from ?? new Date()}
-												onSelect={handleVotingDateSelect}
-												numberOfMonths={1}
-												disabled={(date) => (!allowPastDates && date < new Date(new Date().setHours(0, 0, 0, 0))) || (dateRange?.from !== undefined && applyTimeToDate(date, endTime) <= dateRange.from)}
-											/>
-										</PopoverContent>
-									</Popover>
-									<TimePicker label={t('newCycleSettings.date.phaseEndTime')} id="time-to" value={endTime} onChange={handleEndTimeChange} disabled={!dateRange?.to} />
-								</FieldContent>
-							</div>
-						</Field>
-					</FieldGroup>
-				</CardContent>
-				{children}
-			</Card>
-		</>
+	return (
+		<div className="w-full max-w-full space-y-4">
+			<SubSectionHeader
+				title={t('club.cycle.calendar.title')}
+			/>
+			<FieldGroup className="grid gap-4 md:grid-cols-2">
+				<PhaseDateTimeField
+					title={t('newCycleSettings.date.suggestEndTitle')}
+					description={t('newCycleSettings.date.suggestEndDescription')}
+					timeLabel={timeLabel}
+					timeId="time-from"
+					saveLabel={saveLabel}
+					open={openPicker === 'suggestions'}
+					onOpenChange={(open) => setOpenPicker(open ? 'suggestions' : null)}
+					onClose={() => setOpenPicker(null)}
+					isTimeSelectOpen={isTimeSelectOpen}
+					onTimeDropdownOpenChange={setIsTimeSelectOpen}
+					selectedDate={dateRange?.from}
+					defaultMonth={dateRange?.from ?? new Date()}
+					formattedValue={formatDateTime(dateRange?.from)}
+					timeValue={startTime}
+					onDateSelect={handleSuggestionsDateSelect}
+					onTimeChange={handleStartTimeChange}
+					isDateDisabled={(date) =>
+						(!allowPastDates && date < new Date(new Date().setHours(0, 0, 0, 0))) ||
+						(dateRange?.to !== undefined && applyTimeToDate(date, startTime) >= dateRange.to)
+					}
+					calendarLocale={calendarLocale}
+				/>
+
+				<PhaseDateTimeField
+					title={t('newCycleSettings.date.votingEndTitle')}
+					description={t('newCycleSettings.date.votingEndDescription')}
+					timeLabel={timeLabel}
+					timeId="time-to"
+					saveLabel={saveLabel}
+					open={openPicker === 'voting'}
+					onOpenChange={(open) => setOpenPicker(open ? 'voting' : null)}
+					onClose={() => setOpenPicker(null)}
+					isTimeSelectOpen={isTimeSelectOpen}
+					onTimeDropdownOpenChange={setIsTimeSelectOpen}
+					selectedDate={dateRange?.to}
+					defaultMonth={dateRange?.to ?? dateRange?.from ?? new Date()}
+					formattedValue={formatDateTime(dateRange?.to)}
+					timeValue={endTime}
+					onDateSelect={handleVotingDateSelect}
+					onTimeChange={handleEndTimeChange}
+					isDateDisabled={(date) =>
+						(!allowPastDates && date < new Date(new Date().setHours(0, 0, 0, 0))) ||
+						(dateRange?.from !== undefined && applyTimeToDate(date, endTime) <= dateRange.from)
+					}
+					calendarLocale={calendarLocale}
+				/>
+			</FieldGroup>
+			{children}
+		</div>
 	)
 }

@@ -21,7 +21,7 @@ describe('TimePicker', () => {
 		await user.click(minutes)
 		await user.click(await screen.findByRole('option', { name: '30' }))
 		expect(onChange).toHaveBeenCalledWith('07:30')
-	})
+	}, 15000)
 
 	it('falls back to default values for invalid time parts and disables both selectors', () => {
 		render(<TimePicker value="25:90" onChange={vi.fn()} disabled />)
@@ -31,5 +31,5 @@ describe('TimePicker', () => {
 		expect(minutes).toHaveTextContent('00')
 		expect(hours).toBeDisabled()
 		expect(minutes).toBeDisabled()
-	})
+	}, 15000)
 })

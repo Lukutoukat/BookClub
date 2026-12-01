@@ -2,7 +2,13 @@ import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
 import { parseCycleDate } from '../utils/cyclePhase.ts'
-import { parseNewCycle, createCycle, getCyclesByBookclub, updateCycle } from '../services/cycleService.ts'
+import {
+  parseNewCycle,
+  createCycle,
+  getCyclesByBookclub,
+  getLatestCycleByBookclub,
+  updateCycle
+} from '../services/cycleService.ts'
 import { authorizeBookclub } from '../middleware/bookclubAuth.ts'
 
 const cycleRouter = express.Router()
@@ -18,13 +24,13 @@ interface CycleRequest {
 const validVotingSystem = (value: string): boolean =>
   value === 'three-level' || value === 'binary'
   
-cycleRouter.get('/:bookclub_id', userExtractor, authorizeBookclub(async (req) => req.params.bookclub_id), async (req: Request<{ id: string }>, res: Response) => {
+cycleRouter.get('/:bookclub_id', userExtractor, authorizeBookclub(async (req) => req.params.bookclub_id), async (req: Request<{ bookclub_id: string }>, res: Response) => {
   if (!req.user) {
     return res.status(401).json({ error: 'user not found' })
   }
-  const { id } = req.params
+  const { bookclub_id } = req.params
   try {
-    const result = await getCyclesByBookclub(id, req.user.id, undefined)
+    const result = await getCyclesByBookclub(bookclub_id, req.user.id, undefined)
     return res.json(result)
   } catch (error) {
     console.error('GET /api/cycles/:id error:', error)
@@ -32,13 +38,13 @@ cycleRouter.get('/:bookclub_id', userExtractor, authorizeBookclub(async (req) =>
   }
 })
 
-cycleRouter.get('/latest/:bookclub_id', userExtractor, async (req: Request<{ id: string }>, res: Response) => {
+cycleRouter.get('/latest/:bookclub_id', userExtractor, authorizeBookclub(async (req) => req.params.bookclub_id), async (req: Request<{ bookclub_id: string }>, res: Response) => {
   if (!req.user) {
     return res.status(401).json({ error: 'user not found' })
   }
-  const { id } = req.params
+  const { bookclub_id } = req.params
   try {
-    const result = await getCyclesByBookclub(id, req.user.id, 1)
+    const result = await getLatestCycleByBookclub(bookclub_id)
     return res.json(result)
   } catch (error) {
     console.error('GET /api/cycles/latest/:id error:', error)
@@ -91,14 +97,42 @@ cycleRouter.post(
 cycleRouter.put(
   '/:id',
   userExtractor,
-  authorizeBookclub(async (req) => {
-    const cycleId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id
-    const cycle = await prisma.cycle.findUnique({
-      where: { id: cycleId },
-      select: { bookclub_id: true }
-    })
-    return cycle?.bookclub_id
-  }, true),
+  async (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({ error: 'User not found' })
+    }
+
+    try {
+      const cycleId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id
+      const cycle = await prisma.cycle.findUnique({
+        where: { id: cycleId },
+        select: { bookclub_id: true }
+      })
+      if (!cycle) {
+        return res.status(404).json({ error: 'Cycle not found' })
+      }
+
+      const membership = await prisma.bookClubMembers.findFirst({
+        where: {
+          bookclub_id: cycle.bookclub_id,
+          user_id: req.user.id
+        },
+        select: { user_role: true }
+      })
+      if (!membership) {
+        return res.status(400).json({ error: 'User is not member of book club!' })
+      }
+      if (membership.user_role !== 0) {
+        return res.status(403).json({ error: 'User is not admin of book club!' })
+      }
+
+      req.membership = membership
+      return next()
+    } catch (error) {
+      console.error('PUT /api/cycles/:id authorization error:', error)
+      return res.status(500).json({ error: 'database error' })
+    }
+  },
   async (req: Request<{ id: string }, unknown, CycleRequest>, res: Response) => {
     if (!req.user) {
       return res.status(401).json({ error: 'user not found' })

@@ -5,7 +5,7 @@ import { Badge } from './ui/badge'
 import type { BookResult } from '@/services/results'
 import ResultService from '@/services/results'
 import ErrorMessageDisplay from './errorMessageDisplay'
-import CycleEditPopover from './CycleEditPopover'
+import CycleEditDialog from './CycleEditDialog'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { useTranslation } from 'react-i18next'
 
@@ -66,7 +66,7 @@ const CycleItem = ({ cycle, canEdit = false }: Props) => {
 				<div className="flex items-center justify-between gap-3">
 					<Badge>{statusLabel}</Badge>
 					{canEdit && (
-						<CycleEditPopover
+						<CycleEditDialog
 							cycle={displayCycle}
 							onUpdated={(updatedCycle) => {
 								setDisplayCycle(updatedCycle)

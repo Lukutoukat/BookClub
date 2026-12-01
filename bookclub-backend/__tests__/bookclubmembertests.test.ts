@@ -36,7 +36,7 @@ const authHeaders = () => {
   }
 
   return {
-    Authorization: `Bearer ${jwt.sign({ id: 1 }, process.env.SECRET)}`
+    Authorization: `Bearer ${jwt.sign({ id: '1' }, process.env.SECRET)}`
   }
 }
 
@@ -353,7 +353,7 @@ describe('/api/bookclubmembers', () => {
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({
-        error: 'invalid token'
+        error: 'token missing'
       })
       expect(prisma.bookClubMembers.deleteMany).not.toHaveBeenCalled()
     })

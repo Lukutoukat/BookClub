@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
-import {Link, useNavigate, useParams, useSearchParams} from 'react-router-dom'
+import {useNavigate, useParams, useSearchParams} from 'react-router-dom'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import {BookclubComponent} from '@/components/BookclubComponent'
 import BookList, {type BookListHandle} from '@/components/BookList'
@@ -17,7 +17,6 @@ import {getErrorMessage} from "@/lib/errorMessage.ts";
 import {useNotification} from "@/context/NotificationContext.tsx";
 import { useTranslation } from 'react-i18next'
 import { ButtonDialog } from '@/components/ButtonDialog'
-import { Button } from '@/components/ui/button'
 
 /**
  *  HOME TAB
@@ -179,17 +178,6 @@ const SettingsTab = ( {bookclubId, isAdmin } : SettingsTabProps) => {
 			{isAdmin && (
 				<div className="grid w-full grid-cols-1 items-start gap-6 2xl:grid-cols-2">
 					<div className="flex flex-col gap-6">
-						<Card className="settings-card">
-							<SectionHeader
-								title={t('club.settings.createCycle.title')}
-								description={t('club.settings.createCycle.description')}
-							/>
-							<CardContent className="card-content">
-								<Button asChild className="flex-1 min-w-0">
-									<Link to={`/newcycle/${bookclubId}`}>{t('actions.createCycle', { ns: 'common' })}</Link>
-								</Button>
-							</CardContent>
-						</Card>
 						<Card className="settings-card">
 							<SectionHeader
 								title={t('club.settings.manageClub.title')}

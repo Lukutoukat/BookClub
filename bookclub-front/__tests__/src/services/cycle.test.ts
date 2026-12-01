@@ -103,60 +103,6 @@ describe('getLatestCycle returns the latest cycle', () => {
 	})
 })
 
-describe('endLatestCyclePhase ends the latest cycle phase', () => {
-	it('ends proposal phase when proposalEnd is in the future', async () => {
-		const mockCycleWithDates = {
-			...mockCycle,
-			proposalEnd: '2026-01-01T00:00:00Z',
-			votingEnd: '2026-01-30T00:00:00Z'
-		}
-
-		const updatedCycle = {
-			...mockCycle,
-			proposalEnd: '2026-01-10T00:00:00Z'
-		}
-
-		mockedAxios.get.mockResolvedValue({
-			data: mockCycleWithDates
-		})
-
-		mockedAxios.put.mockResolvedValue({
-			data: updatedCycle
-		})
-
-		const result = await cycle.endLatestCyclePhase(mockCycle.bookclub_id)
-
-		expect(mockedAxios.put).toHaveBeenCalled()
-		expect(result).toEqual(updatedCycle)
-	})
-
-	it('ends voting phase when proposalEnd is in the past and votingEnd the future', async () => {
-		const mockCycleWithDates = {
-			...mockCycle,
-			proposalEnd: '2026-01-01T00:00:00Z',
-			votingEnd: '2026-01-30T00:00:00Z'
-		}
-
-		const updatedCycle = {
-			...mockCycle,
-			votingEnd: '2026-01-10T00:00:00Z'
-		}
-
-		mockedAxios.get.mockResolvedValue({
-			data: mockCycleWithDates
-		})
-
-		mockedAxios.put.mockResolvedValue({
-			data: updatedCycle
-		})
-
-		const result = await cycle.endLatestCyclePhase(mockCycle.bookclub_id)
-
-		expect(mockedAxios.put).toHaveBeenCalled()
-		expect(result).toEqual(updatedCycle)
-	})
-})
-
 test('create returns created cycle', async () => {
 	mockedAxios.post.mockResolvedValue({
 		data: mockCycle

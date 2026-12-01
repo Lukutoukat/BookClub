@@ -222,17 +222,15 @@ describe('BookclubPage', () => {
         await user.click(screen.getByRole('tab', {name: 'Settings'}))
 
         expect(screen.getByText('Manage Club')).toBeInTheDocument()
-        expect(screen.getByText('Create new cycle')).toBeInTheDocument()
-        expect(screen.getByText('Create new')).toBeInTheDocument()
+        expect(screen.queryByText('Create new cycle')).not.toBeInTheDocument()
         expect(screen.getByText('Manage Members')).toBeInTheDocument()
         expect(screen.getByText('Delete club')).toBeInTheDocument()
               
         const settingsCards = [
             screen.getByText('Manage Members').closest('[data-slot="card"]'),
-            screen.getByText('Create new cycle').closest('[data-slot="card"]'),
             screen.getByText('Manage Club').closest('[data-slot="card"]')
         ]
-        expect(new Set(settingsCards).size).toBe(3)
+        expect(new Set(settingsCards).size).toBe(2)
     })
 
     it('handles failure when loading the latest cycle', async () => {

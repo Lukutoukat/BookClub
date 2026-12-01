@@ -113,13 +113,18 @@
     },
 
     "newCycleSettings": {
-        "title": "Settings",
-        "description": "Settings for this cycle",
-        "votingSystem": "Voting system",
-        "threeLevel": "Three-level",
-        "binary": "Binary",
-        "threeLevelDescription": "Three-level voting system: Each member rates how willing they are to read each proposed book: want to read, could read, or do not want to read. The voting system cannot be changed after the cycle is created.",
-        "binaryDescription": "Binary voting system: Each member can vote for or against each proposed book. The voting system cannot be changed after the cycle is created.",
+        "votingSystem": {
+			"title": "Voting System",
+			"description": "Choose how members vote on suggested books during the voting phase.",
+			"threeLevel": {
+				"title": "Three-level voting",
+				"description": "Members can vote +1, 0, or -1 for each book to express preference and vetoes."
+			},
+			"binary": {
+				"title": "Binary voting",
+				"description": "Members cast a simple yes/no approval vote for the books they want to read."
+			}
+        },
         "edit": {
             "title": "Edit cycle",
             "description": "Change phase deadlines or voting system.",
@@ -190,12 +195,9 @@
             "title": "Cycles ({{count}})",
             "defaultName": "Book club",
             "phase": {
-                "title": "Phase",
                 "suggestPhase": "Suggest:",
                 "votingPhase": "Voting:",
-                "winning": "Winning Book:",
-                "endCurrentPhase": "End current phase",
-                "warning": "The current phase will be ended and this action cannot be undone."
+                "winning": "Winning Book:"
             },
             "calendar": {
                 "title": "Select Dates",

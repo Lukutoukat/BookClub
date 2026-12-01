@@ -1,5 +1,6 @@
 {
     "actions": {
+        "save": "Tallenna",
         "back": "Takaisin",
         "cancel": "Peruuta",
         "close": "Sulje",
@@ -17,7 +18,6 @@
         "suggest": "Ehdota",
         "switch": "Vaihda",
         "update": "Päivitä",
-        "createCycle": "Luo uusi",
         "manageClub": "Hallitse kerhoa",
         "deleteClub": "Poista kerho",
         "loginTab": "Siirry kirjautumaan",

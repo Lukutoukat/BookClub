@@ -39,12 +39,14 @@ vi.mock('@/components/TimePicker', () => ({
 	TimePicker: ({
 		id,
 		value,
-		onChange
+		onChange,
+		disabled
 	}: {
 		id: string
 		value: string
 		onChange: (time: string) => void
-	}) => <input aria-label={id} value={value} onChange={(event) => onChange(event.target.value)} />
+		disabled?: boolean
+	}) => <input aria-label={id} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
 }))
 
 const renderRangeEditor = (range: DateRange | undefined, setDateRange = vi.fn()) =>
@@ -161,12 +163,14 @@ describe('RangeCalendarComponent', () => {
 	})
 
 	it('updates start and end times while preserving range ordering', async () => {
+		const user = userEvent.setup()
 		const setDateRange = vi.fn()
 		renderRangeEditor(
 			{ from: new Date('2030-03-10T12:00:00'), to: new Date('2030-03-10T18:00:00') },
 			setDateRange
 		)
 
+		await user.click(screen.getByRole('button', { name: /suggestion phase ends/i }))
 		fireEvent.change(screen.getByRole('textbox', { name: 'time-from' }), {
 			target: { value: '10:00' }
 		})
@@ -187,6 +191,8 @@ describe('RangeCalendarComponent', () => {
 		})
 		expect(setDateRange).toHaveBeenCalledTimes(2)
 
+		await user.click(screen.getByRole('button', { name: 'Save', exact: true }))
+		await user.click(screen.getByRole('button', { name: /voting phase ends/i }))
 		fireEvent.change(screen.getByRole('textbox', { name: 'time-to' }), {
 			target: { value: '19:00' }
 		})
@@ -203,23 +209,23 @@ describe('RangeCalendarComponent', () => {
 			setDateRange
 		)
 
+		await userEvent.click(screen.getByRole('button', { name: /voting phase ends/i }))
 		fireEvent.change(screen.getByRole('textbox', { name: 'time-to' }), {
 			target: { value: '11:00' }
 		})
 		expect(setDateRange).not.toHaveBeenCalled()
 	})
 
-	it('updates local time values when no dates are selected', () => {
+	it('keeps time selection disabled until a date is selected', async () => {
+		const user = userEvent.setup()
 		const setDateRange = vi.fn()
 		renderRangeEditor(undefined, setDateRange)
 
-		const startTime = screen.getByRole('textbox', { name: 'time-from' })
-		const endTime = screen.getByRole('textbox', { name: 'time-to' })
-		fireEvent.change(startTime, { target: { value: '09:15' } })
-		fireEvent.change(endTime, { target: { value: '17:45' } })
-
-		expect((startTime as HTMLInputElement).value).toBe('09:15')
-		expect((endTime as HTMLInputElement).value).toBe('17:45')
+		await user.click(screen.getByRole('button', { name: /suggestion phase ends/i }))
+		expect(screen.getByRole('textbox', { name: 'time-from' })).toBeDisabled()
+		await user.click(screen.getByRole('button', { name: 'Save', exact: true }))
+		await user.click(screen.getByRole('button', { name: /voting phase ends/i }))
+		expect(screen.getByRole('textbox', { name: 'time-to' })).toBeDisabled()
 		expect(setDateRange).not.toHaveBeenCalled()
 	})
 })

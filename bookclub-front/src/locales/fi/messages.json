@@ -25,7 +25,6 @@
             "deleteClub": "Kerhon poistaminen epäonnistui.",
             "deleteMember": "Jäsenen poistaminen epäonnistui.",
             "deleteBook": "Kirjan poistaminen epäonnistui.",
-            "endPhase": "Vaiheen päättäminen epäonnistui.",
             "createCycle": "Syklin luominen epäonnistui.",
             "helmetLoadLanguages": "Kielten lataaminen epäonnistui.",
             "helmetNoBooks": "Kirjoja ei löytynyt.",

@@ -7,6 +7,7 @@ import CycleService, { type CycleFields } from '@/services/cycle'
 import ErrorMessageDisplay from './errorMessageDisplay'
 import { getErrorMessage } from '@/lib/errorMessage'
 import CycleItem from './CycleItem'
+import CycleCreateDialog from './CycleCreateDialog'
 
 type Props = {
 	bookclubId: string
@@ -41,7 +42,17 @@ const CycleHistoryList = ({ bookclubId, canEditCycles = false }: Props) => {
 
 	return (
 		<Card className="card-base">
-			<SectionHeader title={t('club.cycle.title', { count: cycles.length, ns: 'pages' })} />
+			<SectionHeader
+				title={t('club.cycle.title', { count: cycles.length, ns: 'pages' })}
+				titleAction={canEditCycles && (
+					<CycleCreateDialog
+						bookclubId={bookclubId}
+						onCreated={() => {
+							void loadCycles()
+						}}
+					/>
+				)}
+			/>
 			<CardContent className="card-content">
 				<div className="space-y-3">
 					{cycles.map((cycle) => (

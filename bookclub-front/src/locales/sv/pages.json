@@ -112,13 +112,19 @@
     },
 
     "newCycleSettings": {
-        "title": "Inställningar",
-        "description": "Inställningar för denna cykel",
-        "votingSystem": "Röstningssystem",
-        "threeLevel": "Tre nivåer",
-        "binary": "Binärt",
-        "threeLevelDescription": "Tre-nivå röstningssystem: Varje medlem betygsätter hur villig de är att läsa varje föreslagen bok: vill läsa, kan tänka sig att läsa eller vill inte läsa. Röstningssystemet kan inte ändras efter att cykeln har skapats.",
-        "binaryDescription": "Binärt röstningssystem: Varje medlem kan rösta för eller emot varje föreslagen bok. Röstningssystemet kan inte ändras efter att cykeln har skapats.",
+        "votingSystem": {
+			"title": "Röstningssystem",
+			"description": "Välj hur medlemmarna röstar på föreslagna böcker under röstningsfasen.",
+			"threeLevel": {
+				"title": "Trenivåröstning",
+				"description": "Medlemmar kan rösta +1, 0 eller -1 på varje bok för att visa preferens."
+			},
+			"binary": {
+				"title": "Binär röstning",
+				"description": "Medlemmar lägger en enkel ja/nej-röst på de böcker de vill läsa."
+			}
+		}
+	},
         "edit": {
             "title": "Redigera cykel",
             "description": "Ändra fasernas tidsfrister eller röstningssystem.",
@@ -136,9 +142,7 @@
             "phaseEndTime": "Fasens sluttid",
             "chooseDate": "Välj ett datum",
             "chooseDateTime": "Välj datum och tid"
-        }
-    },
-
+        },
     "club": {
         "notFound": "Bokklubben hittades inte",
         "missingId": "Bokklubbens id saknas",
@@ -189,12 +193,9 @@
             "title": "Cykler ({{count}})",
             "defaultName": "Bokklubb",
             "phase": {
-                "title": "Fas",
                 "suggestPhase": "Förslag:",
                 "votingPhase": "Omröstning:",
-                "winning": "Vinnande bok:",
-                "endCurrentPhase": "Avsluta nuvarande fas",
-                "warning": "Den nuvarande fasen avslutas och åtgärden kan inte ångras."
+                "winning": "Vinnande bok:"
             },
             "calendar": {
                 "title": "Välj datum",

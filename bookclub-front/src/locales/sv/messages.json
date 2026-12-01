@@ -24,7 +24,6 @@
             "deleteClub": "Det gick inte att ta bort klubben.",
             "deleteMember": "Det gick inte att ta bort medlemmen.",
             "deleteBook": "Det gick inte att ta bort boken.",
-            "endPhase": "Det gick inte att avsluta fasen.",
             "createCycle": "Det gick inte att skapa cykeln.",
             "helmetLoadLanguages": "Det gick inte att ladda språken.",
             "helmetNoBooks": "Inga böcker hittades.",

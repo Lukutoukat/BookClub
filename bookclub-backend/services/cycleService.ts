@@ -9,6 +9,7 @@ const newCycleSchema = z.object({
 })
 
 const cycleSchema = newCycleSchema.extend({
+    id: z.string(),
     createdAt: z.date()
 })
 
@@ -77,6 +78,13 @@ export async function getCyclesByBookclub(
   })
 }
 
+export async function getLatestCycleByBookclub(bookclubId: string) {
+  return prisma.cycle.findFirst({
+    where: { bookclub_id: bookclubId },
+    orderBy: { createdAt: 'desc' }
+  })
+}
+
 export async function updateCycle(
   id: string,
   _userId: string | undefined,
@@ -84,8 +92,15 @@ export async function updateCycle(
 ) {
   const parsed = updateCycleSchema.safeParse(updateData)
   if (!parsed.success) {
+    const hasDateError = parsed.error.issues.some(
+      (issue) =>
+        (issue.path[0] === 'proposalEnd' || issue.path[0] === 'votingEnd') &&
+        issue.code === 'invalid_type'
+    )
     return {
-      error: parsed.error.issues[0]?.message ?? 'Invalid cycle data!',
+      error: hasDateError
+        ? 'Invalid cycle date!'
+        : parsed.error.issues[0]?.message ?? 'Invalid cycle data!',
       status: 400 as const
     }
   }
