@@ -37,15 +37,15 @@ export const ClubSettingsDisplay = ({ bookclubId }: Props) => {
 		event.preventDefault()
 		const limit = proposalLimit.trim() === '' ? null : Number(proposalLimit)
 		if (limit !== null && (!Number.isSafeInteger(limit) || limit < 1)) {
-			showError('Enter a positive whole number, or leave blank for no limit.')
+			showError(t('proposalLimit.validation', { ns: 'proposalLimit' }))
 			return
 		}
 		setSavingLimit(true)
 		try {
 			await bookclubService.updateProposalLimit(bookclubId, limit)
-			showSuccess('Proposal limit saved.')
+			showSuccess(t('proposalLimit.saved', { ns: 'proposalLimit' }))
 		} catch (error) {
-			showError(getErrorMessage(error, 'Unable to save proposal limit.'))
+			showError(getErrorMessage(error, t('proposalLimit.saveError', { ns: 'proposalLimit' })))
 		} finally {
 			setSavingLimit(false)
 		}
@@ -82,26 +82,30 @@ export const ClubSettingsDisplay = ({ bookclubId }: Props) => {
 					<BookclubMemberList bookclubId={bookclubId} canManageMembers={true} className="member-list" />
 				</CardContent>
 				<SectionHeader
-					title="Proposal limit"
-					description="Set the maximum number of books members can propose in each cycle. Leave blank for no limit."
+					title={t('proposalLimit.title', { ns: 'proposalLimit' })}
+					description={t('proposalLimit.description', { ns: 'proposalLimit' })}
 				/>
 				<CardContent>
 					<form onSubmit={handleLimitSave} className="flex flex-col gap-3 sm:flex-row sm:items-end">
 						<div className="flex-1">
-							<label htmlFor="proposal-limit" className="mb-2 block text-sm font-medium">Maximum proposed books</label>
+							<label htmlFor="proposal-limit" className="mb-2 block text-sm font-medium">
+								{t('proposalLimit.fieldLabel', { ns: 'proposalLimit' })}
+							</label>
 							<Input
 								id="proposal-limit"
-								aria-label="Maximum proposed books"
+								aria-label={t('proposalLimit.fieldLabel', { ns: 'proposalLimit' })}
 								type="number"
 								min={1}
 								step={1}
 								value={proposalLimit}
 								onChange={(event) => setProposalLimit(event.target.value)}
-								placeholder="No limit"
+								placeholder={t('proposalLimit.noLimit', { ns: 'proposalLimit' })}
 							/>
 						</div>
 						<Button type="submit" disabled={savingLimit}>
-							{savingLimit ? 'Saving…' : t('actions.update', { ns: 'common' })}
+							{savingLimit
+								? t('proposalLimit.saving', { ns: 'proposalLimit' })
+								: t('actions.update', { ns: 'common' })}
 						</Button>
 					</form>
 				</CardContent>

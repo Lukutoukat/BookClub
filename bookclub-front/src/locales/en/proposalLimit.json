@@ -1,0 +1,12 @@
+{
+  "proposalLimit": {
+    "title": "Proposal limit",
+    "description": "Set the maximum number of books members can propose in each cycle. Leave blank for no limit.",
+    "fieldLabel": "Maximum proposed books",
+    "noLimit": "No limit",
+    "saving": "Saving…",
+    "saved": "Proposal limit saved.",
+    "validation": "Enter a positive whole number, or leave blank for no limit.",
+    "saveError": "Unable to save proposal limit."
+  }
+}

@@ -17,11 +17,15 @@ jest.mock('../db.ts', () => ({
     book: {
       findUnique: jest.fn()
     },
+    bookClub: {
+      findUnique: jest.fn()
+    },
     bookProposed: {
       findFirst: jest.fn(),
       create: jest.fn(),
       findMany: jest.fn(),
-      deleteMany: jest.fn()
+      deleteMany: jest.fn(),
+      count: jest.fn()
     }
   }
 }))
@@ -49,6 +53,7 @@ describe('/api/propose', () => {
       email: 'matti@test.com',
       name: 'matti'
     })
+    ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: null })
   })
 
   afterEach(() => {
@@ -67,16 +72,10 @@ describe('/api/propose', () => {
         bookclub_id: '1',
         createdAt: new Date()
       })
-      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
-      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
+      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
       ;(prisma.bookProposed.findFirst as jest.Mock).mockResolvedValue(null)
-      ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
+      ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({ id: '1' })
 
       const response = await request(app).post('/api/propose').set(authHeaders()).send(mockProposal)
 
@@ -85,9 +84,23 @@ describe('/api/propose', () => {
       expect(prisma.bookClubMembers.findFirst).toHaveBeenCalledTimes(1)
       expect(prisma.bookProposed.findFirst).toHaveBeenCalledTimes(1)
       expect(prisma.bookProposed.create).toHaveBeenCalledTimes(1)
-
       expect(response.status).toBe(200)
       expect(response.body).toEqual(mockProposal)
+    })
+
+    it('returns 400 if the proposal limit has been reached', async () => {
+      ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1', createdAt: new Date() })
+      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookProposed.findFirst as jest.Mock).mockResolvedValue(null)
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: 1 })
+      ;(prisma.bookProposed.count as jest.Mock).mockResolvedValue(1)
+
+      const response = await request(app).post('/api/propose').set(authHeaders()).send(mockProposal)
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({ error: 'This book club has reached its proposal limit.' })
+      expect(prisma.bookProposed.create).not.toHaveBeenCalled()
     })
 
     it('returns 500 if database fails', async () => {
@@ -96,9 +109,7 @@ describe('/api/propose', () => {
       const response = await request(app).post('/api/propose').set(authHeaders()).send(mockProposal)
 
       expect(response.status).toBe(500)
-      expect(response.body).toEqual({
-        error: 'database error'
-      })
+      expect(response.body).toEqual({ error: 'database error' })
     })
 
     it('returns 400 if no active cycle', async () => {
@@ -107,62 +118,40 @@ describe('/api/propose', () => {
       const response = await request(app).post('/api/propose').set(authHeaders()).send(mockProposal)
 
       expect(response.status).toBe(400)
-      expect(response.body).toEqual({
-        error: 'No active cycle for the book club!'
-      })
+      expect(response.body).toEqual({ error: 'No active cycle for the book club!' })
     })
 
     it('returns 400 if book does not exist', async () => {
-      ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
+      ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
       ;(prisma.book.findUnique as jest.Mock).mockResolvedValue(null)
 
       const response = await request(app).post('/api/propose').set(authHeaders()).send(mockProposal)
 
       expect(response.status).toBe(400)
-      expect(response.body).toEqual({
-        error: 'Book does not exist!'
-      })
+      expect(response.body).toEqual({ error: 'Book does not exist!' })
     })
 
     it('returns 400 if user is not a member of bookclub', async () => {
-      ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
-      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
+      ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({ id: '1' })
       ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue(null)
 
       const response = await request(app).post('/api/propose').set(authHeaders()).send(mockProposal)
 
       expect(response.status).toBe(400)
-      expect(response.body).toEqual({
-        error: 'User is not member of book club!'
-      })
+      expect(response.body).toEqual({ error: 'User is not member of book club!' })
     })
 
     it('returns 400 if book is already proposed for the cycle', async () => {
-      ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
-      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
-      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
-      ;(prisma.bookProposed.findFirst as jest.Mock).mockResolvedValue({
-        id: '1'
-      })
+      ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookProposed.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
 
       const response = await request(app).post('/api/propose').set(authHeaders()).send(mockProposal)
 
       expect(response.status).toBe(400)
-      expect(response.body).toEqual({
-        error: 'Book already proposed for this cycle!'
-      })
+      expect(response.body).toEqual({ error: 'Book already proposed for this cycle!' })
     })
 
     describe('GET', () => {
@@ -182,7 +171,6 @@ describe('/api/propose', () => {
         ]
 
         ;(prisma.bookProposed.findMany as jest.Mock).mockResolvedValue(mockProposalList)
-
         const response = await request(app).get('/api/propose/1').set(authHeaders())
 
         expect(response.status).toBe(200)
@@ -210,20 +198,14 @@ describe('/api/propose', () => {
 
   describe('DELETE', () => {
     it('deletes a proposed book', async () => {
-      ;(prisma.bookProposed.deleteMany as jest.Mock).mockResolvedValue({
-        message: 'Proposed book removed successfully'
-      })
+      ;(prisma.bookProposed.deleteMany as jest.Mock).mockResolvedValue({ message: 'Proposed book removed successfully' })
 
       const response = await request(app).delete('/api/propose/1/1').set(authHeaders())
 
       expect(response.body).toEqual({ message: 'Proposed book removed successfully' })
       expect(prisma.bookProposed.deleteMany).toHaveBeenCalledTimes(1)
       expect(prisma.bookProposed.deleteMany).toHaveBeenCalledWith({
-        where: {
-          book_id: '1',
-          cycle_id: '1',
-          user_id: '1'
-        }
+        where: { book_id: '1', cycle_id: '1', user_id: '1' }
       })
     })
 
@@ -233,19 +215,13 @@ describe('/api/propose', () => {
       const response = await request(app).delete('/api/propose/1/1').set(authHeaders())
 
       expect(response.status).toBe(403)
-      expect(response.body).toEqual({
-        error: 'not authorized to delete this proposal'
-      })
-
+      expect(response.body).toEqual({ error: 'not authorized to delete this proposal' })
       expect(prisma.bookProposed.findFirst).toHaveBeenCalledTimes(1)
       expect(prisma.bookProposed.deleteMany).not.toHaveBeenCalled()
     })
 
     it('returns 500 if deletion fails', async () => {
-      ;(prisma.bookProposed.findFirst as jest.Mock).mockResolvedValue({
-        id: '1',
-        user_id: '1'
-      })
+      ;(prisma.bookProposed.findFirst as jest.Mock).mockResolvedValue({ id: '1', user_id: '1' })
       ;(prisma.bookProposed.deleteMany as jest.Mock).mockRejectedValue(new Error('Database failed'))
 
       const response = await request(app).delete('/api/propose/1/1').set(authHeaders())

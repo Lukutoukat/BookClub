@@ -10,6 +10,7 @@ interface BookClub {
   invite_code?: string | null
   status?: number | null
   owner_id?: string | null
+  proposalLimit?: number | null
 }
 
 interface StrippedBookClub {
@@ -116,6 +117,46 @@ bookClubRouter.get('/:id', userExtractor, async (req: Request, res: Response) =>
     res.status(500).json({ error: 'database error' })
   }
   return
+})
+
+/**
+ * PATCH '/:id/proposal-limit'
+ * Updates the proposal limit for a book club. Only the owner may update it.
+ */
+bookClubRouter.patch('/:id/proposal-limit', userExtractor, async (req: Request, res: Response) => {
+  if (!req.user) {
+    res.status(401).json({ error: 'Missing user' })
+    return
+  }
+
+  const id = req.params.id as string
+  const proposalLimit = req.body?.proposalLimit
+
+  if (proposalLimit !== null && (!Number.isSafeInteger(proposalLimit) || proposalLimit < 1)) {
+    res.status(400).json({ error: 'Proposal limit must be a positive whole number or null.' })
+    return
+  }
+
+  try {
+    const club = await prisma.bookClub.findUnique({ where: { id } })
+    if (!club) {
+      res.status(404).json({ error: 'Unknown club' })
+      return
+    }
+    if (club.owner_id !== req.user.id) {
+      res.status(403).json({ error: 'Must be owner of the club to change the proposal limit' })
+      return
+    }
+
+    const updated = await prisma.bookClub.update({
+      where: { id },
+      data: { proposalLimit }
+    })
+    res.status(200).json(updated)
+  } catch (error) {
+    console.error('PATCH /api/bookclubs/:id/proposal-limit error:', error)
+    res.status(500).json({ error: 'database error' })
+  }
 })
 
 /**
