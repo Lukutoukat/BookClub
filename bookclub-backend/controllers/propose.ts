@@ -67,8 +67,8 @@ proposeRouter.delete(
 
       const proposal = await prisma.bookProposed.findFirst({
         where: {
-          book_id: book_id as string | undefined,
-          cycle_id: cycle_id as string | undefined,
+          book_id,
+          cycle_id,
           user_id: req.user.id
         }
       })
@@ -81,8 +81,8 @@ proposeRouter.delete(
 
       await prisma.bookProposed.deleteMany({
         where: {
-          book_id: book_id as string | undefined,
-          cycle_id: cycle_id as string | undefined,
+          book_id,
+          cycle_id,
           user_id: req.user.id
         }
       })

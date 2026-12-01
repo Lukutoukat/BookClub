@@ -75,6 +75,7 @@ services:
     working_dir: /app
     environment:
       - PLAYWRIGHT_BASE_URL=http://frontend:5173
+      - CI=${CI:-}
     volumes:
       - ./:/app
       - ./playwright-report:/app/playwright-report

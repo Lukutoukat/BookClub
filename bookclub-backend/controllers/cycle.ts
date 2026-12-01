@@ -23,8 +23,18 @@ interface CycleRequest {
 
 const validVotingSystem = (value: string): boolean =>
   value === 'three-level' || value === 'binary'
-  
-cycleRouter.get('/:bookclub_id', userExtractor, authorizeBookclub(async (req) => req.params.bookclub_id), async (req: Request<{ bookclub_id: string }>, res: Response) => {
+
+const requestedBookclubId = (req: Request): string | null => {
+  const body: unknown = req.body
+  if (typeof body !== 'object' || body === null || !('bookclub_id' in body)) {
+    return null
+  }
+
+  const bookclubId: unknown = body.bookclub_id
+  return typeof bookclubId === 'string' ? bookclubId : null
+}
+
+cycleRouter.get('/:bookclub_id', userExtractor, authorizeBookclub((req) => req.params.bookclub_id), async (req: Request<{ bookclub_id: string }>, res: Response) => {
   if (!req.user) {
     return res.status(401).json({ error: 'user not found' })
   }
@@ -38,7 +48,7 @@ cycleRouter.get('/:bookclub_id', userExtractor, authorizeBookclub(async (req) =>
   }
 })
 
-cycleRouter.get('/latest/:bookclub_id', userExtractor, authorizeBookclub(async (req) => req.params.bookclub_id), async (req: Request<{ bookclub_id: string }>, res: Response) => {
+cycleRouter.get('/latest/:bookclub_id', userExtractor, authorizeBookclub((req) => req.params.bookclub_id), async (req: Request<{ bookclub_id: string }>, res: Response) => {
   if (!req.user) {
     return res.status(401).json({ error: 'user not found' })
   }
@@ -55,7 +65,7 @@ cycleRouter.get('/latest/:bookclub_id', userExtractor, authorizeBookclub(async (
 cycleRouter.post(
   '/',
   userExtractor,
-  authorizeBookclub(async (req) => req.body?.bookclub_id, true),
+  authorizeBookclub((req) => requestedBookclubId(req), true),
   async (req: Request<unknown, unknown, CycleRequest>, res: Response) => {
     if (!req.user) {
       return res.status(401).json({ error: 'user not found' })
@@ -103,7 +113,16 @@ cycleRouter.put(
     }
 
     try {
-      const cycleId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id
+      const cycleParam: unknown = req.params.id
+      const cycleId = typeof cycleParam === 'string'
+        ? cycleParam
+        : Array.isArray(cycleParam) && typeof cycleParam[0] === 'string'
+          ? cycleParam[0]
+          : undefined
+      if (!cycleId) {
+        return res.status(404).json({ error: 'Cycle not found' })
+      }
+
       const cycle = await prisma.cycle.findUnique({
         where: { id: cycleId },
         select: { bookclub_id: true }

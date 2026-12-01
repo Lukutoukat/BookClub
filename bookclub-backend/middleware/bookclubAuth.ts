@@ -1,7 +1,8 @@
 import { type Request, type Response, type NextFunction } from 'express'
 import { prisma } from '../db.ts'
 
-type ResolveBookclubId = (req: Request) => Promise<string | string[] | undefined | null>
+type ResolvedBookclubId = string | string[] | undefined | null
+type ResolveBookclubId = (req: Request) => ResolvedBookclubId | Promise<ResolvedBookclubId>
 
 export function authorizeBookclub(
   getBookclubId: ResolveBookclubId, adminOnly?: boolean) {
