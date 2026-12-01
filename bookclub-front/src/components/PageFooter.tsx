@@ -1,9 +1,5 @@
 import logo from '@/assets/logo-outline.png'
 
-/*
-This component is used to display the footer of the page. It contains links to the GitHub repository and documentation. It is used by the AppSidebar component to display only on desktop.
-*/
-
 export const PageFooter = () => {
 	return (
 		<footer className="flex flex-col items-center mt-auto pt-6">
