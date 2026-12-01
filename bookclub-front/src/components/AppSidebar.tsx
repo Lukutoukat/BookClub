@@ -13,7 +13,6 @@ import {
 import {Link, useLocation} from 'react-router-dom'
 import {type MenuItem} from './PageMenu'
 import {type ReactNode} from 'react'
-import {PageFooter} from './PageFooter'
 import logo from '@/assets/logo.png'
 
 interface AppSidebarProps {
