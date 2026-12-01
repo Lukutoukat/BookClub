@@ -199,6 +199,18 @@ describe('/api/cycles', () => {
             expect(prisma.cycle.create).not.toHaveBeenCalled()
         })
 
+        it('rejects a request body without a resolvable bookclub ID', async () => {
+            const response = await request(app)
+                .post('/api/cycles')
+                .set(authHeaders())
+                .set('Content-Type', 'application/json')
+                .send('[]')
+
+            expect(response.status).toBe(404)
+            expect(response.body).toEqual({error: 'Bookclub not found'})
+            expect(prisma.cycle.create).not.toHaveBeenCalled()
+        })
+
         it('rejects invalid or reversed phase dates on creation', async () => {
             for (const payload of [
                 {...mockCycle, proposalEnd: 'not-a-date'},
