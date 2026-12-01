@@ -28,6 +28,7 @@
 	--accent-foreground: oklch(0.2103 0.0059 285.8852);
 	--destructive: oklch(0.4437 0.1613 26.8994);
 	--destructive-foreground: oklch(1 0 0);
+	--link-hover: oklch(47.536% 0.29829 271.453);
 	--border: oklch(0.9232 0.0026 48.7171);
 	--input: oklch(0.9232 0.0026 48.7171);
 	--ring: oklch(0.8687 0.0043 56.366);
@@ -97,6 +98,8 @@
 	--destructive: oklch(0.4 0.12 25);
 	--destructive-foreground: oklch(0.98 0 0);
 
+	--link-hover: oklch(75.635% 0.1293 290);
+
 	--border: oklch(0.26 0.02 25);
 	--input: oklch(0.26 0.02 25);
 	--ring: oklch(0.45 0.1 25);
@@ -136,6 +139,7 @@
 	--color-accent-foreground: var(--accent-foreground);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
+	--color-link-hover: var(--link-hover);
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
@@ -223,7 +227,7 @@
 	}
 
 	.page-shell {
-		@apply flex-1 min-w-0 px-0 py-6 sm:px-6 lg:px-8 mx-auto flex w-full flex-col gap-6 sm:gap-8 max-w-full 2xl:max-w-[85%];
+		@apply flex-1 min-w-0 px-0 pt-6 sm:px-6 lg:px-8 mx-auto flex w-full flex-col gap-6 sm:gap-8 max-w-full 2xl:max-w-[85%];
 	}
 
 	.section-header {
