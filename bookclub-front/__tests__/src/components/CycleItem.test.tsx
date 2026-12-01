@@ -6,6 +6,10 @@ import { type CycleFields } from '@/services/cycle'
 import cycleService from '@/services/cycle'
 import userEvent from '@testing-library/user-event'
 
+vi.mock('@/context/NotificationContext', () => ({
+	useNotification: () => ({ showError: vi.fn(), showSuccess: vi.fn() })
+}))
+
 vi.mock('@/services/results', () => ({
 	default: {
 		getWinner: vi.fn()

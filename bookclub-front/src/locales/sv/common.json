@@ -45,12 +45,18 @@
         "confirmation": "Bekräftelse: ",
         "completed": "Avslutad",
         "voting": "Omröstning",
-        "suggest": "Föreslå"
+        "suggest": "Föreslå",
+        "points": "poäng"
     },
     "placeholder": {
         "bookForm": {
+            "title": "Boktitel",
+            "author": "Författarens namn",
+            "year": "1859",
+            "pages": "544",
             "language": "Engelska",
             "genre": "Historisk fiktion",
+            "isbn": "9780141439600",
             "comment": "Lägg till en kort anteckning om varför den här boken bör läsas."
         },
         "account": {
@@ -58,6 +64,7 @@
             "confirmPassword": "Bekräfta ditt lösenord"
         },
         "misc": {
+            "clubName": "Läs och gråt",
             "search": "Sök från Helmet..."
         }
     },

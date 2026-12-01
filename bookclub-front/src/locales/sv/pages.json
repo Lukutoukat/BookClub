@@ -234,10 +234,6 @@
                 "deleteQuestion": "Är du säker på att du vill ta bort användaren '{{name}}' från klubben?",
                 "deleteWarning": "När medlemmen har tagits bort kan det inte ångras."
             },
-            "manageCycle": {
-                "title": "Hantera cykel",
-                "description": "Här kan du hantera den aktuella cykeln"
-            },
             "createCycle": {
                 "title": "Skapa en ny cykel",
                 "description": "Starta en ny cykel för din bokklubb."
@@ -262,12 +258,9 @@
             "title": "Cykler ({{count}})",
             "defaultName": "Bokklubb",
             "phase": {
-                "title": "Fas",
                 "suggestPhase": "Förslag:",
                 "votingPhase": "Omröstning:",
-                "winning": "Vinnande bok:",
-                "endCurrentPhase": "Avsluta nuvarande fas",
-                "warning": "Den nuvarande fasen avslutas och åtgärden kan inte ångras."
+                "winning": "Vinnande bok:"
             },
             "info": {
                 "title": "Nuvarande cykel",

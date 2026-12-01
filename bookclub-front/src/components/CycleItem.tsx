@@ -99,9 +99,7 @@ const CycleItem = ({ cycle, canEdit = false }: Props) => {
 						{winner ? (
 							<p className="text-sm font-medium mt-0.5 text-primary">
 								{winner.name}
-								{winner.score !== undefined && (
-									<span className="text-xs text-muted-foreground ml-2">({winner.score} {t('labels.points', { ns: 'common' })})</span>
-								)}
+								<span className="text-xs text-muted-foreground ml-2">({winner.score} {t('labels.points', { ns: 'common' })})</span>
 							</p>
 						) : (
 							<p className="text-sm italic text-muted-foreground mt-0.5">

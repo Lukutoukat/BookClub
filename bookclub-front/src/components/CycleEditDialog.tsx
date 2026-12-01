@@ -28,6 +28,8 @@ import { Separator } from '@/components/ui/separator'
 import { NewCycleSettings, type VotingSystem } from './NewCycleSettings'
 import { RangeCalendarComponent } from './RangeCalendarComponent'
 import cycleService, { type CycleFields } from '@/services/cycle'
+import { getErrorMessage } from '@/lib/errorMessage'
+import { useNotification } from '@/context/NotificationContext'
 
 type Props = {
 	cycle: CycleFields
@@ -39,6 +41,7 @@ const isVotingSystem = (value: string | undefined): value is VotingSystem =>
 
 export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 	const { t } = useTranslation(['common', 'pages'])
+	const { showError } = useNotification()
 	const [open, setOpen] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [confirmVotingSystemChange, setConfirmVotingSystemChange] = useState(false)
@@ -87,7 +90,7 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 			})
 			onUpdated(updated)
 		} catch (error) {
-			console.error('Failed to end phase:', error)
+			showError(getErrorMessage(error, t('error.generic.unexpected', { ns: 'messages' })))
 		} finally {
 			setIsSubmitting(false)
 		}
@@ -106,7 +109,7 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 			onUpdated(updated)
 			setOpen(false)
 		} catch (error) {
-			console.error('Failed to update cycle:', error)
+			showError(getErrorMessage(error, t('error.generic.unexpected', { ns: 'messages' })))
 		} finally {
 			setIsSubmitting(false)
 		}
@@ -221,7 +224,7 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 						<Button
 							type="button"
 							onClick={handleSaveRequest}
-							disabled={!dateRange?.from || !dateRange?.to || isSubmitting}
+							disabled={!dateRange?.from || !dateRange.to || isSubmitting}
 						>
 							{t('actions.save', { defaultValue: 'Save' })}
 						</Button>

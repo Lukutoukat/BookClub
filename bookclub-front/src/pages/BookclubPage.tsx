@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {Link, useNavigate, useParams, useSearchParams} from 'react-router-dom'
+import {useNavigate, useParams, useSearchParams} from 'react-router-dom'
 import {usePageTitle} from '@/hooks/usePageTitle'
 import {BookclubComponent} from '@/components/BookclubComponent'
 import BookList, {type BookListHandle} from '@/components/BookList'
@@ -17,7 +17,6 @@ import {getErrorMessage} from "@/lib/errorMessage.ts";
 import {useNotification} from "@/context/NotificationContext.tsx";
 import { useTranslation } from 'react-i18next'
 import { ButtonDialog } from '@/components/ButtonDialog'
-import { Button } from '@/components/ui/button'
 import { CycleTimeline } from '@/components/CycleTimeline'
 import EventList from '@/components/EventList'
 import eventService, { type Event } from '@/services/events'

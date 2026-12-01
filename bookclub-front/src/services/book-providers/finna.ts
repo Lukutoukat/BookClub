@@ -88,8 +88,7 @@ export interface FinnaBookRecord extends FetchedProviderBook {
 }
 
 export function isFinnaBookRecord(record: FetchedProviderBook): record is FinnaBookRecord {
-    return record.provider === "finna"
-        && ('helmetId' in record && typeof record.helmetId === 'string')
+    return 'helmetId' in record && typeof record.helmetId === 'string'
 }
 
 export const FinnaProvider: BookProvider<FinnaBookRecord> = {
