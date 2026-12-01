@@ -113,15 +113,7 @@ cycleRouter.put(
     }
 
     try {
-      const cycleParam: unknown = req.params.id
-      const cycleId = typeof cycleParam === 'string'
-        ? cycleParam
-        : Array.isArray(cycleParam) && typeof cycleParam[0] === 'string'
-          ? cycleParam[0]
-          : undefined
-      if (!cycleId) {
-        return res.status(404).json({ error: 'Cycle not found' })
-      }
+      const cycleId = req.params.id
 
       const cycle = await prisma.cycle.findUnique({
         where: { id: cycleId },

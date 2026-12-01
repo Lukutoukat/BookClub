@@ -40,13 +40,20 @@ vi.mock('@/components/TimePicker', () => ({
 		id,
 		value,
 		onChange,
-		disabled
+		disabled,
+		onDropdownOpenChange
 	}: {
 		id: string
 		value: string
 		onChange: (time: string) => void
 		disabled?: boolean
-	}) => <input aria-label={id} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
+		onDropdownOpenChange: (open: boolean) => void
+	}) => (
+		<>
+			<input aria-label={id} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
+			<button type="button" onClick={() => onDropdownOpenChange(true)}>Open time options</button>
+		</>
+	)
 }))
 
 const renderRangeEditor = (range: DateRange | undefined, setDateRange = vi.fn()) =>
@@ -64,16 +71,15 @@ const renderRangeEditorAllowingPastDates = (range: DateRange | undefined, setDat
 	)
 
 describe('RangeCalendarComponent', () => {
-	it('opens a single-date calendar from the suggestions end box', async () => {
-		const user = userEvent.setup()
+	it('opens a single-date calendar from the suggestions end box', () => {
 		const setDateRange = vi.fn()
 		renderRangeEditor(
 			{ from: new Date('2030-03-05T12:00:00'), to: new Date('2030-03-20T12:00:00') },
 			setDateRange
 		)
 
-		await user.click(screen.getByRole('button', { name: /suggestion phase ends/i }))
-		await user.click(screen.getByRole('button', { name: /choose march 10/i }))
+		fireEvent.click(screen.getByRole('button', { name: /suggestion phase ends/i }))
+		fireEvent.click(screen.getByRole('button', { name: /choose march 10/i }))
 
 		expect(setDateRange).toHaveBeenCalledWith({
 			from: new Date('2030-03-10T12:00:00'),
@@ -81,16 +87,15 @@ describe('RangeCalendarComponent', () => {
 		})
 	})
 
-	it('selects a valid date from the voting end box', async () => {
-		const user = userEvent.setup()
+	it('selects a valid date from the voting end box', () => {
 		const setDateRange = vi.fn()
 		renderRangeEditor(
 			{ from: new Date('2030-03-05T12:00:00'), to: new Date('2030-03-20T12:00:00') },
 			setDateRange
 		)
 
-		await user.click(screen.getByRole('button', { name: /voting phase ends/i }))
-		await user.click(screen.getByRole('button', { name: /choose march 10/i }))
+		fireEvent.click(screen.getByRole('button', { name: /voting phase ends/i }))
+		fireEvent.click(screen.getByRole('button', { name: /choose march 10/i }))
 
 		expect(setDateRange).toHaveBeenCalledWith({
 			from: new Date('2030-03-05T12:00:00'),
@@ -227,5 +232,78 @@ describe('RangeCalendarComponent', () => {
 		await user.click(screen.getByRole('button', { name: /voting phase ends/i }))
 		expect(screen.getByRole('textbox', { name: 'time-to' })).toBeDisabled()
 		expect(setDateRange).not.toHaveBeenCalled()
+	})
+
+	it('keeps entered times when dates have not been selected yet', async () => {
+		const setDateRange = vi.fn()
+		renderRangeEditor(undefined, setDateRange)
+
+		fireEvent.click(screen.getByRole('button', { name: /suggestion phase ends/i }))
+		fireEvent.change(screen.getByRole('textbox', { name: 'time-from' }), {
+			target: { value: '09:30' }
+		})
+		fireEvent.click(screen.getByRole('button', { name: /choose march 10/i }))
+
+		expect(setDateRange).toHaveBeenCalledWith({
+			from: new Date('2030-03-10T09:30:00'),
+			to: undefined
+		})
+	})
+
+	it('updates local end time before the voting date is selected', async () => {
+		const setDateRange = vi.fn()
+		renderRangeEditor(undefined, setDateRange)
+
+		fireEvent.click(screen.getByRole('button', { name: /voting phase ends/i }))
+		fireEvent.change(screen.getByRole('textbox', { name: 'time-to' }), {
+			target: { value: '17:45' }
+		})
+		fireEvent.click(screen.getByRole('button', { name: /choose march 10/i }))
+
+		expect(setDateRange).toHaveBeenCalledWith({
+			from: undefined,
+			to: new Date('2030-03-10T17:45:00')
+		})
+	})
+
+	it('synchronizes time inputs when the date range changes externally', async () => {
+		const user = userEvent.setup()
+		const initialRange = {
+			from: new Date('2030-03-10T12:00:00'),
+			to: new Date('2030-03-20T18:00:00')
+		}
+		const { rerender } = render(
+			<RangeCalendarComponent dateRange={initialRange} setDateRange={vi.fn()} />
+		)
+
+		await user.click(screen.getByRole('button', { name: /suggestion phase ends/i }))
+		rerender(
+			<RangeCalendarComponent
+				dateRange={{
+					from: new Date('2030-03-11T08:15:00'),
+					to: new Date('2030-03-21T19:30:00')
+				}}
+				setDateRange={vi.fn()}
+			/>
+		)
+
+		expect(screen.getByRole('textbox', { name: 'time-from' })).toHaveValue('08:15')
+		await user.click(screen.getByRole('button', { name: 'Save', exact: true }))
+		await user.click(screen.getByRole('button', { name: /voting phase ends/i }))
+		expect(screen.getByRole('textbox', { name: 'time-to' })).toHaveValue('19:30')
+	})
+
+	it('does not close the calendar while time options are open', async () => {
+		const user = userEvent.setup()
+		renderRangeEditor({
+			from: new Date('2030-03-10T12:00:00'),
+			to: new Date('2030-03-20T18:00:00')
+		})
+
+		await user.click(screen.getByRole('button', { name: /suggestion phase ends/i }))
+		await user.click(screen.getByRole('button', { name: 'Open time options' }))
+		await user.keyboard('{Escape}')
+
+		expect(screen.getByRole('dialog', { name: 'Date calendar' })).toBeInTheDocument()
 	})
 })
