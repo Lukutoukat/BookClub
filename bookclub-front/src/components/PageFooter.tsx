@@ -12,7 +12,7 @@ export const PageFooter = () => {
 				<span>
 					© 2026 Lukutoukat
 				</span>
-				<span className="ml-3 mr-3 sm:inline hidden">∙</span>
+				<span className="select-none ml-3 mr-3 sm:inline hidden">∙</span>
 				<div>
 					<a
 						href="https://github.com/Lukutoukat/BookClub"
@@ -21,15 +21,7 @@ export const PageFooter = () => {
 						className="underline  hover:text-link-hover"
 					>
 						GitHub
-					</a><span className="ml-2 mr-2"></span>
-					<a
-						href="/"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="underline hover:text-link-hover"
-					>
-						Käyttöohjeet
-					</a><span className="ml-2 mr-2"></span>
+					</a><span className="select-none ml-2 mr-2"> - </span>
 					<a
 						href="https://github.com/Lukutoukat/BookClub/wiki/BookClub-Wiki"
 						target="_blank"
