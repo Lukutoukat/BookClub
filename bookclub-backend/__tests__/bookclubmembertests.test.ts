@@ -487,7 +487,7 @@ it('returns 403 if requester is not an admin', async () => {
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({
-        error: 'user not authenticated'
+        error: 'user not found'
       })
       expect(prisma.bookClubMembers.deleteMany).not.toHaveBeenCalled()
     })
@@ -588,7 +588,7 @@ it('returns 403 if requester is not an admin', async () => {
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({
-        error: 'user not authenticated'
+        error: 'user not found'
       })
     })
 

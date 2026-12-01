@@ -96,6 +96,7 @@ describe('CycleItem Component', () => {
 	})
 
 	it('updates cycle deadlines from the edit popover', async () => {
+		vi.setSystemTime(new Date('2026-06-05T00:00:00.000Z'))
 		const user = userEvent.setup()
 		vi.mocked(cycleService.update).mockResolvedValue({
 			...mockCycle,
@@ -104,13 +105,17 @@ describe('CycleItem Component', () => {
 
 		render(<CycleItem cycle={mockCycle} canEdit />)
 		await user.click(screen.getByRole('button', { name: 'Edit Cycle' }))
-		expect(screen.getByRole('button', { name: 'Suggestion phase ends' })).toBeInTheDocument()
-		expect(screen.getByRole('button', { name: 'Voting phase ends' })).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: /Suggestion Phase Ends/i }))
+		await user.click(screen.getByRole('button', { name: /June 12th, 2026/i }))
+		await user.click(screen.getAllByRole('button', { name: 'Save', exact: true }).at(-1)!)
+		await user.click(screen.getByRole('button', { name: /Voting Phase Ends/i }))
+		await user.click(screen.getByRole('button', { name: /June 22nd, 2026/i }))
+		await user.click(screen.getAllByRole('button', { name: 'Save', exact: true }).at(-1)!)
 		await user.click(screen.getByRole('button', { name: 'Save', exact: true }))
 
 		expect(cycleService.update).toHaveBeenCalledWith('cycle-123', {
-			proposalEnd: expect.any(Date),
-			votingEnd: expect.any(Date),
+			proposalEnd: new Date('2026-06-12T00:00:00.000Z'),
+			votingEnd: new Date('2026-06-22T00:00:00.000Z'),
 			votingSystem: 'three-level'
 		})
 	})
