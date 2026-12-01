@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import bookclubService from '../services/bookclubs'
 import { useNavigate } from 'react-router-dom'
 import { PageHeader } from './PageHeader'
@@ -5,9 +6,12 @@ import { ButtonDialog } from './ButtonDialog'
 import { Card, CardContent } from './ui/card'
 import { SectionHeader } from './SectionHeader'
 import { BookclubMemberList } from './BookclubMemberList'
+import { Input } from './ui/input'
+import { Button } from './ui/button'
 import { useNotification } from '@/context/NotificationContext.tsx'
 import { getErrorMessage } from '@/lib/errorMessage.ts'
 import { useTranslation } from 'react-i18next'
+
 type Props = {
 	bookclubId: string
 }
@@ -15,7 +19,38 @@ type Props = {
 export const ClubSettingsDisplay = ({ bookclubId }: Props) => {
 	const { t } = useTranslation('pages')
 	const navigate = useNavigate()
-	const { showError } = useNotification()
+	const { showError, showSuccess } = useNotification()
+	const [proposalLimit, setProposalLimit] = useState('')
+	const [savingLimit, setSavingLimit] = useState(false)
+
+	useEffect(() => {
+		let active = true
+		bookclubService.get(bookclubId)
+			.then((club) => {
+				if (active && club?.proposalLimit != null) setProposalLimit(String(club.proposalLimit))
+			})
+			.catch((error) => showError(getErrorMessage(error)))
+		return () => { active = false }
+	}, [bookclubId, showError])
+
+	const handleLimitSave = async (event: React.FormEvent<HTMLFormElement>) => {
+		event.preventDefault()
+		const limit = proposalLimit.trim() === '' ? null : Number(proposalLimit)
+		if (limit !== null && (!Number.isSafeInteger(limit) || limit < 1)) {
+			showError('Enter a positive whole number, or leave blank for no limit.')
+			return
+		}
+		setSavingLimit(true)
+		try {
+			await bookclubService.updateProposalLimit(bookclubId, limit)
+			showSuccess('Proposal limit saved.')
+		} catch (error) {
+			showError(getErrorMessage(error, 'Unable to save proposal limit.'))
+		} finally {
+			setSavingLimit(false)
+		}
+	}
+
 	const handleDeletion = async (event: React.SyntheticEvent<HTMLButtonElement>) => {
 		event.preventDefault()
 		try {
@@ -35,22 +70,40 @@ export const ClubSettingsDisplay = ({ bookclubId }: Props) => {
 				description={t('club.settings.description')}
 				buttonText={t('actions.back', { ns: 'common' })}
 				buttonOnClick={async () => {
-					try {
-						await navigate(`/club/${bookclubId}`)
-					} catch {}
+					try { await navigate(`/club/${bookclubId}`) } catch {}
 				}}
 			/>
 			<Card className="card-base">
-				<SectionHeader 
+				<SectionHeader
 					title={t('club.settings.manageMembers.title')}
 					description={t('club.settings.manageMembers.description')}
 				/>
 				<CardContent>
-					<BookclubMemberList 
-						bookclubId={bookclubId}
-						canManageMembers={true}
-						className='member-list'
-					/>	
+					<BookclubMemberList bookclubId={bookclubId} canManageMembers={true} className="member-list" />
+				</CardContent>
+				<SectionHeader
+					title="Proposal limit"
+					description="Set the maximum number of books members can propose in each cycle. Leave blank for no limit."
+				/>
+				<CardContent>
+					<form onSubmit={handleLimitSave} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+						<div className="flex-1">
+							<label htmlFor="proposal-limit" className="mb-2 block text-sm font-medium">Maximum proposed books</label>
+							<Input
+								id="proposal-limit"
+								aria-label="Maximum proposed books"
+								type="number"
+								min={1}
+								step={1}
+								value={proposalLimit}
+								onChange={(event) => setProposalLimit(event.target.value)}
+								placeholder="No limit"
+							/>
+						</div>
+						<Button type="submit" disabled={savingLimit}>
+							{savingLimit ? 'Saving…' : t('actions.update', { ns: 'common' })}
+						</Button>
+					</form>
 				</CardContent>
 				<SectionHeader
 					title={t('club.settings.manageClub.title')}
