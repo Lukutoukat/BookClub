@@ -33,6 +33,25 @@ interface EditPoll {
     options: EditPollOption[]
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isEditPollOption = (value: unknown): value is EditPollOption => {
+    if (!isRecord(value) || typeof value.date !== 'string') {
+        return false
+    }
+
+    return value.id === undefined || (typeof value.id === 'string' && !!value.id.trim())
+}
+
+const isEditPoll = (value: unknown): value is EditPoll => {
+    if (!isRecord(value) || typeof value.endsAt !== 'string' || !Array.isArray(value.options)) {
+        return false
+    }
+
+    return value.options.length >= 2 && value.options.every(isEditPollOption)
+}
+
 eventRouter.post('/', userExtractor, async (req: Request<unknown, unknown, Event>, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: 'user not found' })
@@ -437,31 +456,13 @@ eventRouter.patch('/:eventId', userExtractor, async (req: Request<{ eventId: str
         return res.status(400).json({ error: 'No fields to update' })
     }
 
+    if (poll !== undefined && !isEditPoll(poll)) {
+        return res.status(400).json({ error: 'Invalid poll data' })
+    }
+
     if (poll !== undefined) {
-        if (
-            typeof poll !== 'object' ||
-            poll === null ||
-            Array.isArray(poll)
-        ) {
-            return res.status(400).json({ error: 'Invalid poll data' })
-        }
-
-        const { endsAt, options } = poll as Record<string, unknown>
-
-        if (
-            typeof endsAt !== 'string' ||
-            !Array.isArray(options) ||
-            options.length < 2 ||
-            !options.every(option => typeof option === 'object' && option !== null && !Array.isArray(option) && typeof option.date === 'string' &&
-                (option.id === undefined || (typeof option.id === 'string' && !!option.id.trim())))
-        ) {
-            return res.status(400).json({ error: 'Invalid poll data' })
-        }
-
-        const pollData = { endsAt, options } as EditPoll
-
-        const pollEndDate = new Date(pollData.endsAt)
-        const optionDates = pollData.options.map(option => new Date(option.date))
+        const pollEndDate = new Date(poll.endsAt)
+        const optionDates = poll.options.map(option => new Date(option.date))
 
         if (Number.isNaN(pollEndDate.getTime()) || optionDates.some(date => Number.isNaN(date.getTime()))) {
             return res.status(400).json({ error: 'Invalid poll dates' })
@@ -519,7 +520,7 @@ eventRouter.patch('/:eventId', userExtractor, async (req: Request<{ eventId: str
                 return res.status(409).json({ error: 'Cannot edit finished poll' })
             }
 
-            const optionIds = (poll as EditPoll).options.flatMap(option => option.id ? [option.id] : [])
+            const optionIds = poll.options.flatMap(option => option.id ? [option.id] : [])
 
             if (new Set(optionIds).size !== optionIds.length) {
                 return res.status(400).json({ error: 'Duplicate option IDs are not allowed' })
@@ -556,7 +557,7 @@ eventRouter.patch('/:eventId', userExtractor, async (req: Request<{ eventId: str
 
         if (poll !== undefined && event.poll) {
             const currentPoll = event.poll
-            const pollData = poll as EditPoll
+            const pollData = poll
 
             // Find the IDs of poll options that have not changed
             const unchangedIds = new Set(pollData.options.flatMap(option => {const existingOption = currentPoll.options.find(existing => existing.id ===option.id)
