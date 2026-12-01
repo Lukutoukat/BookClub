@@ -67,8 +67,7 @@ export function AppSidebar({ menuItems, children }: AppSidebarProps) {
 				</SidebarContent>
 			</Sidebar>
 			<SidebarInset>
-        {children}
-				<PageFooter />
+        		{children}
 			</SidebarInset>
 		</SidebarProvider>
 	)
