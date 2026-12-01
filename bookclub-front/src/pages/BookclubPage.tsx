@@ -21,12 +21,13 @@ import {Button} from '@/components/ui/button'
 import {Input} from '@/components/ui/input'
 import {CycleTimeline} from '@/components/CycleTimeline'
 import EventList from '@/components/EventList'
-import eventService, {type Event} from '@/services/events'
+import eventService, { type Event } from '@/services/events'
+import EventItem from "@/components/events/EventItem.tsx";
 
 interface HomeTabProps { bookclubId: string }
 
 const HomeTab = ({bookclubId}: HomeTabProps) => {
-	const {t, i18n} = useTranslation('pages')
+	const {t} = useTranslation('pages')
 	const {showError} = useNotification()
 	const [currentCycle, setCurrentCycle] = useState<CycleWithStatus>()
 	const [nextEvent, setNextEvent] = useState<Event | null>(null)
@@ -58,15 +59,15 @@ const HomeTab = ({bookclubId}: HomeTabProps) => {
 		<>
 			{currentCycle && <CycleTimeline cycle={currentCycle}/>} 
 			{nextEvent?.meetingDate && (
-				<Card className="mb-4">
-					<SectionHeader title={t('club.events.list.nextEvent')}/>
-					<CardContent>
-						<h3 className="font-semibold">{nextEvent.title}</h3>
-						<p>{t('club.events.list.meetingDate')} {new Date(nextEvent.meetingDate).toLocaleString(i18n.language)}</p>
-						{nextEvent.description && <p>{nextEvent.description}</p>}
-					</CardContent>
-				</Card>
-			)}
+                <Card size="sm" className="mb-4">
+                    <SectionHeader title={t('club.events.list.nextEvent')}/>
+                    <CardContent className="flex flex-col gap-5">
+                        <EventItem event={nextEvent} minimal={true} />
+                    </CardContent>
+                </Card>
+            )}
+
+			{/* PROPOSAL PHASE */}
 			{currentCycle?.phase === 'proposal' && (
 				<>
 					<SuggestBook onBookAdded={handleBookAdded} bookclubId={bookclubId} cycle_id={currentCycle.id}/>
