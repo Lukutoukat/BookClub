@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import {generateInviteCode, getClub, isClubAdmin, refreshClubInviteCode} from "../services/clubService.ts";
 
 const bookClubRouter = express.Router()
 
@@ -126,7 +127,7 @@ bookClubRouter.get('/:id', userExtractor, async (req: Request, res: Response) =>
  */
 bookClubRouter.post('/', userExtractor, async (req: Request<unknown, unknown, BookClub>, res: Response) => {
     const newBookClub: BookClub = req.body
-    newBookClub.invite_code = Math.random().toString(36).substring(2, 7).toUpperCase()
+    newBookClub.invite_code = generateInviteCode()
     if (req.user) {
       try {
         const created = await prisma.bookClub.create({
@@ -199,5 +200,41 @@ bookClubRouter.delete('/:id', userExtractor, async (req, res) => {
     return res.status(500).json({ error: 'database error in deleting bookclub' })
   }
 })
+
+/**
+ * POST '/:id/refresh-code'
+ *
+ * Method to refresh a clubs invite code
+ */
+bookClubRouter.post('/:id/refresh-code', userExtractor, async (req, res) => {
+  if (!req.user) {
+    return res.status(401).json({error: 'Missing user'})
+  }
+
+  const userId = req.user.id;
+  const clubId = req.params.id as string
+
+  try {
+    // Ensure club exists
+    const club = await getClub(clubId)
+    if (!club) {
+      return res.status(404).json({error: 'Club not found'})
+    }
+
+    // Ensure user is an admin
+    const isAdmin = await isClubAdmin(userId, clubId)
+    if (!isAdmin) {
+      return res.status(403).json({error: 'Permission denied'})
+    }
+
+    // Generate and update code
+    const newCode = await refreshClubInviteCode(clubId)
+    return res.status(200).json({ newCode })
+  } catch (error) {
+    console.error('POST /api/bookclubs/:id/refresh-code error: ', error)
+    return res.status(500).json({error: 'Database error while refreshing code'})
+  }
+})
+
 
 export default bookClubRouter
