@@ -137,6 +137,20 @@ describe('EventList', () => {
         render(<EventList bookclubId="club-1" isAdmin={false}/>)
         expect(await screen.findByText('Book night')).toBeInTheDocument()
         expect(screen.queryByTitle('Delete')).not.toBeInTheDocument()
+        expect(screen.queryByTitle('Edit')).not.toBeInTheDocument()
+    })
+
+    it('opens the event edit form for admins', async () => {
+        vi.mocked(eventService.getAll).mockResolvedValue([meetingEvent])
+        const user = userEvent.setup()
+
+        render(<EventList bookclubId="club-1" isAdmin/>)
+
+        expect(await screen.findByText('Book night')).toBeInTheDocument()
+        await user.click(screen.getByTitle('Edit'))
+
+        expect(screen.getByRole('dialog')).toBeInTheDocument()
+        expect(screen.getByRole('heading', {name: 'Edit Event'})).toBeInTheDocument()
     })
 
     it('deletes an event and refreshes the event list', async () => {

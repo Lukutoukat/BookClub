@@ -125,6 +125,45 @@ describe('EventItem', () => {
             expect(first).toBeChecked()
             expect(second).not.toBeChecked()
         })
+
+        it('clears stale selections when poll options are replaced', async () => {
+            const onChangeVotes = vi.fn()
+            const user = userEvent.setup()
+            const eventWithUserVote: Event = {
+                ...pollEvent,
+                poll: {
+                    ...pollEvent.poll!,
+                    options: [
+                        {...pollEvent.poll!.options[0], votes: [{user_id: 'user-1'}]},
+                        pollEvent.poll!.options[1]
+                    ]
+                }
+            }
+            const {rerender} = render(
+                <EventItem event={eventWithUserVote} onChangeVotes={onChangeVotes}/>
+            )
+            expect(screen.getAllByRole('checkbox')[0]).toBeChecked()
+            onChangeVotes.mockClear()
+
+            const updatedEvent: Event = {
+                ...eventWithUserVote,
+                poll: {
+                    ...eventWithUserVote.poll!,
+                    options: [
+                        {...eventWithUserVote.poll!.options[0], id: 'new-option-1', votes: []},
+                        {...eventWithUserVote.poll!.options[1], id: 'new-option-2', votes: []}
+                    ]
+                }
+            }
+            rerender(<EventItem event={updatedEvent} onChangeVotes={onChangeVotes}/>)
+
+            const [firstNewOption] = screen.getAllByRole('checkbox')
+            expect(firstNewOption).not.toBeChecked()
+            expect(onChangeVotes).not.toHaveBeenCalled()
+
+            await user.click(firstNewOption)
+            expect(onChangeVotes).toHaveBeenLastCalledWith(['new-option-1'])
+        })
     })
 
     describe('EventVote ended polls', () => {

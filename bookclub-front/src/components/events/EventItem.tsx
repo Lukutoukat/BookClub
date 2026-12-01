@@ -89,6 +89,16 @@ const EventVote = ({poll, canResolveTies = false, onResolveTie, onChangeVotes} :
         .map(option => option.optionId)
 
     const [selected, setSelected] = useState<string[]>(initialOptions)
+    const validOptionIds = options.map(option => option.optionId)
+    const hasInvalidSelectedOptions = selected.some(optionId => !validOptionIds.includes(optionId))
+    const selectionHasChanged = selected.length !== initialOptions.length ||
+        selected.some(optionId => !initialOptions.includes(optionId))
+
+    useEffect(() => {
+        setSelected(options
+            .filter(option => option.votedByUser)
+            .map(option => option.optionId))
+    }, [options])
 
     const selectOption = (optionId: string, check: boolean) => {
         setSelected(check
@@ -121,7 +131,7 @@ const EventVote = ({poll, canResolveTies = false, onResolveTie, onChangeVotes} :
     }
 
     useEffect(() => {
-        if (!hasEnded && selected !== initialOptions)
+        if (!hasEnded && !hasInvalidSelectedOptions && selectionHasChanged)
             onChangeVotes?.(selected)
     }, [selected])
 
