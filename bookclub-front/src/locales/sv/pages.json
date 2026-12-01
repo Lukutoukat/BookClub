@@ -137,22 +137,21 @@
 
     "newCycleSettings": {
         "votingSystem": {
-			"title": "Röstningssystem",
-			"description": "Välj hur medlemmarna röstar på föreslagna böcker under röstningsfasen.",
-			"threeLevel": {
-				"title": "Trenivåröstning",
-				"description": "Medlemmar kan rösta +1, 0 eller -1 på varje bok för att visa preferens."
-			},
-			"binary": {
-				"title": "Binär röstning",
-				"description": "Medlemmar lägger en enkel ja/nej-röst på de böcker de vill läsa."
-			}
-		}
-	},
+            "title": "Röstningssystem",
+            "description": "Välj hur medlemmarna röstar på föreslagna böcker under röstningsfasen.",
+            "threeLevel": {
+                "title": "Trenivåröstning",
+                "description": "Medlemmar kan rösta +1, 0 eller -1 på varje bok för att visa preferens och vetoer."
+            },
+            "binary": {
+                "title": "Binär röstning",
+                "description": "Medlemmar lägger en enkel ja/nej-röst på de böcker de vill läsa."
+            }
+        },
         "edit": {
             "title": "Redigera cykel",
             "description": "Ändra fasernas tidsfrister eller röstningssystem.",
-            "invalidDates": "Ange tidsfrister för båda faserna.",
+            "invalidDates": "Ange båda fasernas tidsfrister.",
             "invalidOrder": "Omröstningen måste sluta efter förslagsfasen.",
             "votingSystemChangeTitle": "Ändra röstningssystem?",
             "votingSystemChangeWarning": "Om du ändrar röstningssystemet tas alla röster för den här cykeln bort. Detta kan inte ångras.",
@@ -160,13 +159,15 @@
         },
         "date": {
             "suggestEndTitle": "Förslagsfasen slutar",
-            "votingEndTitle": "Omrötsningsfasen slutar",
-            "suggestEndDescription": "Välja datum och sluttid för förslagsfasen.",
-            "votingEndDescription": "Välja datum och sluttid för omröstningsfasen.",
+            "votingEndTitle": "Omröstningsfasen slutar",
+            "suggestEndDescription": "Välj datum och sluttid för förslagsfasen.",
+            "votingEndDescription": "Välj datum och sluttid för omröstningsfasen.",
             "phaseEndTime": "Fasens sluttid",
             "chooseDate": "Välj ett datum",
             "chooseDateTime": "Välj datum och tid"
-        },
+        }
+    },
+
     "club": {
         "notFound": "Bokklubben hittades inte",
         "missingId": "Bokklubbens id saknas",
@@ -233,6 +234,10 @@
                 "deleteQuestion": "Är du säker på att du vill ta bort användaren '{{name}}' från klubben?",
                 "deleteWarning": "När medlemmen har tagits bort kan det inte ångras."
             },
+            "manageCycle": {
+                "title": "Hantera cykel",
+                "description": "Här kan du hantera den aktuella cykeln"
+            },
             "createCycle": {
                 "title": "Skapa en ny cykel",
                 "description": "Starta en ny cykel för din bokklubb."
@@ -257,9 +262,12 @@
             "title": "Cykler ({{count}})",
             "defaultName": "Bokklubb",
             "phase": {
+                "title": "Fas",
                 "suggestPhase": "Förslag:",
                 "votingPhase": "Omröstning:",
-                "winning": "Vinnande bok:"
+                "winning": "Vinnande bok:",
+                "endCurrentPhase": "Avsluta nuvarande fas",
+                "warning": "Den nuvarande fasen avslutas och åtgärden kan inte ångras."
             },
             "info": {
                 "title": "Nuvarande cykel",
