@@ -8,6 +8,7 @@ import ErrorMessageDisplay from './errorMessageDisplay'
 import CycleEditDialog from './CycleEditDialog'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { useTranslation } from 'react-i18next'
+import i18n from '../../testI18n'
 
 type Props = {
 	cycle: CycleFields
@@ -31,7 +32,7 @@ const CycleItem = ({ cycle, canEdit = false }: Props) => {
 	const formatDate = (date: Date | string | undefined) => {
 		if (!date) return 'N/A'
 		const d = new Date(date)
-		return d.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' })
+		return d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric', year: 'numeric' })
 	}
 
 	const determineCycleStatus = () => {
