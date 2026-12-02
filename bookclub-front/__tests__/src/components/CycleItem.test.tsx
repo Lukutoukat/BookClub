@@ -93,10 +93,10 @@ describe('CycleItem Component', () => {
 
 	it('shows the edit control only when the viewer can edit cycles', () => {
 		render(<CycleItem cycle={mockCycle} />)
-		expect(screen.queryByRole('button', { name: 'Edit Cycle' })).not.toBeInTheDocument()
+		expect(screen.queryByRole('button', { name: 'Edit cycle' })).not.toBeInTheDocument()
 
 		render(<CycleItem cycle={mockCycle} canEdit />)
-		expect(screen.getByRole('button', { name: 'Edit Cycle' })).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: 'Edit cycle' })).toBeInTheDocument()
 	})
 
 	it('updates cycle deadlines from the edit popover', async () => {
@@ -108,7 +108,7 @@ describe('CycleItem Component', () => {
 		})
 
 		render(<CycleItem cycle={mockCycle} canEdit />)
-		await user.click(screen.getByRole('button', { name: 'Edit Cycle' }))
+		await user.click(screen.getByRole('button', { name: 'Edit cycle' }))
 		await user.click(screen.getByRole('button', { name: /Suggestion Phase Ends/i }))
 		await user.click(screen.getByRole('button', { name: /June 12th, 2026/i }))
 		await user.click(screen.getAllByRole('button', { name: 'Save', exact: true }).at(-1)!)
@@ -132,7 +132,7 @@ describe('CycleItem Component', () => {
 		})
 
 		render(<CycleItem cycle={mockCycle} canEdit />)
-		await user.click(screen.getByRole('button', { name: 'Edit Cycle' }))
+		await user.click(screen.getByRole('button', { name: 'Edit cycle' }))
 		await user.click(screen.getByRole('radio', { name: /Binary voting/ }))
 		await user.click(screen.getByRole('button', { name: 'Save', exact: true }))
 
