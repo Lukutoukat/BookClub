@@ -137,35 +137,30 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 							disabled={isSubmitting}
 						>
 							<FastForwardIcon className="size-4" aria-hidden="true" />
-							<span>{t('pages:club.cycle.endPhase.action', { defaultValue: 'End Phase' })}</span>
+							<span>{t('actions.endPhase')}</span>
 						</Button>
 					</AlertDialogTrigger>
 
 					<AlertDialogContent>
 						<AlertDialogHeader>
 							<AlertDialogTitle>
-								{t('pages:club.cycle.endPhase.confirmTitle', {
-									defaultValue: isSuggestPhase ? 'End suggestion phase?' : 'End voting phase?'
-								})}
+								{t(isSuggestPhase ? 'pages:newCycleSettings.phase.suggestPhase.endPhaseTitle' : 'pages:newCycleSettings.phase.votingPhase.endPhaseTitle')}
 							</AlertDialogTitle>
 							<AlertDialogDescription>
-								{t('pages:club.cycle.endPhase.confirmDescription', {
-									defaultValue: isSuggestPhase
-										? 'Members will no longer be able to suggest books, and the voting phase will begin immediately.'
-										: 'Voting will close immediately and the winning book will be calculated.'
-								})}
+								{t(isSuggestPhase ? 'pages:newCycleSettings.phase.suggestPhase.endPhaseWarning' : 'pages:newCycleSettings.phase.votingPhase.endPhaseWarning')}
+
 							</AlertDialogDescription>
 						</AlertDialogHeader>
 
 						<AlertDialogFooter>
 							<AlertDialogCancel disabled={isSubmitting}>
-								{t('actions.cancel', { defaultValue: 'Cancel' })}
+								{t('actions.cancel')}
 							</AlertDialogCancel>
 							<AlertDialogAction
 								onClick={() => void handleEndPhase()}
 								disabled={isSubmitting}
 							>
-								{t('pages:club.cycle.endPhase.confirmAction', { defaultValue: 'End Phase' })}
+								{t('actions.endPhase')}
 							</AlertDialogAction>
 						</AlertDialogFooter>
 					</AlertDialogContent>
@@ -181,19 +176,17 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 						className="gap-1.5"
 					>
 						<PencilIcon className="size-4" aria-hidden="true" />
-						<span>{t('pages:club.cycle.edit.title', { defaultValue: 'Edit Cycle' })}</span>
+						<span>{t('pages:newCycleSettings.edit.title')}</span>
 					</Button>
 				</DialogTrigger>
 
 				<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
 					<DialogHeader>
 						<DialogTitle className="font-bold">
-							{t('pages:club.cycle.edit.title', { defaultValue: 'Edit Cycle' })}
+							{t('pages:newCycleSettings.edit.title')}
 						</DialogTitle>
 						<DialogDescription>
-							{t('pages:club.cycle.edit.description', {
-								defaultValue: 'Update the voting method and phase deadlines for this cycle.'
-							})}
+							{t('pages:newCycleSettings.edit.description')}
 						</DialogDescription>
 					</DialogHeader>
 
@@ -219,14 +212,14 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 							onClick={() => setOpen(false)}
 							disabled={isSubmitting}
 						>
-							{t('actions.cancel', { defaultValue: 'Cancel' })}
+							{t('actions.cancel')}
 						</Button>
 						<Button
 							type="button"
 							onClick={handleSaveRequest}
 							disabled={!dateRange?.from || !dateRange.to || isSubmitting}
 						>
-							{t('actions.save', { defaultValue: 'Save' })}
+							{t('actions.save')}
 						</Button>
 					</DialogFooter>
 
@@ -242,7 +235,7 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 							</AlertDialogHeader>
 							<AlertDialogFooter>
 								<AlertDialogCancel disabled={isSubmitting}>
-									{t('actions.cancel', { defaultValue: 'Cancel' })}
+									{t('actions.cancel')}
 								</AlertDialogCancel>
 								<AlertDialogAction
 									onClick={() => void handleSave()}

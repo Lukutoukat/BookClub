@@ -24,7 +24,8 @@
         "registerTab": "Go to registration",
         "createBook": "Create a new book",
         "leaveClub": "Leave",
-        "promote": "Promote"
+        "promote": "Promote",
+        "endPhase": "End phase"
     },
     "labels": {
         "pageTitle": "{{page}} · Bookclub",

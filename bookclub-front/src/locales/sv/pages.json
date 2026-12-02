@@ -148,6 +148,22 @@
                 "description": "Medlemmar lägger en enkel ja/nej-röst på de böcker de vill läsa."
             }
         },
+        "phase": {
+            "suggestPhase": {
+                "title": "Förslagsfas",
+                "description": "Ange längden på förslagsfasen, då medlemmarna kan föreslå böcker.",
+                "hint": "Förslagsfasen måste sluta innan omröstningsfasen börjar.",
+                "endPhaseTitle": "Avsluta förslagsfasen?",
+                "endPhaseWarning": "Medlemmarna kan inte längre föreslå böcker, och omröstningsfasen börjar omedelbart."
+            },
+            "votingPhase": {
+                "title": "Omröstningsfas",
+                "description": "Ange längden på omröstningsfasen, då medlemmarna kan rösta på föreslagna böcker.",
+                "hint": "Omröstningsfasen måste sluta efter förslagsfasen.",
+                "endPhaseTitle": "Avsluta omröstningsfasen?",
+                "endPhaseWarning": "Omröstningen stängs omedelbart och den vinnande boken avgörs utifrån de aktuella rösterna."
+            }
+        },
         "edit": {
             "title": "Redigera cykel",
             "description": "Ändra fasernas tidsfrister eller röstningssystem.",

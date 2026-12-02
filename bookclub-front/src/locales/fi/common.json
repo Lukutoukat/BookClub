@@ -24,7 +24,8 @@
         "registerTab": "Siirry rekisteröintiin",
         "createBook": "Luo uusi kirja",
         "leaveClub": "Poistu",
-        "promote": "Ylennä"
+        "promote": "Ylennä",
+        "endPhase": "Lopeta vaihe"
     },
     "labels": {
         "pageTitle": "{{page}} · Kirjakerho",
@@ -45,12 +46,18 @@
         "confirmation": "Vahvistus: ",
         "completed": "Valmis",
         "voting": "Äänestys",
-        "suggest": "Ehdota"
+        "suggest": "Ehdota",
+        "points": "pistettä"
     },
     "placeholder": {
         "bookForm": {
+            "title": "Kahden kaupungin tarina",
+            "author": "Charles Dickens",
+            "year": "1859",
+            "pages": "544",
             "language": "Englanti",
             "genre": "Historiallinen fiktio",
+            "isbn": "9780141439600",
             "comment": "Lisää lyhyt muistutus siitä, miksi tämä kirja kannattaa lukea."
         },
         "account": {
@@ -58,6 +65,7 @@
             "confirmPassword": "Vahvista salasanasi"
         },
         "misc": {
+            "clubName": "Lue ja itkeköön",
             "search": "Hae Helmetistä..."
         }
     },

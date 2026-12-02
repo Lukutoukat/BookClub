@@ -148,6 +148,22 @@
 				"description": "Members cast a simple yes/no approval vote for the books they want to read."
 			}
         },
+        "phase": {
+            "suggestPhase": {
+                "title": "Suggestion Phase",
+                "description": "Set the duration for the suggestion phase, during which members can suggest books.",
+                "hint": "The suggestion phase must end before the voting phase begins.",
+                "endPhaseTitle": "End suggestion phase?",
+                "endPhaseWarning": "Members will no longer be able to suggest books, and the voting phase will begin immediately."
+            },
+            "votingPhase": {
+                "title": "Voting Phase",
+                "description": "Set the duration for the voting phase, during which members can vote on suggested books.",
+                "hint": "The voting phase must end after the suggestion phase.",
+                "endPhaseTitle": "End voting phase?",
+                "endPhaseWarning": "Voting will close immediately and the winning book will be determined based on the current votes."
+            }
+        },
         "edit": {
             "title": "Edit cycle",
             "description": "Change phase deadlines or voting system.",

@@ -147,9 +147,25 @@
 				"title": "Kyllä/ei-äänestys",
 				"description": "Jäsenet äänestävät yksinkertaisesti kyllä tai ei kirjoille, jotka he haluavat lukea."
 			}
-		},
+        },
+        "phase": {
+            "suggestPhase": {
+                "title": "Ehdotusvaihe",
+                "description": "Aseta ehdotusvaiheen kesto, jonka aikana jäsenet voivat ehdottaa kirjoja.",
+                "hint": "Ehdotusvaihe on päätyttävä ennen äänestysvaiheen alkua.",
+                "endPhaseTitle": "Päätetäänkö ehdotusvaihe?",
+                "endPhaseWarning": "Jäsenet eivät voi enää ehdottaa kirjoja, ja äänestysvaihe alkaa välittömästi."
+            },
+            "votingPhase": {
+                "title": "Äänestysvaihe",
+                "description": "Aseta äänestysvaiheen kesto, jonka aikana jäsenet voivat äänestää ehdotetuista kirjoista.",
+                "hint": "Äänestysvaiheen on päätyttävä ehdotusvaiheen jälkeen.",
+                "endPhaseTitle": "Päätetäänkö äänestysvaihe?",
+                "endPhaseWarning": "Äänestys sulkeutuu välittömästi, ja voittajakirja määräytyy nykyisten äänten perusteella."
+            }
+        },
         "edit": {
-            "title": "Muokkaa lukukierrosta",
+            "title": "Muokkaa sykliä",
             "description": "Muuta vaiheiden määräaikoja tai äänestysjärjestelmää.",
             "invalidDates": "Anna molempien vaiheiden määräajat.",
             "invalidOrder": "Äänestyksen on päätyttävä ehdotusvaiheen jälkeen.",

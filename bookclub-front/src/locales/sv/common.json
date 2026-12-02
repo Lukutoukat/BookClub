@@ -23,8 +23,9 @@
         "loginTab": "Gå till inloggning",
         "registerTab": "Gå till registrering",
         "createBook": "Skapa en ny bok",
-        "leaveClub": "Källa",
-        "promote": "Befordra"
+        "leaveClub": "Lämna",
+        "promote": "Befordra",
+        "endPhase": "Avsluta fas"
     },
     "labels": {
         "pageTitle": "{{page}} · Bokklubb",
