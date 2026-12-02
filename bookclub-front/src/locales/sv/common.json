@@ -1,5 +1,6 @@
 {
     "actions": {
+        "save": "Spara",
         "back": "Tillbaka",
         "cancel": "Avbryt",
         "close": "Stäng",
@@ -17,14 +18,14 @@
         "suggest": "Föreslå",
         "switch": "Byt",
         "update": "Uppdatera",
-        "manageCycle": "Hantera cykel",
         "manageClub": "Hantera klubb",
         "deleteClub": "Ta bort klubb",
         "loginTab": "Gå till inloggning",
         "registerTab": "Gå till registrering",
         "createBook": "Skapa en ny bok",
-        "leaveClub": "Källa",
-        "promote": "Befordra"
+        "leaveClub": "Lämna",
+        "promote": "Befordra",
+        "endPhase": "Avsluta fas"
     },
     "labels": {
         "pageTitle": "{{page}} · Bokklubb",
@@ -45,12 +46,18 @@
         "confirmation": "Bekräftelse: ",
         "completed": "Avslutad",
         "voting": "Omröstning",
-        "suggest": "Föreslå"
+        "suggest": "Föreslå",
+        "points": "poäng"
     },
     "placeholder": {
         "bookForm": {
+            "title": "Boktitel",
+            "author": "Författarens namn",
+            "year": "1859",
+            "pages": "544",
             "language": "Engelska",
             "genre": "Historisk fiktion",
+            "isbn": "9780141439600",
             "comment": "Lägg till en kort anteckning om varför den här boken bör läsas."
         },
         "account": {
@@ -58,6 +65,7 @@
             "confirmPassword": "Bekräfta ditt lösenord"
         },
         "misc": {
+            "clubName": "Läs och gråt",
             "search": "Sök från Helmet..."
         }
     },

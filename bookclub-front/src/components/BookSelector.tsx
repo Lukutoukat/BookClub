@@ -62,7 +62,6 @@ const BookSelector = ({ onBookAdded, bookclubId }: bookSelectorProps) => {
 					? await bookService.getAll()
 					: await bookService.getPreviousSuggestions()
 			setBooks(loadedBooks as BookFields[])
-			console.log(`Loading book ${selectedDisplay}`)
 		} catch {
 			setErrorMessage(t('error.api.loadBooks', { ns: 'messages' }))
 		} finally {

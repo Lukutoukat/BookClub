@@ -9,7 +9,8 @@ jest.mock('../db.ts', () => ({
       findFirst: jest.fn()
     },
     cycle: {
-      findFirst: jest.fn()
+      findFirst: jest.fn(),
+      findUnique: jest.fn()
     },
     user: {
       findUnique: jest.fn()
@@ -49,6 +50,10 @@ describe('/api/propose', () => {
       email: 'matti@test.com',
       name: 'matti'
     })
+	;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({
+		proposalEnd: new Date(Date.now() + 60_000),
+		votingEnd: new Date(Date.now() + 120_000)
+	})
   })
 
   afterEach(() => {
@@ -111,6 +116,21 @@ describe('/api/propose', () => {
         error: 'No active cycle for the book club!'
       })
     })
+
+  it('rejects proposals outside the proposal phase', async () => {
+    ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({
+      id: '1',
+      bookclub_id: '1',
+      proposalEnd: new Date(Date.now() - 60_000),
+      votingEnd: new Date(Date.now() + 60_000)
+    })
+
+    const response = await request(app).post('/api/propose').set(authHeaders()).send(mockProposal)
+
+    expect(response.status).toBe(409)
+    expect(response.body).toEqual({error: 'Books can only be proposed during the proposal phase!'})
+    expect(prisma.bookProposed.create).not.toHaveBeenCalled()
+  })
 
     it('returns 400 if book does not exist', async () => {
       ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({
@@ -240,6 +260,18 @@ describe('/api/propose', () => {
       expect(prisma.bookProposed.findFirst).toHaveBeenCalledTimes(1)
       expect(prisma.bookProposed.deleteMany).not.toHaveBeenCalled()
     })
+
+  it('rejects proposal deletion outside the proposal phase', async () => {
+    ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({
+      proposalEnd: new Date(Date.now() - 60_000),
+      votingEnd: new Date(Date.now() + 60_000)
+    })
+
+    const response = await request(app).delete('/api/propose/1/1').set(authHeaders())
+
+    expect(response.status).toBe(409)
+    expect(prisma.bookProposed.deleteMany).not.toHaveBeenCalled()
+  })
 
     it('returns 500 if deletion fails', async () => {
       ;(prisma.bookProposed.findFirst as jest.Mock).mockResolvedValue({

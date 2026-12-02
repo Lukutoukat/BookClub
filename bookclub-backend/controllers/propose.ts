@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import { getCyclePhase } from '../utils/cyclePhase.ts'
 
 const proposeRouter = express.Router()
 
@@ -65,15 +66,29 @@ proposeRouter.get('/:id', userExtractor, async (req: Request, res: Response) => 
   }
 })
 
-proposeRouter.delete('/:cycle_id/:book_id', userExtractor, async (req: Request, res: Response) => {
+proposeRouter.delete(
+  '/:cycle_id/:book_id',
+  userExtractor,
+  async (req: Request<{ cycle_id: string; book_id: string }>, res: Response) => {
   const { cycle_id, book_id } = req.params
 
   if (req.user) {
     try {
+      const cycle = await prisma.cycle.findUnique({
+        where: { id: cycle_id },
+        select: { proposalEnd: true, votingEnd: true }
+      })
+      if (!cycle) {
+        return res.status(404).json({ error: 'Cycle not found' })
+      }
+      if (getCyclePhase(cycle) !== 'proposal') {
+        return res.status(409).json({ error: 'Proposals can only be changed during the proposal phase!' })
+      }
+
       const proposal = await prisma.bookProposed.findFirst({
         where: {
-          book_id: book_id as string | undefined,
-          cycle_id: cycle_id as string | undefined,
+          book_id,
+          cycle_id,
           user_id: req.user.id
         }
       })
@@ -86,8 +101,8 @@ proposeRouter.delete('/:cycle_id/:book_id', userExtractor, async (req: Request, 
 
       await prisma.bookProposed.deleteMany({
         where: {
-          book_id: book_id as string | undefined,
-          cycle_id: cycle_id as string | undefined,
+          book_id,
+          cycle_id,
           user_id: req.user.id
         }
       })
@@ -99,7 +114,8 @@ proposeRouter.delete('/:cycle_id/:book_id', userExtractor, async (req: Request, 
   }
 
   return
-})
+  }
+)
 
 proposeRouter.post(
   '/',
@@ -124,7 +140,9 @@ proposeRouter.post(
           select: {
             id: true,
             bookclub_id: true,
-            createdAt: true
+            createdAt: true,
+            proposalEnd: true,
+            votingEnd: true
           }
         })
 
@@ -132,6 +150,10 @@ proposeRouter.post(
           res.status(400).json({ error: 'No active cycle for the book club!' })
           return
         }
+    if (getCyclePhase(cycleResult) !== 'proposal') {
+      res.status(409).json({ error: 'Books can only be proposed during the proposal phase!' })
+      return
+    }
 
         const bookResult = await prisma.book.findUnique({
           where: {
