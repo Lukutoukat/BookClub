@@ -50,9 +50,9 @@ describe('CycleItem Component', () => {
 		render(<CycleItem cycle={mockCycle} />)
 
 		expect(screen.getByText('Suggest')).toBeInTheDocument()
-		expect(screen.getByText(/1 Jun 2026/)).toBeInTheDocument()
-		expect(screen.getAllByText(/10 Jun 2026/)).toHaveLength(2)
-		expect(screen.getByText(/20 Jun 2026/)).toBeInTheDocument()
+		expect(screen.getByText(/Jun 1, 2026/)).toBeInTheDocument()
+		expect(screen.getAllByText(/Jun 10, 2026/)).toHaveLength(2)
+		expect(screen.getByText(/Jun 20, 2026/)).toBeInTheDocument()
 		expect(screen.queryByText('Winning Book:')).not.toBeInTheDocument()
 	})
 
