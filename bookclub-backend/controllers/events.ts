@@ -52,6 +52,31 @@ const isEditPoll = (value: unknown): value is EditPoll => {
     return value.options.length >= 2 && value.options.every(isEditPollOption)
 }
 
+const eventPollWithUserVotes = (userId: string) => ({
+    include: {
+        options: {
+            orderBy: {
+                date: 'asc' as const
+            },
+            include: {
+                _count: {
+                    select: {
+                        votes: true
+                    }
+                },
+                votes: {
+                    where: {
+                        user_id: userId
+                    },
+                    select: {
+                        user_id: true
+                    }
+                }
+            }
+        }
+    }
+})
+
 eventRouter.post('/', userExtractor, async (req: Request<unknown, unknown, Event>, res: Response) => {
     if (!req.user) {
         return res.status(401).json({ error: 'user not found' })
@@ -205,30 +230,7 @@ eventRouter.get('/:id', userExtractor, async (req: Request<{ id: string }>, res:
                 createdAt: 'desc'
             },
             include: {
-                poll: {
-                    include: {
-                        options: {
-                            orderBy: {
-                                date: 'asc'
-                            },
-                            include: {
-                                _count: {
-                                    select: {
-                                        votes: true
-                                    }
-                                },
-                                votes: {
-                                    where: {
-                                        user_id: req.user.id
-                                    },
-                                    select: {
-                                        user_id: true
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                poll: eventPollWithUserVotes(req.user.id)
             }
         })
 
@@ -442,6 +444,7 @@ eventRouter.patch('/:eventId', userExtractor, async (req: Request<{ eventId: str
         return res.status(401).json({ error: 'user not found' })
     }
 
+    const userId = req.user.id
     const { title, description, meetingDate, poll } = req.body ?? {}
 
     if (
@@ -616,11 +619,7 @@ eventRouter.patch('/:eventId', userExtractor, async (req: Request<{ eventId: str
                     },
                     data,
                     include: {
-                        poll: {
-                            include: {
-                                options: true
-                            }
-                        }
+                        poll: eventPollWithUserVotes(userId)
                     }
                 })
             })

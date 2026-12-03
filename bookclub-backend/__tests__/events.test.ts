@@ -1400,6 +1400,68 @@ describe('/api/events', () => {
             expect(prisma.$transaction).toHaveBeenCalledTimes(1)
         })
 
+        it('returns poll vote counts and the current user votes after updating a poll', async () => {
+            const returnedEvent = {
+                ...editablePollEvent,
+                poll: {
+                    ...editablePollEvent.poll,
+                    endsAt: new Date(validPollUpdate.endsAt),
+                    options: [
+                        {
+                            ...editablePollEvent.poll.options[0],
+                            _count: { votes: 2 },
+                            votes: [{ user_id: '1' }]
+                        },
+                        {
+                            ...editablePollEvent.poll.options[1],
+                            _count: { votes: 0 },
+                            votes: []
+                        }
+                    ]
+                }
+            }
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(editablePollEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ user_role: 0 })
+            ;(prisma.event.update as jest.Mock).mockResolvedValue(returnedEvent)
+
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({ poll: validPollUpdate })
+
+            expect(response.status).toBe(200)
+            expect(response.body.poll.options).toEqual(expect.arrayContaining([
+                expect.objectContaining({
+                    id: 'option-1',
+                    _count: { votes: 2 },
+                    votes: [{ user_id: '1' }]
+                }),
+                expect.objectContaining({
+                    id: 'option-2',
+                    _count: { votes: 0 },
+                    votes: []
+                })
+            ]))
+            expect(prisma.event.update).toHaveBeenCalledWith(expect.objectContaining({
+                include: {
+                    poll: {
+                        include: {
+                            options: {
+                                orderBy: { date: 'asc' },
+                                include: {
+                                    _count: { select: { votes: true } },
+                                    votes: {
+                                        where: { user_id: '1' },
+                                        select: { user_id: true }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }))
+        })
+
         it('replaces a changed poll option while preserving unchanged options', async () => {
             const pollEvent = {
                 ...existingEvent,
