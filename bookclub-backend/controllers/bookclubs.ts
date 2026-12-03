@@ -13,6 +13,10 @@ interface BookClub {
   proposalLimit?: number | null
 }
 
+interface ProposalLimitBody {
+  proposalLimit: number | null
+}
+
 interface StrippedBookClub {
   id: string,
   name: string,
@@ -123,19 +127,28 @@ bookClubRouter.get('/:id', userExtractor, async (req: Request, res: Response) =>
  * PATCH '/:id/proposal-limit'
  * Updates the proposal limit for a book club. Only the owner may update it.
  */
-bookClubRouter.patch('/:id/proposal-limit', userExtractor, async (req: Request, res: Response) => {
+bookClubRouter.patch('/:id/proposal-limit', userExtractor, async (req: Request<{ id: string }, unknown, ProposalLimitBody>, res: Response) => {
   if (!req.user) {
     res.status(401).json({ error: 'Missing user' })
     return
   }
 
-  const id = req.params.id as string
-  const proposalLimit = req.body?.proposalLimit
+  const id = req.params.id
+  const body: unknown = req.body
 
-  if (proposalLimit !== null && (!Number.isSafeInteger(proposalLimit) || proposalLimit < 1)) {
+  if (typeof body !== 'object' || body === null || !('proposalLimit' in body)) {
     res.status(400).json({ error: 'Proposal limit must be a positive whole number or null.' })
     return
   }
+
+  const proposalLimit: unknown = body.proposalLimit
+
+  if (proposalLimit !== null && (typeof proposalLimit !== 'number' || !Number.isSafeInteger(proposalLimit) || proposalLimit < 1)) {
+    res.status(400).json({ error: 'Proposal limit must be a positive whole number or null.' })
+    return
+  }
+
+  const validProposalLimit: number | null = proposalLimit
 
   try {
     const club = await prisma.bookClub.findUnique({ where: { id } })
@@ -150,7 +163,7 @@ bookClubRouter.patch('/:id/proposal-limit', userExtractor, async (req: Request, 
 
     const updated = await prisma.bookClub.update({
       where: { id },
-      data: { proposalLimit }
+      data: { proposalLimit: validProposalLimit }
     })
     res.status(200).json(updated)
   } catch (error) {
