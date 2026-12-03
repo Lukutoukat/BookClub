@@ -47,7 +47,20 @@ const getUnit = (locale: string, unit: string, value: number) => {
     return new Intl.NumberFormat(locale, {style: 'unit', unit, unitDisplay: 'long'})
         .formatToParts(value)
         .find(part => part.type === 'unit')?.value ?? unit
-}z
+}
+
+const clampProgress = (value: number) => Math.min(1, Math.max(0, value))
+
+const getSegmentProgress = (now: Date, from: Date, to: Date) => {
+    const span = to.getTime() - from.getTime()
+    return span <= 0 ? 1 : clampProgress((now.getTime() - from.getTime()) / span)
+}
+
+const getBarProgress = (now: Date, { dates, phase }: CycleData) => {
+    if (phase === 'over') return 1
+    if (phase === 'proposal') return getSegmentProgress(now, dates.suggest, dates.voting) * 0.5
+    return 0.5 + getSegmentProgress(now, dates.voting, dates.results) * 0.5
+}
 
 export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
     const { t, i18n } = useTranslation('pages')
@@ -58,7 +71,8 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
     const { dates, phase } = timeline
     const language = i18n.resolvedLanguage ?? i18n.language
     const goalDate = phase === 'proposal' ? dates.voting : dates.results
-    const { time, timeUnit } = getTime(new Date(), goalDate)
+    const now = new Date()
+    const { time, timeUnit } = getTime(now, goalDate)
     const unitLabel = getUnit(language, timeUnit, time)
     const nextPhase = phase === 'proposal' ? t('club.cycle.info.voting.name') : t('club.cycle.info.over.name')
     const phaseNumber = PHASE_ORDER.indexOf(phase)
@@ -101,7 +115,7 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
 
                 <div data-testid='timeline' className='overflow-x-auto pt-2'>
                     <div className='min-w-[15rem] px-12'>
-                        <HorizontalTimeline steps={cycleProgression} current={phaseNumber} />
+                        <HorizontalTimeline steps={cycleProgression} current={phaseNumber} progress={getBarProgress(now, timeline)} />
                     </div>
                 </div>
             </CardContent>
