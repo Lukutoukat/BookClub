@@ -98,10 +98,11 @@ describe('/api/books', () => {
     })
 
     it('returns 401 if user not found', async () => {
-      const response = await request(app).get('/api/books')
+      ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+      const response = await request(app).get('/api/books').set(authHeaders())
 
       expect(response.status).toBe(401)
-      expect(response.body).toEqual({error: 'invalid token'})
+      expect(response.body).toEqual({error: 'user not found'})
     })
   })
 
@@ -127,10 +128,11 @@ describe('/api/books', () => {
     })
 
     it('returns 401 if user not found', async () => {
-      const response = await request(app).get('/api/books/previousSuggestions')
+      ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+      const response = await request(app).get('/api/books/previousSuggestions').set(authHeaders())
 
       expect(response.status).toBe(401)
-      expect(response.body).toEqual({error: 'invalid token'})
+      expect(response.body).toEqual({error: 'user not found'})
     })
   })
 
@@ -183,10 +185,11 @@ describe('/api/books', () => {
     })
 
     it('returns 401 if user not found', async () => {
-      const response = await request(app).post('/api/books').send({})
+      ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+      const response = await request(app).post('/api/books').set(authHeaders()).send({})
 
       expect(response.status).toBe(401)
-      expect(response.body).toEqual({error: 'invalid token'})
+      expect(response.body).toEqual({error: 'user not found'})
     })
   })
 
@@ -285,10 +288,11 @@ describe('/api/books', () => {
     })
 
     it('returns 401 if user not found', async () => {
-      const response = await request(app).post('/api/books/1').send({})
+      ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+      const response = await request(app).post('/api/books/1').set(authHeaders()).send({})
 
       expect(response.status).toBe(401)
-      expect(response.body).toEqual({error: 'invalid token'})
+      expect(response.body).toEqual({error: 'user not found'})
     })
   })
 
@@ -340,10 +344,11 @@ describe('/api/books', () => {
     })
 
     it('returns 401 if user not found', async () => {
-      const response = await request(app).put('/api/books/1/remove')
+      ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+      const response = await request(app).put('/api/books/1/remove').set(authHeaders())
 
       expect(response.status).toBe(401)
-      expect(response.body).toEqual({error: 'invalid token'})
+      expect(response.body).toEqual({error: 'user not found'})
     })
   })
 
@@ -414,10 +419,11 @@ describe('/api/books', () => {
     })
 
     it('returns 401 if user not found', async () => {
-      const response = await request(app).put('/api/books/1').send(mockBook_1)
+      ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
+      const response = await request(app).put('/api/books/1').set(authHeaders()).send(mockBook_1)
 
       expect(response.status).toBe(401)
-      expect(response.body).toEqual({error: 'invalid token'})
+      expect(response.body).toEqual({error: 'user not found'})
     })
   })
 })

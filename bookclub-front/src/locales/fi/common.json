@@ -1,5 +1,6 @@
 {
     "actions": {
+        "save": "Tallenna",
         "back": "Takaisin",
         "cancel": "Peruuta",
         "close": "Sulje",
@@ -17,14 +18,14 @@
         "suggest": "Ehdota",
         "switch": "Vaihda",
         "update": "Päivitä",
-        "manageCycle": "Hallitse sykliä",
         "manageClub": "Hallitse kerhoa",
         "deleteClub": "Poista kerho",
         "loginTab": "Siirry kirjautumaan",
         "registerTab": "Siirry rekisteröintiin",
         "createBook": "Luo uusi kirja",
         "leaveClub": "Poistu",
-        "promote": "Ylennä"
+        "promote": "Ylennä",
+        "endPhase": "Lopeta vaihe"
     },
     "labels": {
         "pageTitle": "{{page}} · Kirjakerho",
@@ -45,7 +46,8 @@
         "confirmation": "Vahvistus: ",
         "completed": "Valmis",
         "voting": "Äänestys",
-        "suggest": "Ehdota"
+        "suggest": "Ehdota",
+        "points": "pistettä"
     },
     "placeholder": {
         "bookForm": {

@@ -2,10 +2,24 @@ import { test, expect, Page } from '@playwright/test';
 import { registerWith, loginWith, createClubWith } from './helper';
 import { randomUUID } from 'node:crypto'
 
-const gotoManageCycle = async (page: Page) => {
-    await page.getByRole('tab', { name: 'Settings' }).click()
-    await page.getByRole('link', { name: 'Manage cycle' }).click()
-    await page.waitForURL('**/newcycle/*')
+const gotoCycleHistory = async (page: Page) => {
+    await page.getByRole('tab', { name: 'History' }).click({ force: true })
+}
+
+const createCycle = async (page: Page) => {
+    await gotoCycleHistory(page)
+    await page.getByRole('button', { name: 'Create new cycle' }).click({ force: true })
+    await page.getByRole('dialog').getByRole('button', { name: 'Create', exact: true }).click({ force: true })
+    await page.getByRole('tab', { name: 'Home' }).click({ force: true })
+    await expect(page.getByTestId('progress-card')).toBeVisible()
+}
+
+const endCurrentPhase = async (page: Page) => {
+    await gotoCycleHistory(page)
+    await page.getByRole('button', { name: 'End Phase' }).first().click({ force: true })
+    const confirmation = page.getByRole('alertdialog')
+    await expect(confirmation).toBeVisible()
+    await confirmation.getByRole('button', { name: 'End Phase' }).click({ force: true })
 }
 
 test.describe('cycle progress timeline', () => {
@@ -28,8 +42,7 @@ test.describe('cycle progress timeline', () => {
     test('new cycle information is displayed on club home page', async ({ page }) => {
         await page.goto(`/club/${clubId}`)
 
-        await gotoManageCycle(page)
-        await page.getByRole('button', { name: 'Create' }).click()
+        await createCycle(page)
 
         const card = page.getByTestId('progress-card')
         await expect(card.getByText('Current Cycle')).toBeVisible()
@@ -47,13 +60,10 @@ test.describe('cycle progress timeline', () => {
     test('cycle information updates when moving to anothor phase', async ({ page }) => {
         await page.goto(`/club/${clubId}`)
 
-        await gotoManageCycle(page)
-        await page.getByRole('button', { name: 'Create' }).click()
+        await createCycle(page)
 
-        await gotoManageCycle(page)
-        await page.getByRole('button', { name: 'End current phase' }).click()
-        await page.getByRole('button', { name: 'Continue' }).click()
-
+        await endCurrentPhase(page)
+        await page.goto(`/club/${clubId}`)
 
         const card = page.getByTestId('progress-card')
         await expect(card.getByText('Vote Books')).toBeVisible()
@@ -61,9 +71,8 @@ test.describe('cycle progress timeline', () => {
         await expect(card.getByText('Vote which books you\'d like to read')).toBeVisible()
         await expect(card.getByText('Next phase: Results', { exact: true })).toBeVisible()
 
-        await gotoManageCycle(page)
-        await page.getByRole('button', { name: 'End current phase' }).click()
-        await page.getByRole('button', { name: 'Continue' }).click()
+        await endCurrentPhase(page)
+        await page.goto(`/club/${clubId}`)
 
         await expect(card.getByText('Voting Results')).toBeVisible()
         await expect(card.getByText('Check the results of the vote below')).toBeVisible()

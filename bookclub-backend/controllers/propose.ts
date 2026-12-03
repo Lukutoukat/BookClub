@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import { getCyclePhase } from '../utils/cyclePhase.ts'
 
 const proposeRouter = express.Router()
 
@@ -54,11 +55,25 @@ proposeRouter.get('/:id', userExtractor, async (req: Request, res: Response) => 
   }
 })
 
-proposeRouter.delete('/:cycle_id/:book_id', userExtractor, async (req: Request, res: Response) => {
+proposeRouter.delete(
+  '/:cycle_id/:book_id',
+  userExtractor,
+  async (req: Request<{ cycle_id: string; book_id: string }>, res: Response) => {
   const { cycle_id, book_id } = req.params
 
   if (req.user) {
     try {
+      const cycle = await prisma.cycle.findUnique({
+        where: { id: cycle_id },
+        select: { proposalEnd: true, votingEnd: true }
+      })
+      if (!cycle) {
+        return res.status(404).json({ error: 'Cycle not found' })
+      }
+      if (getCyclePhase(cycle) !== 'proposal') {
+        return res.status(409).json({ error: 'Proposals can only be changed during the proposal phase!' })
+      }
+
       const proposal = await prisma.bookProposed.findFirst({
         where: { book_id, cycle_id, user_id: req.user.id }
       })
@@ -75,7 +90,8 @@ proposeRouter.delete('/:cycle_id/:book_id', userExtractor, async (req: Request, 
     }
   }
   return
-})
+  }
+)
 
 proposeRouter.post('/', userExtractor, async (req: Request<unknown, unknown, ProposeRequest>, res: Response) => {
   const newPropose: ProposeRequest = req.body

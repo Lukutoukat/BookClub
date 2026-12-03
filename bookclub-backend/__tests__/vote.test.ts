@@ -76,7 +76,9 @@ describe('/api/vote', () => {
   const mockCycle = {
     id: '1',
     bookclub_id: '1',
-    votingSystem: 'three-level'
+    votingSystem: 'three-level',
+    proposalEnd: new Date('2000-01-01T00:00:00Z'),
+    votingEnd: new Date('2099-01-01T00:00:00Z')
   }
 
   const mockBook = {
@@ -135,6 +137,21 @@ describe('/api/vote', () => {
       })
       expect(prisma.bookVoted.create).not.toHaveBeenCalled()
     })
+
+  it('rejects votes outside the voting phase', async () => {
+    ;(prisma.bookProposed.findUnique as jest.Mock).mockResolvedValue(mockProposal)
+    ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({
+      ...mockCycle,
+      proposalEnd: new Date(Date.now() - 120_000),
+      votingEnd: new Date(Date.now() - 60_000)
+    })
+
+    const response = await request(app).post('/api/vote').set(authHeaders()).send(mockVote)
+
+    expect(response.status).toBe(409)
+    expect(response.body).toEqual({error: 'Votes can only be cast during the voting phase!'})
+    expect(prisma.bookVoted.create).not.toHaveBeenCalled()
+  })
 
     it('returns 400 if proposal does not exist', async () => {
       ;(prisma.bookProposed.findUnique as jest.Mock).mockResolvedValue(null)
@@ -277,6 +294,26 @@ describe('/api/vote', () => {
       })
       expect(prisma.bookVoted.update).not.toHaveBeenCalled()
     })
+
+  it('rejects vote edits outside the voting phase', async () => {
+    ;(prisma.bookVoted.findUnique as jest.Mock).mockResolvedValue({
+      id: '1',
+      user_id: '1',
+      proposal_id: '1'
+    })
+    ;(prisma.bookProposed.findUnique as jest.Mock).mockResolvedValue(mockProposal)
+    ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({
+      ...mockCycle,
+      proposalEnd: new Date(Date.now() + 60_000),
+      votingEnd: new Date(Date.now() + 120_000)
+    })
+
+    const response = await request(app).put('/api/vote/1').set(authHeaders()).send({weight: 0})
+
+    expect(response.status).toBe(409)
+    expect(response.body).toEqual({error: 'Votes can only be changed during the voting phase!'})
+    expect(prisma.bookVoted.update).not.toHaveBeenCalled()
+  })
     
     it('returns 404 if vote not found', async () => {
       ;(prisma.bookVoted.findUnique as jest.Mock).mockResolvedValue(null)

@@ -32,7 +32,6 @@
             "deleteClub": "Failed to delete club.",
             "deleteMember": "Failed to delete member.",
             "deleteBook": "Failed to delete book.",
-            "endPhase": "Failed to end phase.",
             "createCycle": "Failed to create cycle.",
             "helmetLoadLanguages": "Failed to load languages.",
             "helmetNoBooks": "No books found.",

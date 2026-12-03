@@ -71,7 +71,9 @@ vi.mock('@/components/bookClubGoCycleSetting', () => ({
 }))
 
 vi.mock('@/components/CycleHistoryList', () => ({
-    default: () => <div>Cycle history</div>,
+    default: ({canEditCycles}: {canEditCycles?: boolean}) => (
+        <div data-testid="cycle-history" data-can-edit={String(Boolean(canEditCycles))}>Cycle history</div>
+    ),
 }))
 
 vi.mock('@/components/EventList', () => ({
@@ -261,6 +263,19 @@ describe('BookclubPage', () => {
         expect(await screen.findByText('Cycle history')).toBeInTheDocument()
     })
 
+    it('enables cycle editing in history for club admins', async () => {
+        vi.mocked(cycleService.getLatestCycle).mockResolvedValue({ id: 1, phase: 'proposal' } as any)
+        vi.mocked(bookclubmembersService.get).mockResolvedValue([
+            {bookclub_id: BOOKCLUB_ID, user_role: 0}
+        ] as any)
+
+        const user = userEvent.setup()
+        render(<BookclubPage />)
+        await user.click(screen.getByRole('tab', {name: 'History'}))
+
+        expect(await screen.findByTestId('cycle-history')).toHaveAttribute('data-can-edit', 'true')
+    })
+
     it('renders the Settings tab when selected', async () => {
         vi.mocked(cycleService.getLatestCycle).mockResolvedValue({
             id: 1,
@@ -276,10 +291,15 @@ describe('BookclubPage', () => {
         await user.click(screen.getByRole('tab', {name: 'Settings'}))
 
         expect(screen.getByText('Manage Club')).toBeInTheDocument()
-        expect(screen.getByText('Manage Cycle')).toBeInTheDocument()
-        expect(screen.getByText('Manage cycle')).toBeInTheDocument()
+        expect(screen.queryByText('Create new cycle')).not.toBeInTheDocument()
         expect(screen.getByText('Manage Members')).toBeInTheDocument()
         expect(screen.getByText('Delete club')).toBeInTheDocument()
+              
+        const settingsCards = [
+            screen.getByText('Manage Members').closest('[data-slot="card"]'),
+            screen.getByText('Manage Club').closest('[data-slot="card"]')
+        ]
+        expect(new Set(settingsCards).size).toBe(2)
     })
 
     it('handles failure when loading the latest cycle', async () => {
