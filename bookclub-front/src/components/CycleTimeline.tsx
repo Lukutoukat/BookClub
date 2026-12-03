@@ -47,7 +47,7 @@ const getUnit = (locale: string, unit: string, value: number) => {
     return new Intl.NumberFormat(locale, {style: 'unit', unit, unitDisplay: 'long'})
         .formatToParts(value)
         .find(part => part.type === 'unit')?.value ?? unit
-}
+}z
 
 export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
     const { t, i18n } = useTranslation('pages')
@@ -64,7 +64,7 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
     const phaseNumber = PHASE_ORDER.indexOf(phase)
 
     const formatDateTime = (date: Date) =>
-        `${date.toLocaleDateString()}\n${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+        `${date.toLocaleDateString('fi')}\n${date.toLocaleTimeString('fi', { hour: '2-digit', minute: '2-digit' })}`
 
     const cycleProgression = [
         { title: t('club.cycle.info.proposal.name'), date: formatDateTime(dates.suggest) },
