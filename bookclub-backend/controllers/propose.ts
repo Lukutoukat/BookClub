@@ -2,7 +2,6 @@ import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
 import { getCyclePhase } from '../utils/cyclePhase.ts'
-import { getCyclePhase } from '../utils/cyclePhase.ts'
 
 const proposeRouter = express.Router()
 
