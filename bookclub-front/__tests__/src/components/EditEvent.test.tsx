@@ -1,5 +1,5 @@
 import {describe, expect, it, vi, beforeEach} from 'vitest'
-import {render, screen, waitFor} from '@/utils/test-utils'
+import {fireEvent, render, screen, waitFor} from '@/utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import EditEvent from '@/components/EditEvent'
 import eventService, {type Event} from '@/services/events'
@@ -45,13 +45,16 @@ describe('EditEvent', () => {
 
         await user.clear(screen.getByRole('textbox', {name: 'Event Name'}))
         await user.type(screen.getByRole('textbox', {name: 'Event Name'}), 'Updated book night')
+        fireEvent.change(screen.getByLabelText('Meeting Date'), {
+            target: {value: '2099-01-25T18:00'}
+        })
         await user.click(screen.getByRole('button', {name: 'Save Changes'}))
 
         await waitFor(() => {
             expect(eventService.update).toHaveBeenCalledWith('event-1', {
                 title: 'Updated book night',
                 description: 'Discuss books',
-                meetingDate: meetingEvent.meetingDate
+                meetingDate: new Date('2099-01-25T18:00').toISOString()
             })
             expect(onUpdated).toHaveBeenCalledOnce()
         })
@@ -89,5 +92,110 @@ describe('EditEvent', () => {
 
         expect(screen.queryByText('Poll options must be after the poll end date.')).not.toBeInTheDocument()
         expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
+    })
+
+    it('requires a future poll end and unique options after it', async () => {
+        const user = userEvent.setup()
+
+        render(<EditEvent event={pollEvent} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+
+        const saveButton = screen.getByRole('button', {name: 'Save Changes'})
+        const titleInput = screen.getByRole('textbox', {name: 'Event Name'})
+        await user.clear(titleInput)
+        expect(saveButton).toBeDisabled()
+        await user.type(titleInput, 'Book night')
+
+        const pollEndInput = screen.getByLabelText('Poll Ends At')
+        fireEvent.change(pollEndInput, {target: {value: '2020-01-19T18:00'}})
+        expect(screen.getByText('Poll end date must be in the future.')).toBeInTheDocument()
+        expect(saveButton).toBeDisabled()
+
+        fireEvent.change(pollEndInput, {target: {value: '2099-01-21T18:00'}})
+        expect(screen.getByText('Poll options must be after the poll end date.')).toBeInTheDocument()
+        expect(saveButton).toBeDisabled()
+
+        fireEvent.change(pollEndInput, {target: {value: '2099-01-19T18:00'}})
+        const firstOption = screen.getByLabelText('Option 1')
+        fireEvent.change(screen.getByLabelText('Option 2'), {
+            target: {value: firstOption.getAttribute('value')}
+        })
+        expect(screen.getByText('Poll options must be after the poll end date.')).toBeInTheDocument()
+        expect(saveButton).toBeDisabled()
+    })
+
+    it('adds and removes poll options and submits new options without IDs', async () => {
+        vi.mocked(eventService.update).mockResolvedValue(pollEvent)
+        const user = userEvent.setup()
+
+        render(<EditEvent event={pollEvent} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        await user.click(screen.getByRole('button', {name: 'Add Option'}))
+        expect(screen.getByLabelText('Option 3')).toBeInTheDocument()
+
+        const removeButtons = screen.getAllByRole('button', {name: 'Remove Option'})
+        await user.click(removeButtons[removeButtons.length - 1])
+        expect(screen.queryByLabelText('Option 3')).not.toBeInTheDocument()
+        await user.click(screen.getByRole('button', {name: 'Add Option'}))
+        fireEvent.change(screen.getByLabelText('Option 3'), {
+            target: {value: '2099-01-22T18:00'}
+        })
+        await user.clear(screen.getByRole('textbox', {name: 'Event Description'}))
+        await user.click(screen.getByRole('button', {name: 'Save Changes'}))
+
+        await waitFor(() => {
+            expect(eventService.update).toHaveBeenCalledWith('event-1', {
+                title: 'Book night',
+                description: null,
+                poll: {
+                    endsAt: new Date('2099-01-19T18:00:00.000Z').toISOString(),
+                    options: [
+                        {id: 'option-1', date: new Date('2099-01-20T18:00:00.000Z').toISOString()},
+                        {id: 'option-2', date: new Date('2099-01-21T18:00:00.000Z').toISOString()},
+                        {date: new Date('2099-01-22T18:00').toISOString()}
+                    ]
+                }
+            })
+        })
+    })
+
+    it('updates details on a finished poll without changing the poll and shows update errors', async () => {
+        const finishedPollEvent: Event = {
+            ...pollEvent,
+            poll: {
+                ...pollEvent.poll!,
+                endsAt: '2020-01-19T18:00:00.000Z'
+            }
+        }
+        vi.mocked(eventService.update).mockRejectedValue(new Error('Update failed'))
+        const user = userEvent.setup()
+
+        render(<EditEvent event={finishedPollEvent} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        expect(screen.queryByLabelText('Poll Ends At')).not.toBeInTheDocument()
+
+        await user.clear(screen.getByRole('textbox', {name: 'Event Name'}))
+        await user.type(screen.getByRole('textbox', {name: 'Event Name'}), 'Updated poll title')
+        await user.click(screen.getByRole('button', {name: 'Save Changes'}))
+
+        expect(await screen.findByText('Update failed')).toBeInTheDocument()
+        expect(eventService.update).toHaveBeenCalledWith('event-1', {
+            title: 'Updated poll title',
+            description: 'Discuss books'
+        })
+    })
+
+    it('resets unsaved meeting edits when the dialog is reopened', async () => {
+        const user = userEvent.setup()
+
+        render(<EditEvent event={meetingEvent} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        const titleInput = screen.getByRole('textbox', {name: 'Event Name'})
+        await user.clear(titleInput)
+        await user.type(titleInput, 'Unsaved title')
+        await user.click(screen.getByRole('button', {name: 'Cancel'}))
+
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        expect(screen.getByRole('textbox', {name: 'Event Name'})).toHaveValue('Book night')
     })
 })

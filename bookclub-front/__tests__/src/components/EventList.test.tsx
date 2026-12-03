@@ -153,6 +153,35 @@ describe('EventList', () => {
         expect(screen.getByRole('heading', {name: 'Edit Event'})).toBeInTheDocument()
     })
 
+    it('refreshes events and notifies its parent after editing an event', async () => {
+        const updatedEvent = {...meetingEvent, title: 'Updated book night'}
+        vi.mocked(eventService.getAll)
+            .mockResolvedValueOnce([meetingEvent])
+            .mockResolvedValueOnce([updatedEvent])
+        vi.mocked(eventService.update).mockResolvedValue(updatedEvent)
+        const onVoteSaved = vi.fn()
+        const user = userEvent.setup()
+
+        render(<EventList bookclubId="club-1" isAdmin onVoteSaved={onVoteSaved}/>)
+
+        expect(await screen.findByText('Book night')).toBeInTheDocument()
+        await user.click(screen.getByTitle('Edit'))
+        await user.clear(screen.getByRole('textbox', {name: 'Event Name'}))
+        await user.type(screen.getByRole('textbox', {name: 'Event Name'}), 'Updated book night')
+        await user.click(screen.getByRole('button', {name: 'Save Changes'}))
+
+        await waitFor(() => {
+            expect(eventService.update).toHaveBeenCalledWith('event-1', {
+                title: 'Updated book night',
+                description: 'Discuss books',
+                meetingDate: meetingEvent.meetingDate
+            })
+            expect(eventService.getAll).toHaveBeenCalledTimes(2)
+            expect(onVoteSaved).toHaveBeenCalledOnce()
+        })
+        expect(await screen.findByText('Updated book night')).toBeInTheDocument()
+    })
+
     it('deletes an event and refreshes the event list', async () => {
         vi.mocked(eventService.getAll)
             .mockResolvedValueOnce([meetingEvent])
