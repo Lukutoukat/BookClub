@@ -85,42 +85,83 @@ bookRouter.post(
   userExtractor,
   async (req: Request<cycleIdParams, unknown, Book>, res: Response) => {
     const { cycle_id } = req.params
-    const newBook: Book = req.body
-    if (req.user) {
-      try {
-        const createdBook = await prisma.book.create({
-          data: {
-            isbn: newBook.isbn,
-            name: newBook.name,
-            author: newBook.author,
-            year: newBook.year,
-            pages: newBook.pages,
-            comment: newBook.comment,
-            language: newBook.language,
-            genre: newBook.genre,
-            user_id: req.user.id
-          }
-        })
 
-        await prisma.bookProposed.create({
-          data: {
-            book_id: createdBook.id,
-            user_id: createdBook.user_id,
-            cycle_id: cycle_id
-          }
-        })
-
-        return res.json(newBook)
-      } catch (error) {
-        console.error('POST /api/books error:', error)
-        return res.status(500).json({ error: 'database error' })
-      }
-    } else {
-      res.status(401).json({ error: 'user not found' })
+    if (!req.user) {
+      return res.status(401).json({ error: 'user not found' })
     }
-    return
+
+    try {
+      // Verify that the cycle exists
+      const cycle = await prisma.cycle.findUnique({
+        where: { id: cycle_id },
+        select: { id: true, bookclub_id: true }
+      })
+
+      if (!cycle) {
+        return res.status(404).json({ error: 'cycle not found' })
+      }
+
+      // Verify that the user belongs to the book club
+      const membership = await prisma.bookClubMembers.findFirst({
+        where: {
+          bookclub_id: cycle.bookclub_id,
+          user_id: req.user.id
+        }
+      })
+
+      if (!membership) {
+        return res.status(403).json({ error: 'not a member of this book club' })
+      }
+
+      // Check proposal limit
+      const bookClub = await prisma.bookClub.findUnique({
+        where: { id: cycle.bookclub_id },
+        select: { proposalLimit: true }
+      })
+
+      if (bookClub?.proposalLimit != null) {
+        const proposalCount = await prisma.bookProposed.count({
+          where: { cycle_id }
+        })
+
+        if (proposalCount >= bookClub.proposalLimit) {
+          return res.status(400).json({
+            error: 'This book club has reached its proposal limit.'
+          })
+        }
+      }
+
+      // Create book and proposal
+      const createdBook = await prisma.book.create({
+        data: {
+          isbn: req.body.isbn,
+          name: req.body.name,
+          author: req.body.author,
+          year: req.body.year,
+          pages: req.body.pages,
+          comment: req.body.comment,
+          language: req.body.language,
+          genre: req.body.genre,
+          user_id: req.user.id
+        }
+      })
+
+      await prisma.bookProposed.create({
+        data: {
+          book_id: createdBook.id,
+          user_id: req.user.id,
+          cycle_id
+        }
+      })
+
+      return res.json(createdBook)
+    } catch (error) {
+      console.error('POST /api/books/:cycle_id error:', error)
+      return res.status(500).json({ error: 'database error' })
+    }
   }
 )
+
 
 bookRouter.put('/:id', userExtractor, async (req: Request, res: Response) => {
   const updatedBook: Book = req.body as Book
