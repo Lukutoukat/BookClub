@@ -18,12 +18,19 @@ interface EditEventProps {
 interface PollOptionInput {
     id?: string
     date: string
+    originalDateTime?: string
 }
 
 const toDateTimeLocal = (date: string) =>
     new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60_000)
         .toISOString()
         .slice(0, 16)
+
+const toPollOptionInput = (option: { id: string; date: string }): PollOptionInput => ({
+    id: option.id,
+    date: toDateTimeLocal(option.date),
+    originalDateTime: option.date
+})
 
 const EditEvent = ({ event, onUpdated }: EditEventProps) => {
     const { t } = useTranslation('pages')
@@ -39,10 +46,7 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
         event.poll ? toDateTimeLocal(event.poll.endsAt) : ''
     )
     const [pollOptions, setPollOptions] = useState<PollOptionInput[]>(
-        event.poll?.options.map(option => ({
-            id: option.id,
-            date: toDateTimeLocal(option.date)
-        })) ?? []
+        event.poll?.options.map(toPollOptionInput) ?? []
     )
 
     const canEditPoll = Boolean(
@@ -66,10 +70,7 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
         setDescription(event.description ?? '')
         setMeetingDate(event.meetingDate ? toDateTimeLocal(event.meetingDate) : '')
         setPollEndsAt(event.poll ? toDateTimeLocal(event.poll.endsAt) : '')
-        setPollOptions(event.poll?.options.map(option => ({
-            id: option.id,
-            date: toDateTimeLocal(option.date)
-        })) ?? [])
+        setPollOptions(event.poll?.options.map(toPollOptionInput) ?? [])
     }, [event, open])
 
     const handleUpdate = async () => {
@@ -81,10 +82,15 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
                     ? canEditPoll
                         ? {
                             poll: {
-                                endsAt: new Date(pollEndsAt).toISOString(),
+                                endsAt: pollEndsAt === toDateTimeLocal(event.poll.endsAt)
+                                    ? event.poll.endsAt
+                                    : new Date(pollEndsAt).toISOString(),
                                 options: pollOptions.map(option => ({
                                     ...(option.id ? { id: option.id } : {}),
-                                    date: new Date(option.date).toISOString()
+                                    date: option.originalDateTime &&
+                                        option.date === toDateTimeLocal(option.originalDateTime)
+                                        ? option.originalDateTime
+                                        : new Date(option.date).toISOString()
                                 }))
                             }
                         }

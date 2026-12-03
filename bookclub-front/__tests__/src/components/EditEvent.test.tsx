@@ -83,6 +83,46 @@ describe('EditEvent', () => {
         })
     })
 
+    it('preserves the original seconds and milliseconds for unchanged poll options', async () => {
+        const pollWithPreciseOptionDates: Event = {
+            ...pollEvent,
+            poll: {
+                ...pollEvent.poll!,
+                endsAt: '2099-01-19T18:00:21.456Z',
+                options: [
+                    {
+                        ...pollEvent.poll!.options[0],
+                        date: '2099-01-20T18:00:42.123Z'
+                    },
+                    {
+                        ...pollEvent.poll!.options[1],
+                        date: '2099-01-21T18:05:56.789Z'
+                    }
+                ]
+            }
+        }
+        vi.mocked(eventService.update).mockResolvedValue(pollWithPreciseOptionDates)
+        const user = userEvent.setup()
+
+        render(<EditEvent event={pollWithPreciseOptionDates} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        await user.click(screen.getByRole('button', {name: 'Save Changes'}))
+
+        await waitFor(() => {
+            expect(eventService.update).toHaveBeenCalledWith('event-1', {
+                title: 'Book night',
+                description: 'Discuss books',
+                poll: {
+                    endsAt: '2099-01-19T18:00:21.456Z',
+                    options: [
+                        {id: 'option-1', date: '2099-01-20T18:00:42.123Z'},
+                        {id: 'option-2', date: '2099-01-21T18:05:56.789Z'}
+                    ]
+                }
+            })
+        })
+    })
+
     it('does not show a date error for a blank added poll option and requires it before saving', async () => {
         const user = userEvent.setup()
 
