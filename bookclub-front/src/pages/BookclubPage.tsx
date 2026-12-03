@@ -225,47 +225,50 @@ const SettingsTab = ( {bookclubId, isAdmin } : SettingsTabProps) => {
 	return (
 		<>
 			{isAdmin && (
-				<>
-				<Card className="card-base">
-					<SectionHeader 
-						title={t('club.settings.manageMembers.title')}
-						description={t('club.settings.manageMembers.description')}
-					/>
-					<CardContent>
-						<BookclubMemberList 
-							bookclubId={bookclubId}
-							canManageMembers={true}
-							className='member-list'
-						/>	
-					</CardContent>
-					<SectionHeader
-						title={t('club.settings.manageCycle.title')}
-						description={t('club.settings.manageCycle.description')}
-					/>
-					<CardContent className='card-content'>
-						<Button asChild className="flex-1 min-w-0">
-							<Link to={`/newcycle/${bookclubId}`}>{t('actions.manageCycle', { ns: 'common' })}</Link>
-						</Button>
-					</CardContent>
-					<ProposalLimitSettings bookclubId={bookclubId} />
-					<SectionHeader
-						title={t('club.settings.manageClub.title')}
-						description={t('club.settings.manageClub.description')}
-					/>
-					<CardContent className="card-content">
-						<ButtonDialog
-							buttonText={t('actions.deleteClub', { ns: 'common' })}
-							buttonOnClick={handleDeletion}
-							alertDialogDescription={t('club.settings.deleteWarning')}
-							alertDialogContinueText={t('actions.delete', { ns: 'common' })}
-							alertDialogText={t('club.settings.deleteQuestion')}
-						/>
-						<CardContent>
-							<BookclubMemberList bookclubId={bookclubId} canManageMembers={true} className="member-list" />
-						</CardContent>
-					</Card>
-				</div>
-			)}
+  <>
+    <Card className="card-base">
+      <SectionHeader
+        title={t('club.settings.manageMembers.title')}
+        description={t('club.settings.manageMembers.description')}
+      />
+      <CardContent>
+        <BookclubMemberList
+          bookclubId={bookclubId}
+          canManageMembers={true}
+          className="member-list"
+        />
+      </CardContent>
+
+      <SectionHeader
+        title={t('club.settings.manageCycle.title')}
+        description={t('club.settings.manageCycle.description')}
+      />
+      <CardContent className="card-content">
+        <Button asChild className="flex-1 min-w-0">
+          <Link to={`/newcycle/${bookclubId}`}>
+            {t('actions.manageCycle', { ns: 'common' })}
+          </Link>
+        </Button>
+      </CardContent>
+
+      <ProposalLimitSettings bookclubId={bookclubId} />
+
+      <SectionHeader
+        title={t('club.settings.manageClub.title')}
+        description={t('club.settings.manageClub.description')}
+      />
+      <CardContent className="card-content">
+        <ButtonDialog
+          buttonText={t('actions.deleteClub', { ns: 'common' })}
+          buttonOnClick={handleDeletion}
+          alertDialogDescription={t('club.settings.deleteWarning')}
+          alertDialogContinueText={t('actions.delete', { ns: 'common' })}
+          alertDialogText={t('club.settings.deleteQuestion')}
+        />
+      </CardContent>
+    </Card>
+  </>
+)}
 			{!isAdmin && (
 				<Card>
 					<SectionHeader 
