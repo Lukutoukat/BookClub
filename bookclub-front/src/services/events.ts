@@ -39,8 +39,8 @@ interface CreateEventData {
 }
 
 export interface UpdateEventData {
-    title: string
-    description: string | null
+    title?: string
+    description?: string | null
     meetingDate?: string
     poll?: {
         endsAt: string
