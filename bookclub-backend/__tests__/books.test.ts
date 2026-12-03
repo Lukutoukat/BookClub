@@ -235,8 +235,10 @@ describe('/api/books', () => {
         .set(authHeaders())
         .send(newBook)
 
-      expect(response.status).toBe(200)
-      expect(response.body).toEqual(newBook)
+		expect(response.status).toBe(200)
+		expect(response.body).toMatchObject(newBook)
+		expect(response.body).toHaveProperty('id')
+		expect(response.body).toHaveProperty('user_id')
 
       expect(prisma.book.create).toHaveBeenCalledTimes(1)
       expect(prisma.book.create).toHaveBeenCalledWith({

@@ -5,6 +5,9 @@ import jwt from 'jsonwebtoken'
 
 jest.mock('../db.ts', () => ({
   prisma: {
+    user: {
+      findUnique: jest.fn()
+    },
     bookClubMembers: {
       findFirst: jest.fn()
     },

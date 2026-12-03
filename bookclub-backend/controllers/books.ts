@@ -97,17 +97,21 @@ bookRouter.post(
         select: { id: true, bookclub_id: true }
       })
 
-      if (!cycle) {
-        return res.status(404).json({ error: 'cycle not found' })
-      }
+		  if (!cycle) {
+		return res.status(404).json({ error: 'cycle not found' })
+	}
 
-      // Verify that the user belongs to the book club
-      const membership = await prisma.bookClubMembers.findFirst({
-        where: {
-          bookclub_id: cycle.bookclub_id,
-          user_id: req.user.id
-        }
-      })
+	if (!cycle.bookclub_id) {
+		return res.status(400).json({ error: 'cycle has no associated book club' })
+	}
+
+	// Verify that the user belongs to the book club
+	const membership = await prisma.bookClubMembers.findFirst({
+		where: {
+			bookclub_id: cycle.bookclub_id,
+			user_id: req.user.id
+		}
+	})
 
       if (!membership) {
         return res.status(403).json({ error: 'not a member of this book club' })
