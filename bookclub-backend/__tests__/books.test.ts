@@ -12,8 +12,18 @@ jest.mock('../db.ts', () => ({
       findUnique: jest.fn(),
       update: jest.fn()
     },
+    cycle: {
+      findUnique: jest.fn()
+    },
+    bookClubMembers: {
+      findFirst: jest.fn()
+    },
+    bookClub: {
+      findUnique: jest.fn()
+    },
     bookProposed: {
-      create: jest.fn()
+      create: jest.fn(),
+      count: jest.fn()
     },
     user: {
       findUnique: jest.fn()
@@ -214,6 +224,9 @@ describe('/api/books', () => {
         user_id: '1'
       }
 
+      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: null })
       ;(prisma.book.create as jest.Mock).mockResolvedValue(createdBook)
       ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({ id: '1' })
 
@@ -251,6 +264,9 @@ describe('/api/books', () => {
     })
 
     it('returns 500 if database fails', async () => {
+      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: null })
       ;(prisma.book.create as jest.Mock).mockRejectedValue(new Error('Database failed'))
 
       const response = await request(app).post('/api/books/1').set(authHeaders()).send({
@@ -276,6 +292,9 @@ describe('/api/books', () => {
         genre: 'Fiction'
       }
       const createdBook = {id: '1', ...newBook, user_id: '1'}
+      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: null })
       ;(prisma.book.create as jest.Mock).mockResolvedValue(createdBook)
       ;(prisma.bookProposed.create as jest.Mock).mockRejectedValue(new Error('Database failed'))
 
