@@ -8,7 +8,7 @@ jest.mock('../db.ts', () => ({
       findMany: jest.fn(),
       create: jest.fn(),
       delete: jest.fn(),
-      findUnique: jest.fn()
+      findUnique: jest.fn(() => 'ABCDE')
     },
     bookClubMembers: {
       create: jest.fn()
@@ -78,10 +78,10 @@ describe('/api/bookclubs', () => {
   })
 
   describe('GET /', () => {
-    it('returns all clubs with owner full info and members stripped', async () => {
+    it('returns full info for admin clubs and stripped info for non-admin clubs', async () => {
       ;(prisma.bookClub.findMany as jest.Mock).mockResolvedValue([
-        mockBookClubOwner,
-        mockBookClubOther
+        {...mockBookClubOwner, BookClubMembers: [{ user_role: 0}]},
+        {...mockBookClubOther, BookClubMembers: [{ user_role: 1}]},
       ])
 
       const response = await request(app).get('/api/bookclubs')
@@ -242,7 +242,7 @@ describe('/api/bookclubs', () => {
     beforeEach(() => {
       ;(getClub as jest.Mock).mockResolvedValue(mockBookClubOwner)
       ;(isClubAdmin as jest.Mock).mockResolvedValue(true)
-      ;(refreshClubInviteCode as jest.Mock).mockResolvedValue('NEWCODE')
+      ;(refreshClubInviteCode as jest.Mock).mockResolvedValue({ newCode: 'NEWCODE'})
     })
 
     it('refreshes the invite code for a club admin', async () => {

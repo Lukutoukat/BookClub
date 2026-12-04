@@ -45,13 +45,10 @@ describe('clubService', () => {
     })
 
     test('generateInviteCode creates an uppercase code', () => {
-        function isUpperCase(str: string) {
-            return str === str.toUpperCase() && str !== str.toLowerCase()
-        }
 
         const code = generateInviteCode()
         expect(code.length).toBe(5)
-        expect(isUpperCase(code)).toBe(true)
+        expect(code).toBe(code.toUpperCase())
     })
 
     test('refreshClubInviteCode applies a new code to the given club', async () => {

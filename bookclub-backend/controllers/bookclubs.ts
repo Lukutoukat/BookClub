@@ -43,22 +43,28 @@ bookClubRouter.get('/', userExtractor, async (req: Request, res: Response) => {
 
   const userId = req.user.id;
   try {
-    // Fetch all clubs, where the user is a member or owner
+// Fetch all clubs, where the user is a member or owner
     const resultClubs = await prisma.bookClub.findMany({
       where: {
         OR: [
-          { owner_id: userId },
-          { BookClubMembers: { some: { user_id: userId } } }
+          {owner_id: userId},
+          {BookClubMembers: {some: {user_id: userId}}}
         ]
+      },
+      include: {
+        BookClubMembers: {
+          where: {user_id: userId},
+          select: {user_role: true}
+        }
       }
     })
 
-    // If user is owner, return all info, otherwise return stripped info
-    const filteredResults = resultClubs.map((club) => {
-      const isOwner = club.owner_id === userId;
+    // If user is admin of the club, return all info, otherwise return stripped info
+    const filteredResults = resultClubs.map(({BookClubMembers, ...club}) => {
+      const isAdmin = BookClubMembers.some((m) => m.user_role === 0);
 
       // Full info
-      if (isOwner) {
+      if (isAdmin) {
         return club;
       }
 
@@ -228,7 +234,7 @@ bookClubRouter.post('/:id/refresh-code', userExtractor, async (req, res) => {
     }
 
     // Generate and update code
-    const newCode = await refreshClubInviteCode(clubId)
+    const { newCode } = await refreshClubInviteCode(clubId)
     return res.status(200).json({ newCode })
   } catch (error) {
     console.error('POST /api/bookclubs/:id/refresh-code error: ', error)
