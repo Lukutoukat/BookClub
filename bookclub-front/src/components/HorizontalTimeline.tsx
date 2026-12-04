@@ -8,16 +8,23 @@ interface TimelineStep {
 interface TimelineProps {
 	steps: TimelineStep[]
 	current: number
+	progress?: number
 }
 
-const HorizontalTimeline = ({ steps, current }: TimelineProps) => {
+const HorizontalTimeline = ({ steps, current, progress }: TimelineProps) => {
 	const last = steps.length - 1
-	const progress = last > 0 ? Math.min(Math.max(current / last, 0), 1) * 100 : 0
+	const ratio = progress ?? (last > 0 ? current / last : 0)
+	const fill = Math.min(Math.max(ratio, 0), 1)
+	const firstSegmentFill = Math.min(fill * 2, 1) * 100
+	const secondSegmentFill = Math.min(Math.max((fill - 0.5) * 2, 0), 1) * 100
 
 	return (
 		<div className="relative flex w-full">
-			<div className="absolute top-2 right-2 left-2 h-0.5 -translate-y-1/2 bg-primary/40">
-				<div className="h-full bg-primary transition-[width]" style={{ width: `${progress}%` }} />
+			<div className="absolute top-2 right-[calc(50%+0.5rem)] left-2 h-0.5 -translate-y-1/2 bg-primary/40">
+				<div className="h-full bg-primary transition-[width]" style={{ width: `${firstSegmentFill}%` }} />
+			</div>
+			<div className="absolute top-2 right-2 left-[calc(50%+0.5rem)] h-0.5 -translate-y-1/2 bg-primary/40">
+				<div className="h-full bg-primary transition-[width]" style={{ width: `${secondSegmentFill}%` }} />
 			</div>
 
 			{steps.map(({ title, date }, index) => {
