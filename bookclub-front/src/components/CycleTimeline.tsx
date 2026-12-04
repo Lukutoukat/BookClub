@@ -43,6 +43,13 @@ const getTime = (now: Date, goal: Date) => {
     return { time: Math.max(0, Math.floor(currentTime / MIN_IN_MS)), timeUnit: 'minute' }
 }
 
+const getPhaseProgress = (now: Date, start: Date, end: Date) => {
+    const totalTime = end.getTime() - start.getTime()
+    const elapsedTime = now.getTime() - start.getTime()
+    if(totalTime <= 0) return 0
+    return Math.min(Math.max(elapsedTime / totalTime, 0),1)
+}
+
 const getUnit = (locale: string, unit: string, value: number) => {
     return new Intl.NumberFormat(locale, {style: 'unit', unit, unitDisplay: 'long'})
         .formatToParts(value)
@@ -62,6 +69,9 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
     const unitLabel = getUnit(language, timeUnit, time)
     const nextPhase = phase === 'proposal' ? t('club.cycle.info.voting.name') : t('club.cycle.info.over.name')
     const phaseNumber = PHASE_ORDER.indexOf(phase)
+
+    const now = new Date()
+    const progressPercent = phase === 'over' ? 100 : phase === 'proposal' ? getPhaseProgress(now, dates.suggest, dates.voting) * 50 : 50 + getPhaseProgress(now, dates.voting, dates.results) * 50
 
     const formatDateTime = (date: Date) =>
         `${date.toLocaleDateString()}\n${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
@@ -101,7 +111,7 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
 
                 <div data-testid='timeline' className='overflow-x-auto pt-2'>
                     <div className='min-w-[15rem] px-12'>
-                        <HorizontalTimeline steps={cycleProgression} current={phaseNumber} />
+                        <HorizontalTimeline steps={cycleProgression} current={phaseNumber} progress={progressPercent} />
                     </div>
                 </div>
             </CardContent>
