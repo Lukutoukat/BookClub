@@ -20,8 +20,8 @@ type CycleData = {
 type TimeUnit = 'day' | 'hour' | 'minute' | 'second'
 
 type TimePart = {
-    time: number
     unit: TimeUnit
+    time: number
 }
 
 type TimeLeft = {
@@ -33,7 +33,12 @@ const SECOND = 1000
 const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
-
+const timeData: TimePart[] = [
+    {unit: 'day', time: DAY},
+    {unit: 'hour', time: HOUR},
+    {unit: 'minute', time: MINUTE},
+    {unit: 'second', time: SECOND},
+]
 const PHASE_ORDER: CyclePhase[] = ['proposal', 'voting', 'over']
 
 const getCycleData = (cycle: CycleWithStatus): CycleData | null => {
@@ -54,31 +59,20 @@ const getCycleData = (cycle: CycleWithStatus): CycleData | null => {
 const getTime = (now: Date, goal: Date): TimeLeft => {
     const currentTime = Math.max(0, goal.getTime() - now.getTime())
 
-    if (currentTime >= DAY) {
-        const days = Math.floor(currentTime / DAY)
-        const hours = Math.floor((currentTime % DAY) / HOUR)
+    for (const [index, time] of timeData.entries()) {
+        const next = timeData.at(index + 1)
 
-        return hours > 0
-            ? { primary: { unit: 'day', time: days }, secondary: { unit: 'hour', time: hours } }
-            : { primary: { unit: 'day', time: days } }
-    }
-    if (currentTime >= HOUR) {
-        const hours = Math.floor(currentTime / HOUR)
-        const minutes = Math.floor((currentTime % HOUR) / MINUTE)
+        if (next !== undefined && currentTime >= time.time) {
+            const primaryTime = Math.floor(currentTime / time.time)
+            const secondaryTime = Math.floor((currentTime % time.time) / next.time)
 
-        return minutes > 0
-            ? { primary: { unit: 'hour', time: hours }, secondary: { unit: 'minute', time: minutes } }
-            : { primary: { unit: 'hour', time: hours } }
+            return secondaryTime > 0
+                ? { primary: { unit: time.unit, time: primaryTime }, secondary: { unit: next.unit, time: secondaryTime } }
+                : { primary: { unit: time.unit, time: primaryTime } }
+        } 
     }
-    if (currentTime >= MINUTE) {
-        const minutes = Math.floor(currentTime / MINUTE)
-        const seconds = Math.floor((currentTime % MINUTE) / SECOND)
 
-        return seconds > 0
-            ? { primary: { unit: 'minute', time: minutes }, secondary: { unit: 'second', time: seconds } }
-            : { primary: { unit: 'minute', time: minutes } }
-    }
-    return { primary: { unit: 'second', time: Math.floor((currentTime % MINUTE) / SECOND) } }
+    return { primary: { unit: 'second', time: Math.floor((currentTime / SECOND)) } }
 }
 
 const getUnit = (locale: string, unit: TimeUnit, value: number) => {
