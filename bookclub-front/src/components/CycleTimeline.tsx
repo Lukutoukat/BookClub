@@ -17,7 +17,20 @@ type CycleData = {
     phase : CyclePhase
 }
 
-const MIN_IN_MS = 60000
+type TimeUnit = 'day' | 'hour' | 'minute' | 'second'
+
+type TimePart = {
+    time: number
+    unit: TimeUnit
+}
+
+type TimeLeft = {
+    primary: TimePart
+    secondary?: TimePart
+}
+
+const SEC_IN_MS = 1000
+const MIN_IN_MS = 60 * SEC_IN_MS
 const HOUR_IN_MS = 60 * MIN_IN_MS
 const DAY_IN_MS = 24 * HOUR_IN_MS
 const PHASE_ORDER: CyclePhase[] = ['proposal', 'voting', 'over']
@@ -36,11 +49,27 @@ const getCycleData = (cycle: CycleWithStatus): CycleData | null => {
     return { dates, phase }
 }
 
-const getTime = (now: Date, goal: Date) => {
+const getTime = (now: Date, goal: Date): TimeLeft => {
     const currentTime = goal.getTime() - now.getTime()
-    if (currentTime >= DAY_IN_MS) return { time: Math.floor(currentTime / DAY_IN_MS), timeUnit: 'day' }
-    if (currentTime >= HOUR_IN_MS) return { time: Math.floor(currentTime / HOUR_IN_MS), timeUnit: 'hour' }
-    return { time: Math.max(0, Math.floor(currentTime / MIN_IN_MS)), timeUnit: 'minute' }
+    if (currentTime >= DAY_IN_MS) { 
+        return {
+            primary: { unit: 'day', time: Math.floor(currentTime / DAY_IN_MS) },
+            secondary: { unit: 'hour', time: Math.floor((currentTime % DAY_IN_MS) / HOUR_IN_MS) }
+        } 
+    }
+    if (currentTime >= HOUR_IN_MS) { 
+        return {
+            primary: { unit: 'hour', time: Math.floor(currentTime / HOUR_IN_MS) },
+            secondary: { unit: 'minute', time: Math.floor((currentTime % HOUR_IN_MS) / MIN_IN_MS) }
+        }
+    }
+    if (currentTime >= MIN_IN_MS) {
+        return {
+            primary: { unit: 'minute', time: Math.floor(currentTime / MIN_IN_MS) },
+            secondary: { unit: 'second', time: Math.floor((currentTime % MIN_IN_MS) / SEC_IN_MS) }
+        }
+    }
+    return { primary: { unit: 'second', time: Math.floor((currentTime % MIN_IN_MS) / SEC_IN_MS) } }
 }
 
 const getUnit = (locale: string, unit: string, value: number) => {
@@ -72,8 +101,9 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
     const language = i18n.resolvedLanguage ?? i18n.language
     const goalDate = phase === 'proposal' ? dates.voting : dates.results
     const now = new Date()
-    const { time, timeUnit } = getTime(now, goalDate)
-    const unitLabel = getUnit(language, timeUnit, time)
+    const { primary, secondary } = getTime(now, goalDate)
+    const primaryUnitLabel = getUnit(language, primary.unit, primary.time)
+    const secondaryUnitLabel = secondary ? getUnit(language, secondary.unit, secondary.time) : null
     const nextPhase = phase === 'proposal' ? t('club.cycle.info.voting.name') : t('club.cycle.info.over.name')
     const phaseNumber = PHASE_ORDER.indexOf(phase)
 
@@ -99,16 +129,24 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
 
                     {phase !== 'over' && (
                         <>
-                        <div className='inline sm:hidden border-b-2 border-secondary' />
+                            <div className='inline sm:hidden border-b-2 border-secondary' />
 
-                        <div className='flex flex-col flex-wrap items-start sm:items-end pt-2 pb-4 sm:py-4 px-6'>
-                            <span className='break-words'>{t('club.cycle.info.timeLeft')}</span>
-                            <div className='flex items-baseline gap-2 mb-2'>
-                                <span className='break-words font-heading text-2xl sm:text-3xl font-medium text-primary-contrast'>{time}</span>
-                                <span className='break-words font-heading text-xl sm:text-2xl font-medium text-primary-contrast'>{unitLabel}</span>
+                            <div className='flex flex-col flex-wrap items-start sm:items-end pt-2 pb-4 sm:py-4 px-6'>
+                                <span className='break-words'>{t('club.cycle.info.timeLeft')}</span>
+                                <div className='flex items-center gap-2 mb-2'>
+                                    <span className='break-words font-heading text-2xl sm:text-3xl font-medium text-primary-contrast'>{primary.time}</span>
+                                    <span className='break-words font-heading text-xl sm:text-2xl font-medium text-primary-contrast'>
+                                        {primaryUnitLabel}{secondary ? ',' : ''}
+                                    </span>
+                                    {secondary && (
+                                        <>
+                                            <span className='break-words font-heading text-2xl sm:text-3xl font-medium text-primary-contrast'>{secondary.time}</span>
+                                            <span className='break-words font-heading text-xl sm:text-2xl font-medium text-primary-contrast'>{secondaryUnitLabel}</span>
+                                        </>
+                                    )}
+                                </div>
+                                <span className='break-words text-muted-foreground sm:text-right'>{t('club.cycle.info.nextPhase', { phase: nextPhase })}</span>
                             </div>
-                            <span className='break-words text-muted-foreground sm:text-right'>{t('club.cycle.info.nextPhase', { phase: nextPhase })}</span>
-                        </div>
                         </>
                     )}
                 </div>
