@@ -1,6 +1,8 @@
 import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import validateBody from '../middleware/bodyValidator.ts'
+import { eventUpdateRequestSchema, type EventUpdateRequest, validateEventUpdate } from '../services/eventService.ts'
 
 const eventRouter = express.Router()
 
@@ -14,42 +16,6 @@ interface Event {
         endsAt: string
         dates: string[]
     }
-}
-
-interface EditEventBody {
-    title?: unknown
-    description?: unknown
-    meetingDate?: unknown
-    poll?: unknown
-}
-
-interface EditPollOption {
-    id?: string
-    date: string
-}
-
-interface EditPoll {
-    endsAt: string
-    options: EditPollOption[]
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const isEditPollOption = (value: unknown): value is EditPollOption => {
-    if (!isRecord(value) || typeof value.date !== 'string') {
-        return false
-    }
-
-    return value.id === undefined || (typeof value.id === 'string' && !!value.id.trim())
-}
-
-const isEditPoll = (value: unknown): value is EditPoll => {
-    if (!isRecord(value) || typeof value.endsAt !== 'string' || !Array.isArray(value.options)) {
-        return false
-    }
-
-    return value.options.length >= 2 && value.options.every(isEditPollOption)
 }
 
 const eventPollWithUserVotes = (userId: string) => ({
@@ -439,106 +405,25 @@ eventRouter.put('/polls/:pollId/resolve', userExtractor, async (
     }
 })
 
-eventRouter.patch('/:eventId', userExtractor, async (req: Request<{ eventId: string }, unknown, EditEventBody>, res: Response) => {
+eventRouter.patch('/:eventId', userExtractor, validateBody(eventUpdateRequestSchema), async (
+    req: Request<{ eventId: string }, unknown, EventUpdateRequest>,
+    res: Response
+) => {
     if (!req.user) {
         return res.status(401).json({ error: 'user not found' })
     }
 
     const userId = req.user.id
-    const { title, description, meetingDate, poll } = req.body ?? {}
-
-    if (
-        (title !== undefined && (typeof title !== 'string' || !title.trim())) ||
-        (description !== undefined && description !== null && typeof description !== 'string') ||
-        (meetingDate !== undefined && (typeof meetingDate !== 'string' || Number.isNaN(new Date(meetingDate).getTime())))
-    ) {
-        return res.status(400).json({ error: 'Invalid input data' })
-    }
-
-    if (title === undefined && description === undefined && meetingDate === undefined && poll === undefined) {
-        return res.status(400).json({ error: 'No fields to update' })
-    }
-
-    if (poll !== undefined && !isEditPoll(poll)) {
-        return res.status(400).json({ error: 'Invalid poll data' })
-    }
-
-    if (poll !== undefined) {
-        const pollEndDate = new Date(poll.endsAt)
-        const optionDates = poll.options.map(option => new Date(option.date))
-
-        if (Number.isNaN(pollEndDate.getTime()) || optionDates.some(date => Number.isNaN(date.getTime()))) {
-            return res.status(400).json({ error: 'Invalid poll dates' })
-        }
-
-        if (pollEndDate <= new Date()) {
-            return res.status(400).json({ error: 'Poll end date must be in the future' })
-        }
-
-        if (optionDates.some(date => date <= pollEndDate)) {
-            return res.status(400).json({ error: 'Poll option dates must be after the poll end date' })
-        }
-
-        if (new Set(optionDates.map(date => date.getTime())).size !== optionDates.length) {
-            return res.status(400).json({ error: 'Poll option dates must be unique' })
-        }
-
-    }
+    const { title, description, meetingDate, poll } = req.body
 
     try {
-        const event = await prisma.event.findUnique({
-            where: {
-                id: req.params.eventId
-            },
-            include: {
-                poll: {
-                    include: {
-                        options: true
-                    }
-                }
-            }
-        })
+        const validation = await validateEventUpdate(userId, req.params.eventId, req.body)
 
-        if (!event) {
-            return res.status(404).json({ error: 'Event not found' })
+        if (validation.error) {
+            return res.status(validation.error.status).json({ error: validation.error.message })
         }
 
-        const member = await prisma.bookClubMembers.findFirst({
-            where: {
-                bookclub_id: event.bookclub_id,
-                user_id: req.user.id
-            }
-        })
-
-        if (!member || member.user_role !== 0) {
-            return res.status(403).json({ error: 'Only club admins can edit events' })
-        }
-
-        if (poll !== undefined) {
-            if(!event.poll) {
-                return res.status(400).json({ error: 'Event does not have a poll' })
-            }
-
-            if (event.poll.endsAt <= new Date() || event.meetingDate !== null) {
-                return res.status(409).json({ error: 'Cannot edit finished poll' })
-            }
-
-            const optionIds = poll.options.flatMap(option => option.id ? [option.id] : [])
-
-            if (new Set(optionIds).size !== optionIds.length) {
-                return res.status(400).json({ error: 'Duplicate option IDs are not allowed' })
-            }
-
-            const existingOptionIds = event.poll.options.map(option => option.id)
-
-            if (!optionIds.every(id => existingOptionIds.includes(id))) {
-                return res.status(400).json({ error: 'Invalid poll options' })
-            }
-        }
-
-        if (meetingDate !== undefined && event.poll) {
-            return res.status(400).json({ error: 'Cannot set meetingDate for an event with a poll' })
-        }
+        const { event } = validation
 
         const data: {
             title?: string
@@ -546,15 +431,15 @@ eventRouter.patch('/:eventId', userExtractor, async (req: Request<{ eventId: str
             meetingDate?: Date
         } = {}
 
-        if (typeof title === 'string') {
-            data.title = title.trim()
+        if (title !== undefined) {
+            data.title = title
         }
 
         if (description !== undefined) {
-            data.description = typeof description === 'string' ? description.trim() || null : null
+            data.description = description
         }
 
-        if (typeof meetingDate === 'string') {
+        if (meetingDate !== undefined) {
             data.meetingDate = new Date(meetingDate)
         }
 
