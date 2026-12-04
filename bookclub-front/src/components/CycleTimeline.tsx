@@ -36,21 +36,23 @@ const DAY_IN_MS = 24 * HOUR_IN_MS
 const PHASE_ORDER: CyclePhase[] = ['proposal', 'voting', 'over']
 
 const getCycleData = (cycle: CycleWithStatus): CycleData | null => {
-    if (!cycle.createdAt || !cycle.proposalEnd || !cycle.votingEnd || !cycle.phase) return null
+    const { createdAt, proposalEnd, votingEnd, phase} = cycle
 
-    const dates = {
-        suggest: new Date(cycle.createdAt),
-        voting: new Date(cycle.proposalEnd),
-        results: new Date(cycle.votingEnd)
+    if (!createdAt || !proposalEnd || !votingEnd || !phase) return null
+
+    return {
+        dates: {
+            suggest: new Date(createdAt),
+            voting: new Date(proposalEnd),
+            results: new Date(votingEnd)
+        },
+        phase
     }
-    
-    const phase = cycle.phase
-
-    return { dates, phase }
 }
 
 const getTime = (now: Date, goal: Date): TimeLeft => {
-    const currentTime = goal.getTime() - now.getTime()
+    const currentTime = Math.max(0, goal.getTime() - now.getTime())
+
     if (currentTime >= DAY_IN_MS) { 
         return {
             primary: { unit: 'day', time: Math.floor(currentTime / DAY_IN_MS) },
@@ -72,7 +74,7 @@ const getTime = (now: Date, goal: Date): TimeLeft => {
     return { primary: { unit: 'second', time: Math.floor((currentTime % MIN_IN_MS) / SEC_IN_MS) } }
 }
 
-const getUnit = (locale: string, unit: string, value: number) => {
+const getUnit = (locale: string, unit: TimeUnit, value: number) => {
     return new Intl.NumberFormat(locale, {style: 'unit', unit, unitDisplay: 'long'})
         .formatToParts(value)
         .find(part => part.type === 'unit')?.value ?? unit
@@ -88,7 +90,7 @@ const getSegmentProgress = (now: Date, from: Date, to: Date) => {
 const getBarProgress = (now: Date, { dates, phase }: CycleData) => {
     if (phase === 'over') return 1
     if (phase === 'proposal') return getSegmentProgress(now, dates.suggest, dates.voting) * 0.5
-    return 0.5 + getSegmentProgress(now, dates.voting, dates.results) * 0.5
+    return getSegmentProgress(now, dates.voting, dates.results) * 0.5 + 0.5
 }
 
 export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
@@ -100,10 +102,12 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
     const { dates, phase } = timeline
     const language = i18n.resolvedLanguage ?? i18n.language
     const goalDate = phase === 'proposal' ? dates.voting : dates.results
+
     const now = new Date()
     const { primary, secondary } = getTime(now, goalDate)
     const primaryUnitLabel = getUnit(language, primary.unit, primary.time)
     const secondaryUnitLabel = secondary ? getUnit(language, secondary.unit, secondary.time) : null
+    
     const nextPhase = phase === 'proposal' ? t('club.cycle.info.voting.name') : t('club.cycle.info.over.name')
     const phaseNumber = PHASE_ORDER.indexOf(phase)
 
