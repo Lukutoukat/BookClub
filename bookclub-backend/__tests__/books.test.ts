@@ -204,25 +204,22 @@ describe('/api/books', () => {
   })
 
   describe('POST/:cycle_id', () => {
+    const newBook = {
+      isbn: '1234567890',
+      name: 'Book 1',
+      author: 'Author 1',
+      year: 2024,
+      pages: 100,
+      comment: 'Comment 1',
+      language: 'English',
+      genre: 'Fiction'
+    }
+
+    const postBookToCycle = () =>
+      request(app).post('/api/books/1').set(authHeaders()).send(newBook)
+
     it('creates a book and proposes it to the cycle', async () => {
-      const cycle_id = '1'
-
-      const newBook = {
-        isbn: '1234567890',
-        name: 'Book 1',
-        author: 'Author 1',
-        year: 2024,
-        pages: 100,
-        comment: 'Comment 1',
-        language: 'English',
-        genre: 'Fiction'
-      }
-
-      const createdBook = {
-        id: '1',
-        ...newBook,
-        user_id: '1'
-      }
+      const createdBook = { id: '1', ...newBook, user_id: '1' }
 
       ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
       ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
@@ -230,27 +227,17 @@ describe('/api/books', () => {
       ;(prisma.book.create as jest.Mock).mockResolvedValue(createdBook)
       ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({ id: '1' })
 
-      const response = await request(app)
-        .post(`/api/books/${cycle_id}`)
-        .set(authHeaders())
-        .send(newBook)
+      const response = await postBookToCycle()
 
-		expect(response.status).toBe(200)
-		expect(response.body).toMatchObject(newBook)
-		expect(response.body).toHaveProperty('id')
-		expect(response.body).toHaveProperty('user_id')
+      expect(response.status).toBe(200)
+      expect(response.body).toMatchObject(newBook)
+      expect(response.body).toHaveProperty('id')
+      expect(response.body).toHaveProperty('user_id')
 
       expect(prisma.book.create).toHaveBeenCalledTimes(1)
       expect(prisma.book.create).toHaveBeenCalledWith({
         data: {
-          isbn: '1234567890',
-          name: 'Book 1',
-          author: 'Author 1',
-          year: 2024,
-          pages: 100,
-          comment: 'Comment 1',
-          language: 'English',
-          genre: 'Fiction',
+          ...newBook,
           user_id: '1'
         }
       })
@@ -265,16 +252,63 @@ describe('/api/books', () => {
       })
     })
 
+    it('returns 404 when the cycle does not exist', async () => {
+      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue(null)
+
+      const response = await postBookToCycle()
+
+      expect(response.status).toBe(404)
+      expect(response.body).toEqual({ error: 'cycle not found' })
+      expect(prisma.bookClubMembers.findFirst).not.toHaveBeenCalled()
+      expect(prisma.book.create).not.toHaveBeenCalled()
+    })
+
+    it('returns 400 when the cycle has no associated book club', async () => {
+      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: null })
+
+      const response = await postBookToCycle()
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({ error: 'cycle has no associated book club' })
+      expect(prisma.bookClubMembers.findFirst).not.toHaveBeenCalled()
+      expect(prisma.book.create).not.toHaveBeenCalled()
+    })
+
+    it('returns 403 when the user is not a member of the book club', async () => {
+      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue(null)
+
+      const response = await postBookToCycle()
+
+      expect(response.status).toBe(403)
+      expect(response.body).toEqual({ error: 'not a member of this book club' })
+      expect(prisma.book.create).not.toHaveBeenCalled()
+    })
+
+    it('returns 400 when the proposal limit has been reached', async () => {
+      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: 2 })
+      ;(prisma.bookProposed.count as jest.Mock).mockResolvedValue(2)
+
+      const response = await postBookToCycle()
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({
+        error: 'This book club has reached its proposal limit.'
+      })
+      expect(prisma.bookProposed.count).toHaveBeenCalledWith({ where: { cycle_id: '1' } })
+      expect(prisma.book.create).not.toHaveBeenCalled()
+      expect(prisma.bookProposed.create).not.toHaveBeenCalled()
+    })
+
     it('returns 500 if database fails', async () => {
       ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
       ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
       ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: null })
       ;(prisma.book.create as jest.Mock).mockRejectedValue(new Error('Database failed'))
 
-      const response = await request(app).post('/api/books/1').set(authHeaders()).send({
-        isbn: '1234567890',
-        name: 'Book 1'
-      })
+      const response = await postBookToCycle()
 
       expect(response.status).toBe(500)
       expect(response.body).toEqual({ error: 'database error' })
@@ -283,24 +317,14 @@ describe('/api/books', () => {
     })
 
     it('returns 500 if bookProposed create fails', async () => {
-      const newBook = {
-        isbn: '1234567890',
-        name: 'Book 1',
-        author: 'Author 1',
-        year: 2024,
-        pages: 100,
-        comment: 'Comment 1',
-        language: 'English',
-        genre: 'Fiction'
-      }
-      const createdBook = {id: '1', ...newBook, user_id: '1'}
+      const createdBook = { id: '1', ...newBook, user_id: '1' }
       ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
       ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
       ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: null })
       ;(prisma.book.create as jest.Mock).mockResolvedValue(createdBook)
       ;(prisma.bookProposed.create as jest.Mock).mockRejectedValue(new Error('Database failed'))
 
-      const response = await request(app).post('/api/books/1').set(authHeaders()).send(newBook)
+      const response = await postBookToCycle()
 
       expect(response.status).toBe(500)
       expect(response.body).toEqual({error: 'database error'})
@@ -310,7 +334,7 @@ describe('/api/books', () => {
 
     it('returns 401 if user not found', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
-      const response = await request(app).post('/api/books/1').set(authHeaders()).send({})
+      const response = await postBookToCycle()
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({error: 'user not found'})

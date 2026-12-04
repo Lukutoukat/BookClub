@@ -90,6 +90,27 @@ describe('/api/bookclubs/:id/proposal-limit', () => {
     expect(prisma.bookClub.update).not.toHaveBeenCalled()
   })
 
+  it('rejects a request without a proposalLimit property', async () => {
+    const response = await request(app)
+      .patch('/api/bookclubs/club-1/proposal-limit')
+      .send({})
+
+    expect(response.status).toBe(400)
+    expect(response.body).toEqual({
+      error: 'Proposal limit must be a positive whole number or null.'
+    })
+    expect(prisma.bookClub.findUnique).not.toHaveBeenCalled()
+  })
+
+  it('rejects an unsafe integer proposal limit', async () => {
+    const response = await request(app)
+      .patch('/api/bookclubs/club-1/proposal-limit')
+      .send({ proposalLimit: Number.MAX_SAFE_INTEGER + 1 })
+
+    expect(response.status).toBe(400)
+    expect(prisma.bookClub.update).not.toHaveBeenCalled()
+  })
+
   it('returns 401 when no user is present', async () => {
     setNoUser()
     const response = await request(app)
@@ -116,5 +137,28 @@ describe('/api/bookclubs/:id/proposal-limit', () => {
       .send({ proposalLimit: 2 })
 
     expect(response.status).toBe(404)
+  })
+
+  it('returns 500 if loading the club fails', async () => {
+    ;(prisma.bookClub.findUnique as jest.Mock).mockRejectedValue(new Error('Database failed'))
+
+    const response = await request(app)
+      .patch('/api/bookclubs/club-1/proposal-limit')
+      .send({ proposalLimit: 2 })
+
+    expect(response.status).toBe(500)
+    expect(response.body).toEqual({ error: 'database error' })
+  })
+
+  it('returns 500 if updating the proposal limit fails', async () => {
+    ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue(mockOwnerClub)
+    ;(prisma.bookClub.update as jest.Mock).mockRejectedValue(new Error('Database failed'))
+
+    const response = await request(app)
+      .patch('/api/bookclubs/club-1/proposal-limit')
+      .send({ proposalLimit: 2 })
+
+    expect(response.status).toBe(500)
+    expect(response.body).toEqual({ error: 'database error' })
   })
 })

@@ -95,6 +95,33 @@ describe('/api/propose', () => {
       expect(response.body).toEqual(mockProposal)
     })
 
+    it('continues when the proposal count is below the configured limit', async () => {
+      ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({
+        id: '1',
+        bookclub_id: '1',
+        createdAt: new Date(),
+        proposalEnd: new Date(Date.now() + 60_000),
+        votingEnd: new Date(Date.now() + 120_000)
+      })
+      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
+      ;(prisma.bookProposed.findFirst as jest.Mock).mockResolvedValue(null)
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: 2 })
+      ;(prisma.bookProposed.count as jest.Mock).mockResolvedValue(1)
+      ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({ id: 'proposal-1' })
+
+      const response = await request(app)
+        .post('/api/propose')
+        .set(authHeaders())
+        .send(mockProposal)
+
+      expect(response.status).toBe(200)
+      expect(prisma.bookProposed.count).toHaveBeenCalledWith({ where: { cycle_id: '1' } })
+      expect(prisma.bookProposed.create).toHaveBeenCalledWith({
+        data: { cycle_id: '1', book_id: '1', user_id: '1' }
+      })
+    })
+
     it('returns 400 if the proposal limit has been reached', async () => {
       ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({
         id: '1',
