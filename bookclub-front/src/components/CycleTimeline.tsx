@@ -53,23 +53,29 @@ const getCycleData = (cycle: CycleWithStatus): CycleData | null => {
 const getTime = (now: Date, goal: Date): TimeLeft => {
     const currentTime = Math.max(0, goal.getTime() - now.getTime())
 
-    if (currentTime >= DAY_IN_MS) { 
-        return {
-            primary: { unit: 'day', time: Math.floor(currentTime / DAY_IN_MS) },
-            secondary: { unit: 'hour', time: Math.floor((currentTime % DAY_IN_MS) / HOUR_IN_MS) }
-        } 
+    if (currentTime >= DAY_IN_MS) {
+        const days = Math.floor(currentTime / DAY_IN_MS)
+        const hours = Math.floor((currentTime % DAY_IN_MS) / HOUR_IN_MS)
+
+        return hours > 0
+            ? { primary: { unit: 'day', time: days }, secondary: { unit: 'hour', time: hours } }
+            : { primary: { unit: 'day', time: days } }
     }
-    if (currentTime >= HOUR_IN_MS) { 
-        return {
-            primary: { unit: 'hour', time: Math.floor(currentTime / HOUR_IN_MS) },
-            secondary: { unit: 'minute', time: Math.floor((currentTime % HOUR_IN_MS) / MIN_IN_MS) }
-        }
+    if (currentTime >= HOUR_IN_MS) {
+        const hours = Math.floor(currentTime / HOUR_IN_MS)
+        const minutes = Math.floor((currentTime % HOUR_IN_MS) / MIN_IN_MS)
+
+        return minutes > 0
+            ? { primary: { unit: 'hour', time: hours }, secondary: { unit: 'minute', time: minutes } }
+            : { primary: { unit: 'hour', time: hours } }
     }
     if (currentTime >= MIN_IN_MS) {
-        return {
-            primary: { unit: 'minute', time: Math.floor(currentTime / MIN_IN_MS) },
-            secondary: { unit: 'second', time: Math.floor((currentTime % MIN_IN_MS) / SEC_IN_MS) }
-        }
+        const minutes = Math.floor(currentTime / MIN_IN_MS)
+        const seconds = Math.floor((currentTime % MIN_IN_MS) / SEC_IN_MS)
+
+        return seconds > 0
+            ? { primary: { unit: 'minute', time: minutes }, secondary: { unit: 'second', time: seconds } }
+            : { primary: { unit: 'minute', time: minutes } }
     }
     return { primary: { unit: 'second', time: Math.floor((currentTime % MIN_IN_MS) / SEC_IN_MS) } }
 }
