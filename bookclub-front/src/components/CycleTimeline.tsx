@@ -146,7 +146,7 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
                                 <span className='break-words'>
                                     {t('club.cycle.info.timeLeft')}
                                 </span>
-                                <div className='flex items-center gap-2 mb-2'>
+                                <div className='flex items-baseline gap-2 mb-2'>
                                     <span className='break-words font-heading text-2xl sm:text-3xl font-medium text-primary-contrast'>
                                         {primary.time}
                                     </span>
