@@ -38,10 +38,7 @@ export const BookclubComponent = ({ bookclubId }: Props) => {
 
 	const copyInviteCode = async () => {
 		try {
-			if (!bookclub?.invite_code) {
-				return;
-			}
-			await navigator.clipboard.writeText(bookclub.invite_code)
+			await navigator.clipboard.writeText(bookclub?.invite_code ?? '')
 			showSuccess(t('club.invite.copied'))
 		} catch {
 		}
@@ -49,9 +46,7 @@ export const BookclubComponent = ({ bookclubId }: Props) => {
 
 	const refreshInviteCode = async () => {
 		try {
-			if (!bookclub)
-				return
-			await bookclubService.refreshCode(bookclub.id)
+			await bookclubService.refreshCode(bookclub?.id ?? '')
 			await fetchBookclub()
 			showSuccess(t('club.invite.refreshed'))
 		} catch {
