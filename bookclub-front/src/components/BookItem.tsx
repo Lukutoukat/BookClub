@@ -100,7 +100,7 @@ const BookItem = ({
 									</Badge>
 								)}
 
-								{!isReadOnly && !isVotingPhase && (book?.owned_by_user ?? true) && (
+								{!isReadOnly && !isVotingPhase && (book.owned_by_user ?? true) && (
 									<Button
 										type="button"
 										variant="secondary"
@@ -115,7 +115,7 @@ const BookItem = ({
 									</Button>
 								)}
 
-								{!isReadOnly && !isVotingPhase && (book?.owned_by_user ?? true) && (
+								{!isReadOnly && !isVotingPhase && (book.owned_by_user ?? true) && (
 									<ButtonDialog
 										buttonOnClick={handleDelete}
 										disabled={isDeleting}

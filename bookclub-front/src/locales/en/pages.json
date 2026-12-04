@@ -10,7 +10,7 @@
         "registerDescription": "Create an account and begin your reading journey with friends.",
         "registerButton": "Create a new account",
         "registerHint": "Double-check the details before creating the account.",
-        "passwordHint": "Password must be at least 8 characters long and include uppercase, lowercase and a number.",
+        "passwordHint": "Password must be at least 10 characters long.",
         "loginTitle": "Login",
         "loginDescription": "Log in to your book club account."
     },
@@ -136,13 +136,43 @@
     },
 
     "newCycleSettings": {
-        "title": "Settings",
-        "description": "Settings for this cycle",
-        "votingSystem": "Voting system",
-        "threeLevel": "Three-level",
-        "binary": "Binary",
-        "threeLevelDescription": "Three-level voting system: Each member rates how willing they are to read each proposed book: want to read, could read, or do not want to read. The voting system cannot be changed after the cycle is created.",
-        "binaryDescription": "Binary voting system: Each member can vote for or against each proposed book. The voting system cannot be changed after the cycle is created.",
+        "votingSystem": {
+			"title": "Voting System",
+			"description": "Choose how members vote on suggested books during the voting phase.",
+			"threeLevel": {
+				"title": "Three-level voting",
+				"description": "Members can vote +1, 0, or -1 for each book to express preference and vetoes."
+			},
+			"binary": {
+				"title": "Binary voting",
+				"description": "Members cast a simple yes/no approval vote for the books they want to read."
+			}
+        },
+        "phase": {
+            "suggestPhase": {
+                "title": "Suggestion Phase",
+                "description": "Set the duration for the suggestion phase, during which members can suggest books.",
+                "hint": "The suggestion phase must end before the voting phase begins.",
+                "endPhaseTitle": "End suggestion phase?",
+                "endPhaseWarning": "Members will no longer be able to suggest books, and the voting phase will begin immediately."
+            },
+            "votingPhase": {
+                "title": "Voting Phase",
+                "description": "Set the duration for the voting phase, during which members can vote on suggested books.",
+                "hint": "The voting phase must end after the suggestion phase.",
+                "endPhaseTitle": "End voting phase?",
+                "endPhaseWarning": "Voting will close immediately and the winning book will be determined based on the current votes."
+            }
+        },
+        "edit": {
+            "title": "Edit cycle",
+            "description": "Change phase deadlines or voting system.",
+            "invalidDates": "Enter both phase deadlines.",
+            "invalidOrder": "Voting must end after the suggestion phase.",
+            "votingSystemChangeTitle": "Change voting system?",
+            "votingSystemChangeWarning": "Changing the voting system deletes all votes for this cycle. This cannot be undone.",
+            "confirmVotingSystemChange": "Change system and clear votes"
+        },
         "date": {
             "suggestEndTitle": "Suggestion Phase Ends",
             "votingEndTitle": "Voting Phase Ends",
@@ -226,9 +256,9 @@
                 "deleteQuestion": "Are you sure you want to remove '{{name}}' from the club?",
                 "deleteWarning": "Once the member is removed, it cannot be undone."
             },
-            "manageCycle": {
-                "title": "Manage Cycle",
-                "description": "You can manage the current cycle from here."
+            "createCycle": {
+                "title": "Create new cycle",
+                "description": "Start a new cycle for your book club."
             },
             "manageClub": {
                 "title": "Manage Club",
@@ -250,12 +280,9 @@
             "title": "Cycles ({{count}})",
             "defaultName": "Book club",
             "phase": {
-                "title": "Phase",
                 "suggestPhase": "Suggest:",
                 "votingPhase": "Voting:",
-                "winning": "Winning Book:",
-                "endCurrentPhase": "End current phase",
-                "warning": "The current phase will be ended and this action cannot be undone."
+                "winning": "Winning Book:"
             },
             "info": {
                 "title": "Current Cycle",

@@ -10,7 +10,7 @@
         "registerDescription": "Luo tili ja aloita lukumatka ystäviesi kanssa.",
         "registerButton": "Luo uusi tili",
         "registerHint": "Tarkista tiedot vielä kerran ennen tilin luomista.",
-        "passwordHint": "Salasanan on oltava vähintään 8 merkkiä pitkä, ja siinä on oltava isoja ja pieniä kirjaimia sekä numero.",
+        "passwordHint": "Salasanan on oltava vähintään 10 merkkiä pitkä.",
         "loginTitle": "Kirjaudu sisään",
         "loginDescription": "Kirjaudu sisään tilillesi jotta voit olla osa kirjakerhoja."
     },
@@ -136,13 +136,43 @@
     },
 
     "newCycleSettings": {
-        "title": "Asetukset",
-        "description": "Tämän kierroksen asetukset",
-        "votingSystem": "Äänestysjärjestelmä",
-        "threeLevel": "Kolmitasoinen",
-        "binary": "Binäärinen",
-        "threeLevelDescription": "Kolmitasoinen äänestysjärjestelmä: Jokainen jäsen arvostelee, kuinka halukas hän on lukemaan jokaisen ehdotetun kirjan: haluaa lukea, voisi lukea tai ei halua lukea. Äänestysjärjestelmää ei voi muuttaa kierroksen luomisen jälkeen.",
-        "binaryDescription": "Binäärinen äänestysjärjestelmä: Jokainen jäsen voi äänestää jokaisesta ehdotetusta kirjasta puolesta tai vastaan. Äänestysjärjestelmää ei voi muuttaa kierroksen luomisen jälkeen.",
+        "votingSystem": {
+			"title": "Äänestystapa",
+			"description": "Valitse, miten jäsenet äänestävät ehdotettuja kirjoja äänestysvaiheessa.",
+			"threeLevel": {
+				"title": "Kolmiportainen äänestys",
+				"description": "Jäsenet voivat antaa jokaiselle kirjalle äänen +1, 0 tai -1."
+			},
+			"binary": {
+				"title": "Kyllä/ei-äänestys",
+				"description": "Jäsenet äänestävät yksinkertaisesti kyllä tai ei kirjoille, jotka he haluavat lukea."
+			}
+        },
+        "phase": {
+            "suggestPhase": {
+                "title": "Ehdotusvaihe",
+                "description": "Aseta ehdotusvaiheen kesto, jonka aikana jäsenet voivat ehdottaa kirjoja.",
+                "hint": "Ehdotusvaihe on päätyttävä ennen äänestysvaiheen alkua.",
+                "endPhaseTitle": "Päätetäänkö ehdotusvaihe?",
+                "endPhaseWarning": "Jäsenet eivät voi enää ehdottaa kirjoja, ja äänestysvaihe alkaa välittömästi."
+            },
+            "votingPhase": {
+                "title": "Äänestysvaihe",
+                "description": "Aseta äänestysvaiheen kesto, jonka aikana jäsenet voivat äänestää ehdotetuista kirjoista.",
+                "hint": "Äänestysvaiheen on päätyttävä ehdotusvaiheen jälkeen.",
+                "endPhaseTitle": "Päätetäänkö äänestysvaihe?",
+                "endPhaseWarning": "Äänestys sulkeutuu välittömästi, ja voittajakirja määräytyy nykyisten äänten perusteella."
+            }
+        },
+        "edit": {
+            "title": "Muokkaa sykliä",
+            "description": "Muuta vaiheiden määräaikoja tai äänestysjärjestelmää.",
+            "invalidDates": "Anna molempien vaiheiden määräajat.",
+            "invalidOrder": "Äänestyksen on päätyttävä ehdotusvaiheen jälkeen.",
+            "votingSystemChangeTitle": "Vaihda äänestysjärjestelmää?",
+            "votingSystemChangeWarning": "Äänestysjärjestelmän vaihtaminen poistaa kaikki tämän kierroksen äänet. Tätä ei voi kumota.",
+            "confirmVotingSystemChange": "Vaihda järjestelmä ja poista äänet"
+        },
         "date": {
             "suggestEndTitle": "Ehdotusvaihe päättyy",
             "votingEndTitle": "Äänestysvaihe päättyy",
@@ -226,9 +256,9 @@
                 "deleteQuestion": "Haluatko varmasti poistaa käyttäjän '{{name}}' kerhosta?",
                 "deleteWarning": "Jäsenen poistamista ei voi peruuttaa."
             },
-            "manageCycle": {
-                "title": "Hallitse sykliä",
-                "description": "Voit hallita nykyistä sykliä täältä"
+            "createCycle": {
+                "title": "Luo uusi sykli",
+                "description": "Aloita uusi sykli kirjakerhossasi."
             },
             "manageClub": {
                 "title": "Hallitse kerhoa",
@@ -250,12 +280,9 @@
             "title": "Syklit ({{count}})",
             "defaultName": "Kirjakerho",
             "phase": {
-                "title": "Vaihe",
                 "suggestPhase": "Ehdotus:",
                 "votingPhase": "Äänestys:",
-                "winning": "Voittaja:",
-                "endCurrentPhase": "Päätä nykyinen vaihe",
-                "warning": "Nykyinen vaihe päätetään, eikä tätä toimintoa voi peruuttaa."
+                "winning": "Voittaja:"
             },
             "info": {
                 "title": "Nykyinen sykli",

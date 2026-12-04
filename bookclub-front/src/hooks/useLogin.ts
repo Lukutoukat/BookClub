@@ -15,7 +15,6 @@ export const useLogin = () => {
 			})
 
 			localStorage.setItem('loggedBookappUser', JSON.stringify(user))
-			console.log('login stored', localStorage.getItem('loggedBookappUser'))
 
 			setToken(user.token)
 			setMessage(null)

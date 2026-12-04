@@ -10,7 +10,7 @@
         "registerDescription": "Skapa ett konto och påbörja din läsresa tillsammans med vänner.",
         "registerButton": "Skapa ett nytt konto",
         "registerHint": "Kontrollera uppgifterna en extra gång innan du skapar kontot.",
-        "passwordHint": "Lösenordet måste vara minst 8 tecken långt och innehålla stora och små bokstäver samt en siffra.",
+        "passwordHint": "Lösenordet måste vara minst 10 tecken långt.",
         "loginTitle": "Inloggning",
         "loginDescription": "Logga in på ditt bokklubbskonto."
     },
@@ -136,18 +136,48 @@
     },
 
     "newCycleSettings": {
-        "title": "Inställningar",
-        "description": "Inställningar för denna cykel",
-        "votingSystem": "Röstningssystem",
-        "threeLevel": "Tre nivåer",
-        "binary": "Binärt",
-        "threeLevelDescription": "Tre-nivå röstningssystem: Varje medlem betygsätter hur villig de är att läsa varje föreslagen bok: vill läsa, kan tänka sig att läsa eller vill inte läsa. Röstningssystemet kan inte ändras efter att cykeln har skapats.",
-        "binaryDescription": "Binärt röstningssystem: Varje medlem kan rösta för eller emot varje föreslagen bok. Röstningssystemet kan inte ändras efter att cykeln har skapats.",
+        "votingSystem": {
+            "title": "Röstningssystem",
+            "description": "Välj hur medlemmarna röstar på föreslagna böcker under röstningsfasen.",
+            "threeLevel": {
+                "title": "Trenivåröstning",
+                "description": "Medlemmar kan rösta +1, 0 eller -1 på varje bok för att visa preferens och vetoer."
+            },
+            "binary": {
+                "title": "Binär röstning",
+                "description": "Medlemmar lägger en enkel ja/nej-röst på de böcker de vill läsa."
+            }
+        },
+        "phase": {
+            "suggestPhase": {
+                "title": "Förslagsfas",
+                "description": "Ange längden på förslagsfasen, då medlemmarna kan föreslå böcker.",
+                "hint": "Förslagsfasen måste sluta innan omröstningsfasen börjar.",
+                "endPhaseTitle": "Avsluta förslagsfasen?",
+                "endPhaseWarning": "Medlemmarna kan inte längre föreslå böcker, och omröstningsfasen börjar omedelbart."
+            },
+            "votingPhase": {
+                "title": "Omröstningsfas",
+                "description": "Ange längden på omröstningsfasen, då medlemmarna kan rösta på föreslagna böcker.",
+                "hint": "Omröstningsfasen måste sluta efter förslagsfasen.",
+                "endPhaseTitle": "Avsluta omröstningsfasen?",
+                "endPhaseWarning": "Omröstningen stängs omedelbart och den vinnande boken avgörs utifrån de aktuella rösterna."
+            }
+        },
+        "edit": {
+            "title": "Redigera cykel",
+            "description": "Ändra fasernas tidsfrister eller röstningssystem.",
+            "invalidDates": "Ange båda fasernas tidsfrister.",
+            "invalidOrder": "Omröstningen måste sluta efter förslagsfasen.",
+            "votingSystemChangeTitle": "Ändra röstningssystem?",
+            "votingSystemChangeWarning": "Om du ändrar röstningssystemet tas alla röster för den här cykeln bort. Detta kan inte ångras.",
+            "confirmVotingSystemChange": "Byt system och ta bort röster"
+        },
         "date": {
             "suggestEndTitle": "Förslagsfasen slutar",
-            "votingEndTitle": "Omrötsningsfasen slutar",
-            "suggestEndDescription": "Välja datum och sluttid för förslagsfasen.",
-            "votingEndDescription": "Välja datum och sluttid för omröstningsfasen.",
+            "votingEndTitle": "Omröstningsfasen slutar",
+            "suggestEndDescription": "Välj datum och sluttid för förslagsfasen.",
+            "votingEndDescription": "Välj datum och sluttid för omröstningsfasen.",
             "phaseEndTime": "Fasens sluttid",
             "chooseDate": "Välj ett datum",
             "chooseDateTime": "Välj datum och tid"
@@ -226,9 +256,9 @@
                 "deleteQuestion": "Är du säker på att du vill ta bort användaren '{{name}}' från klubben?",
                 "deleteWarning": "När medlemmen har tagits bort kan det inte ångras."
             },
-            "manageCycle": {
-                "title": "Hantera cykel",
-                "description": "Här kan du hantera den aktuella cykeln"
+            "createCycle": {
+                "title": "Skapa en ny cykel",
+                "description": "Starta en ny cykel för din bokklubb."
             },
             "manageClub": {
                 "title": "Hantera klubb",
@@ -250,12 +280,9 @@
             "title": "Cykler ({{count}})",
             "defaultName": "Bokklubb",
             "phase": {
-                "title": "Fas",
                 "suggestPhase": "Förslag:",
                 "votingPhase": "Omröstning:",
-                "winning": "Vinnande bok:",
-                "endCurrentPhase": "Avsluta nuvarande fas",
-                "warning": "Den nuvarande fasen avslutas och åtgärden kan inte ångras."
+                "winning": "Vinnande bok:"
             },
             "info": {
                 "title": "Nuvarande cykel",

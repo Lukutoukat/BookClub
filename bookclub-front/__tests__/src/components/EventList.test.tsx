@@ -274,4 +274,36 @@ describe('EventList', () => {
         expect(eventService.vote).not.toHaveBeenCalled()
         expect(eventService.resolvePoll).not.toHaveBeenCalled()
     })
+
+    it('sorts events by meeting or poll date', async () => {
+        const events: Event[] = [
+            {...pollEvent, id: "first", title: "First", poll: {
+                ...pollEvent.poll!,
+                id: "first",
+                endsAt: "900-01-01"
+            }},
+            {...pollEvent, id: "second", title: "Second", poll: {
+                ...pollEvent.poll!,
+                id: "second",
+                endsAt: "901-01-01"
+            }},
+            {...meetingEvent, id: "third", title: "Third", meetingDate: "1000-01-01"},
+            {...meetingEvent, id: "fourth", title: "Fourth", meetingDate: "1001-01-01"}
+        ]
+
+        vi.mocked(eventService.getAll).mockResolvedValue(events)
+
+        const {container} = render(<EventList bookclubId="club-1" isAdmin={false}/>)
+
+        await screen.findByText('First')
+        await screen.findByText('Second')
+        await screen.findByText('Third')
+        await screen.findByText('Fourth')
+
+        const titles = Array.from(container.querySelectorAll('span'))
+            .map((span) => span.textContent)
+
+        // Expect a specific order
+        expect(titles).toEqual(['First', 'Second', 'Third', 'Fourth'])
+    })
 })

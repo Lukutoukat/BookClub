@@ -24,10 +24,29 @@ const EventList = ({ bookclubId, isAdmin, onVoteSaved }: EventListProps) => {
     const [dialogOpen, setDialogOpen] = useState(false)
     const { showSuccess, showError } = useNotification()
 
+    const getSortTime = (event: Event): number => {
+        const date = event.meetingDate ?? event.poll?.endsAt
+        return date ? new Date(date).getTime() : -Infinity
+    }
+
+    const sortEventsByDates = (first: Event, second: Event) => {
+
+        const firstHasMeeting = !!first.meetingDate
+        const secondHasMeeting = !!second.meetingDate
+
+        // Event without meeting date goes on top
+        if (firstHasMeeting !== secondHasMeeting) {
+            return firstHasMeeting ? 1 : -1
+        }
+
+        // Sort by either meeting date or poll end date
+        return getSortTime(first) - getSortTime(second)
+    }
+
     const fetchEvents = async () => {
         try {
-            const data = await eventService.getAll(bookclubId)
-            setEvents(data)
+            const events = await eventService.getAll(bookclubId)
+            setEvents(events.sort(sortEventsByDates))
         } catch (error) {
             showError(getErrorMessage(error))
         }

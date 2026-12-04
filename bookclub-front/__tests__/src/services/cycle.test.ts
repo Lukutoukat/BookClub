@@ -103,60 +103,6 @@ describe('getLatestCycle returns the latest cycle', () => {
 	})
 })
 
-describe('endLatestCyclePhase ends the latest cycle phase', () => {
-	it('ends proposal phase when proposalEnd is in the future', async () => {
-		const mockCycleWithDates = {
-			...mockCycle,
-			proposalEnd: '2026-01-01T00:00:00Z',
-			votingEnd: '2026-01-30T00:00:00Z'
-		}
-
-		const updatedCycle = {
-			...mockCycle,
-			proposalEnd: '2026-01-10T00:00:00Z'
-		}
-
-		mockedAxios.get.mockResolvedValue({
-			data: mockCycleWithDates
-		})
-
-		mockedAxios.put.mockResolvedValue({
-			data: updatedCycle
-		})
-
-		const result = await cycle.endLatestCyclePhase(mockCycle.bookclub_id)
-
-		expect(mockedAxios.put).toHaveBeenCalled()
-		expect(result).toEqual(updatedCycle)
-	})
-
-	it('ends voting phase when proposalEnd is in the past and votingEnd the future', async () => {
-		const mockCycleWithDates = {
-			...mockCycle,
-			proposalEnd: '2026-01-01T00:00:00Z',
-			votingEnd: '2026-01-30T00:00:00Z'
-		}
-
-		const updatedCycle = {
-			...mockCycle,
-			votingEnd: '2026-01-10T00:00:00Z'
-		}
-
-		mockedAxios.get.mockResolvedValue({
-			data: mockCycleWithDates
-		})
-
-		mockedAxios.put.mockResolvedValue({
-			data: updatedCycle
-		})
-
-		const result = await cycle.endLatestCyclePhase(mockCycle.bookclub_id)
-
-		expect(mockedAxios.put).toHaveBeenCalled()
-		expect(result).toEqual(updatedCycle)
-	})
-})
-
 test('create returns created cycle', async () => {
 	mockedAxios.post.mockResolvedValue({
 		data: mockCycle
@@ -165,4 +111,24 @@ test('create returns created cycle', async () => {
 	const result = await cycle.create(mockCycle)
 
 	expect(result).toEqual(mockCycle)
+})
+
+test('update sends cycle changes to the cycle endpoint', async () => {
+	const updatedCycle = {
+		...mockCycle,
+		proposalEnd: new Date('2026-01-20T12:00:00Z'),
+		votingEnd: new Date('2026-01-30T12:00:00Z'),
+		votingSystem: 'binary'
+	}
+	mockedAxios.put.mockResolvedValue({ data: updatedCycle })
+
+	const changes = {
+		proposalEnd: updatedCycle.proposalEnd,
+		votingEnd: updatedCycle.votingEnd,
+		votingSystem: updatedCycle.votingSystem
+	}
+	const result = await cycle.update('1', changes)
+
+	expect(mockedAxios.put).toHaveBeenCalledWith('/api/cycles/1', changes, expect.any(Object))
+	expect(result).toEqual(updatedCycle)
 })
