@@ -33,7 +33,7 @@ describe('clubService', () => {
 
         expect(findMember).toHaveBeenCalledWith(
             expect.objectContaining({
-                user_id: userId, user_role: 0, bookclub_id: clubId
+                where: {user_id: userId, user_role: 0, bookclub_id: clubId}
             })
         )
         expect(result).toBe(true)
