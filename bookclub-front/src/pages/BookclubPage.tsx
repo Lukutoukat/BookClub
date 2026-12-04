@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {Link, useNavigate, useParams, useSearchParams} from 'react-router-dom'
+import {useNavigate, useParams, useSearchParams} from 'react-router-dom'
 import {usePageTitle} from '@/hooks/usePageTitle'
 import {BookclubComponent} from '@/components/BookclubComponent'
 import BookList, {type BookListHandle} from '@/components/BookList'
@@ -17,7 +17,6 @@ import {getErrorMessage} from "@/lib/errorMessage.ts";
 import {useNotification} from "@/context/NotificationContext.tsx";
 import { useTranslation } from 'react-i18next'
 import { ButtonDialog } from '@/components/ButtonDialog'
-import { Button } from '@/components/ui/button'
 import { CycleTimeline } from '@/components/CycleTimeline'
 import EventList from '@/components/EventList'
 import eventService, { type Event } from '@/services/events'
@@ -126,8 +125,7 @@ const HomeTab = ({bookclubId}: HomeTabProps) => {
 					<BookList ref={bookListRef} show="over" cycleId={currentCycle.id}/>
 				</>
 			)}
-		</>
-	)
+		</>)
 }
 
 
@@ -163,12 +161,13 @@ const MembersTab = ( {bookclubId} : MembersTabProps ) => {
  */
 interface HistoryTabProps {
 	bookclubId: string
+	isAdmin: boolean
 }
 
-const HistoryTab = ( {bookclubId } : HistoryTabProps) => {
+const HistoryTab = ( {bookclubId, isAdmin } : HistoryTabProps) => {
 	return (
 		<>
-			<CycleHistoryList bookclubId={bookclubId}/>
+			<CycleHistoryList bookclubId={bookclubId} canEditCycles={isAdmin} />
 		</>
 	)
 }
@@ -225,44 +224,34 @@ const SettingsTab = ( {bookclubId, isAdmin } : SettingsTabProps) => {
 	return (
 		<>
 			{isAdmin && (
-				<>
-				<Card className="card-base">
-					<SectionHeader 
-						title={t('club.settings.manageMembers.title')}
-						description={t('club.settings.manageMembers.description')}
-					/>
-					<CardContent>
-						<BookclubMemberList 
-							bookclubId={bookclubId}
-							canManageMembers={true}
-							className='member-list'
-						/>	
-					</CardContent>
-					<SectionHeader
-						title={t('club.settings.manageCycle.title')}
-						description={t('club.settings.manageCycle.description')}
-					/>
-					<CardContent className='card-content'>
-						<Button asChild className="flex-1 min-w-0">
-							<Link to={`/newcycle/${bookclubId}`}>{t('actions.manageCycle', { ns: 'common' })}</Link>
-						</Button>
-					</CardContent>
-					<SectionHeader
-						title={t('club.settings.manageClub.title')}
-						description={t('club.settings.manageClub.description')}
-					/>
-					<CardContent className="card-content">
-						<ButtonDialog
-							buttonText={t('actions.deleteClub', { ns: 'common' })}
-							buttonOnClick={handleDeletion}
-							alertDialogDescription={t('club.settings.deleteWarning')}
-							alertDialogContinueText={t('actions.delete', { ns: 'common' })}
-							alertDialogText={t('club.settings.deleteQuestion')}
+				<div className="grid w-full grid-cols-1 items-start gap-6 2xl:grid-cols-2">
+					<div className="flex flex-col gap-6">
+						<Card className="settings-card">
+							<SectionHeader
+								title={t('club.settings.manageClub.title')}
+								description={t('club.settings.manageClub.description')}
+							/>
+							<CardContent className="card-content">
+								<ButtonDialog
+									buttonText={t('actions.deleteClub', { ns: 'common' })}
+									buttonOnClick={handleDeletion}
+									alertDialogDescription={t('club.settings.deleteWarning')}
+									alertDialogContinueText={t('actions.delete', { ns: 'common' })}
+									alertDialogText={t('club.settings.deleteQuestion')}
+								/>
+							</CardContent>
+						</Card>
+					</div>
+					<Card className="settings-card">
+						<SectionHeader
+							title={t('club.settings.manageMembers.title')}
+							description={t('club.settings.manageMembers.description')}
 						/>
-					</CardContent>
-				</Card>
-				<br/>
-				</>
+						<CardContent>
+							<BookclubMemberList bookclubId={bookclubId} canManageMembers={true} className="member-list" />
+						</CardContent>
+					</Card>
+				</div>
 			)}
 			{!isAdmin && (
 				<Card>
@@ -383,7 +372,7 @@ const BookclubPage = () => {
 			{
 				id: 'history',
 				label: t('club.tabs.history'),
-				content: <HistoryTab bookclubId={bookclubId}/>
+				content: <HistoryTab bookclubId={bookclubId} isAdmin={isAdmin} />
 			},
 			{
 				id: 'settings',

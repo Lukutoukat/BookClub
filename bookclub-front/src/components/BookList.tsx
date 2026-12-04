@@ -113,6 +113,10 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 		}
 	}
 
+	const toggleBookForm = (book: Book) => {
+		setIsShowingBookForm((currentBook) => (currentBook ? null : book))
+	}
+
 	const submitVote = async (proposalId: string, weight: number, voteId: string | null) => {
 		try {
 			if (voteId) {
@@ -235,7 +239,7 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 										book={book}
 										podium={podium}
 										onDelete={deleteBook}
-										onEdit={() => setIsShowingBookForm(isShowingBookForm ? null : book)}
+										onEdit={() => toggleBookForm(book)}
 										isReadOnly={isReadOnly}
 										isVotingPhase={isVotingPhase}
 										onVote={submitVote}

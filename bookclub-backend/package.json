@@ -13,7 +13,7 @@
     "coverage": "jest --coverage",
     "format": "prettier --write .",
     "lint": "eslint .",
-    "start": "node index.ts",  
+    "start": "node index.ts",
     "dev": "npx prisma generate && concurrently \"tsc --watch\" \"node --watch index.ts\""
   },
   "dependencies": {

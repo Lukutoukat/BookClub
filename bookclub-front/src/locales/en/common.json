@@ -1,5 +1,6 @@
 {
     "actions": {
+        "save": "Save",
         "back": "Back",
         "cancel": "Cancel",
         "close": "Close",
@@ -17,14 +18,14 @@
         "suggest": "Suggest",
         "switch": "Switch",
         "update": "Update",
-        "manageCycle": "Manage cycle",
         "manageClub": "Manage club",
         "deleteClub": "Delete club",
         "loginTab": "Go to login",
         "registerTab": "Go to registration",
         "createBook": "Create a new book",
         "leaveClub": "Leave",
-        "promote": "Promote"
+        "promote": "Promote",
+        "endPhase": "End phase"
     },
     "labels": {
         "pageTitle": "{{page}} · Bookclub",
