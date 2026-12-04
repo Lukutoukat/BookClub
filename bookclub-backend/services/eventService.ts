@@ -41,27 +41,30 @@ const editPollSchema = z.object({
     }
 })
 
-export const eventUpdateRequestSchema = z.object({
-    title: z.string('Invalid input data')
-        .trim()
-        .min(1, 'Invalid input data')
-        .optional(),
-    description: z.string('Invalid input data')
-        .nullable()
-        .transform(description => description?.trim() || null)
-        .optional(),
-    meetingDate: eventDateSchema.optional(),
-    poll: editPollSchema.optional()
-}, 'Invalid input data').superRefine((event, context) => {
-    if (
-        event.title === undefined &&
-        event.description === undefined &&
-        event.meetingDate === undefined &&
-        event.poll === undefined
-    ) {
-        context.addIssue({ code: 'custom', message: 'No fields to update' })
-    }
-})
+export const eventUpdateRequestSchema = z.preprocess(
+    body => body ?? {},
+    z.object({
+        title: z.string('Invalid input data')
+            .trim()
+            .min(1, 'Invalid input data')
+            .optional(),
+        description: z.string('Invalid input data')
+            .nullable()
+            .transform(description => description?.trim() || null)
+            .optional(),
+        meetingDate: eventDateSchema.optional(),
+        poll: editPollSchema.optional()
+    }, 'Invalid input data').superRefine((event, context) => {
+        if (
+            event.title === undefined &&
+            event.description === undefined &&
+            event.meetingDate === undefined &&
+            event.poll === undefined
+        ) {
+            context.addIssue({ code: 'custom', message: 'No fields to update' })
+        }
+    })
+)
 
 export type EventUpdateRequest = z.infer<typeof eventUpdateRequestSchema>
 
