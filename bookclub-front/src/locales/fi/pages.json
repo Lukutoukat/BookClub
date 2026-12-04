@@ -190,8 +190,13 @@
         "description": "Ehdottakaa kirjoja ja päättäkää yhdessä seuraava lukemisenne.",
         "adminPanelTitle": "Hallitse kirjakerhoasi",
         "invite": {
-            "title": "Kutsukoodi kopioitu!",
-            "description": "Kutsukoodi on kopioitu leikepöydälle, ja sen voi liittää sekä jakaa ystäville."
+            "copied": "Kutsukoodi kopioitu!",
+            "refresh": "Päivitä",
+            "refreshed": "Kutsukoodi päivitetty!",
+            "refreshFailed": "Kutsukoodin päivittäminen epäonnistui.",
+            "refreshTitle": "Päivitä kutsukoodi",
+            "refreshConfirm": "Haluatko varmasti päivittää kutsukoodin?",
+            "refreshWarning": "Koodi päivitetään, eivätkä uudet jäsenet voi liittyä vanhalla koodilla."
         },
         "tabs": {
             "home": "Etusivu",
