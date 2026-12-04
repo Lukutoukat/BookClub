@@ -122,9 +122,15 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
             <CardContent className='px-4'>
                 <div className='flex w-full flex-col sm:flex-row justify-normal sm:justify-between mb-6 rounded-3xl bg-accent'>
                     <div className='flex flex-col flex-wrap pt-4 pb-2 sm:py-4 px-6'>
-                        <span className='break-words'>{t('club.cycle.info.phaseTitle')}</span>
-                        <span className='break-words font-heading text-xl sm:text-2xl mb-2 mt-1 font-medium text-primary-contrast'>{t(`club.cycle.info.${phase}.title`)}</span>
-                        <span className='break-words text-muted-foreground'>{t(`club.cycle.info.${phase}.description`)}</span>
+                        <span className='break-words'>
+                            {t('club.cycle.info.phaseTitle')}
+                        </span>
+                        <span className='break-words font-heading text-xl sm:text-2xl mb-2 mt-1 font-medium text-primary-contrast'>
+                            {t(`club.cycle.info.${phase}.title`)}
+                        </span>
+                        <span className='break-words text-muted-foreground'>
+                            {t(`club.cycle.info.${phase}.description`)}
+                        </span>
                     </div>
 
                     {phase !== 'over' && (
@@ -132,20 +138,30 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
                             <div className='inline sm:hidden border-b-2 border-secondary' />
 
                             <div className='flex flex-col flex-wrap items-start sm:items-end pt-2 pb-4 sm:py-4 px-6'>
-                                <span className='break-words'>{t('club.cycle.info.timeLeft')}</span>
+                                <span className='break-words'>
+                                    {t('club.cycle.info.timeLeft')}
+                                </span>
                                 <div className='flex items-center gap-2 mb-2'>
-                                    <span className='break-words font-heading text-2xl sm:text-3xl font-medium text-primary-contrast'>{primary.time}</span>
+                                    <span className='break-words font-heading text-2xl sm:text-3xl font-medium text-primary-contrast'>
+                                        {primary.time}
+                                    </span>
                                     <span className='break-words font-heading text-xl sm:text-2xl font-medium text-primary-contrast'>
                                         {primaryUnitLabel}{secondary ? ',' : ''}
                                     </span>
                                     {secondary && (
                                         <>
-                                            <span className='break-words font-heading text-2xl sm:text-3xl font-medium text-primary-contrast'>{secondary.time}</span>
-                                            <span className='break-words font-heading text-xl sm:text-2xl font-medium text-primary-contrast'>{secondaryUnitLabel}</span>
+                                            <span className='break-words font-heading text-2xl sm:text-3xl font-medium text-primary-contrast'>
+                                                {secondary.time}
+                                            </span>
+                                            <span className='break-words font-heading text-xl sm:text-2xl font-medium text-primary-contrast'>
+                                                {secondaryUnitLabel}
+                                            </span>
                                         </>
                                     )}
                                 </div>
-                                <span className='break-words text-muted-foreground sm:text-right'>{t('club.cycle.info.nextPhase', { phase: nextPhase })}</span>
+                                <span className='break-words text-muted-foreground sm:text-right'>
+                                    {t('club.cycle.info.nextPhase', { phase: nextPhase })}
+                                </span>
                             </div>
                         </>
                     )}
