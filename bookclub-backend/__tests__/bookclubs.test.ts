@@ -8,7 +8,7 @@ jest.mock('../db.ts', () => ({
       findMany: jest.fn(),
       create: jest.fn(),
       delete: jest.fn(),
-      findUnique: jest.fn(() => 'ABCDE')
+      findUnique: jest.fn()
     },
     bookClubMembers: {
       create: jest.fn()
@@ -25,7 +25,7 @@ jest.mock('../services/clubService.ts', () => ({
   getClub: jest.fn(),
   isClubAdmin: jest.fn(),
   refreshClubInviteCode: jest.fn(),
-  generateInviteCode: jest.fn()
+  generateInviteCode: jest.fn(() => 'ABCDE')
 }))
 
 import { app } from '../index.ts'
