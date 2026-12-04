@@ -33,7 +33,6 @@ export const BookclubComponent = ({ bookclubId }: Props) => {
 	}
 
 	useEffect(() => {
-		console.log("using effect!!")
 		void fetchBookclub()
 	}, [bookclubId])
 
@@ -43,7 +42,7 @@ export const BookclubComponent = ({ bookclubId }: Props) => {
 				return;
 			}
 			await navigator.clipboard.writeText(bookclub.invite_code)
-			showSuccess("Copied invite code!")
+			showSuccess(t('club.invite.copied'))
 		} catch {
 		}
 	}
@@ -54,8 +53,9 @@ export const BookclubComponent = ({ bookclubId }: Props) => {
 				return
 			await bookclubService.refreshCode(bookclub.id)
 			await fetchBookclub()
+			showSuccess(t('club.invite.refreshed'))
 		} catch {
-			showError("Failed to refresh invite code")
+			showError(t('club.invite.refreshFailed'))
 		}
 	}
 
@@ -84,11 +84,11 @@ export const BookclubComponent = ({ bookclubId }: Props) => {
 							buttonVariant="outline"
 							buttonOnClick={refreshInviteCode}
 							buttonText=""
-							buttonTitle="Refresh invite code"
-							alertDialogText="Refresh Invite Code?"
-							alertDialogDescription="New members won't be able to join using the old code."
-							alertDialogContinueText="Refresh"
-							alertDialogCancelText="Cancel"
+							buttonTitle={t('club.invite.refreshTitle')}
+							alertDialogText={t('club.invite.refreshConfirm')}
+							alertDialogDescription={t('club.invite.refreshWarning')}
+							alertDialogContinueText={t('club.invite.refresh')}
+							alertDialogCancelText={t('actions.cancel', {ns: 'common'})}
 						>
 							<RefreshCcwIcon />
 						</ButtonDialog>
