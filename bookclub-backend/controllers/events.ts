@@ -1,6 +1,8 @@
 import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import validateBody from '../middleware/bodyValidator.ts'
+import { eventUpdateRequestSchema, type EventUpdateRequest, validateEventUpdate } from '../services/eventService.ts'
 
 const eventRouter = express.Router()
 
@@ -15,6 +17,31 @@ interface Event {
         dates: string[]
     }
 }
+
+const eventPollWithUserVotes = (userId: string) => ({
+    include: {
+        options: {
+            orderBy: {
+                date: 'asc' as const
+            },
+            include: {
+                _count: {
+                    select: {
+                        votes: true
+                    }
+                },
+                votes: {
+                    where: {
+                        user_id: userId
+                    },
+                    select: {
+                        user_id: true
+                    }
+                }
+            }
+        }
+    }
+})
 
 eventRouter.post('/', userExtractor, async (req: Request<unknown, unknown, Event>, res: Response) => {
     if (!req.user) {
@@ -169,30 +196,7 @@ eventRouter.get('/:id', userExtractor, async (req: Request<{ id: string }>, res:
                 createdAt: 'desc'
             },
             include: {
-                poll: {
-                    include: {
-                        options: {
-                            orderBy: {
-                                date: 'asc'
-                            },
-                            include: {
-                                _count: {
-                                    select: {
-                                        votes: true
-                                    }
-                                },
-                                votes: {
-                                    where: {
-                                        user_id: req.user.id
-                                    },
-                                    select: {
-                                        user_id: true
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                poll: eventPollWithUserVotes(req.user.id)
             }
         })
 
@@ -397,6 +401,128 @@ eventRouter.put('/polls/:pollId/resolve', userExtractor, async (
 
     } catch (error) {
         console.error('Error resolving poll:', error)
+        return res.status(500).json({ error: 'database error' })
+    }
+})
+
+eventRouter.patch('/:eventId', userExtractor, validateBody(eventUpdateRequestSchema), async (
+    req: Request<{ eventId: string }, unknown, EventUpdateRequest>,
+    res: Response
+) => {
+    if (!req.user) {
+        return res.status(401).json({ error: 'user not found' })
+    }
+
+    const userId = req.user.id
+    const { title, description, meetingDate, poll } = req.body
+
+    try {
+        const validation = await validateEventUpdate(userId, req.params.eventId, req.body)
+
+        if (validation.error) {
+            return res.status(validation.error.status).json({ error: validation.error.message })
+        }
+
+        const { event } = validation
+
+        const data: {
+            title?: string
+            description?: string | null
+            meetingDate?: Date
+        } = {}
+
+        if (title !== undefined) {
+            data.title = title
+        }
+
+        if (description !== undefined) {
+            data.description = description
+        }
+
+        if (meetingDate !== undefined) {
+            data.meetingDate = new Date(meetingDate)
+        }
+
+        if (poll !== undefined && event.poll) {
+            const currentPoll = event.poll
+            const pollData = poll
+
+            // Find the IDs of poll options that have not changed
+            const unchangedIds = new Set(pollData.options.flatMap(option => {const existingOption = currentPoll.options.find(existing => existing.id ===option.id)
+
+                if (existingOption && existingOption.date.getTime() === new Date(option.date).getTime()) {
+                    return [existingOption.id]
+                }
+                return []
+            }))
+            
+            // Find the IDs of removed or changed poll options
+            const idsToDelete = currentPoll.options
+                .filter(option => !unchangedIds.has(option.id))
+                .map(option => option.id)
+            
+            // Find new or changed poll options to create
+            const optionsToCreate = pollData.options.filter(option => !option.id || !unchangedIds.has(option.id))
+
+            // Update the poll and its options in a transaction
+            const updatedEvent = await prisma.$transaction(async tx => {
+
+                // Delete removed or changed poll options and their votes
+                if (idsToDelete.length > 0) {
+                    await tx.pollOption.deleteMany({
+                        where: {
+                            poll_id: currentPoll.id,
+                            id: { in: idsToDelete }
+                        }
+                    })
+                }
+
+                // Create new options and replacements for changed options
+                if (optionsToCreate.length > 0) {
+                    await tx.pollOption.createMany({
+                        data: optionsToCreate.map(option => ({
+                            poll_id: currentPoll.id,
+                            date: new Date(option.date)
+                        }))
+                    })
+                }
+                
+                // Update the poll's end date
+                await tx.eventPoll.update({
+                    where: {
+                        id: currentPoll.id
+                    },
+                    data: {
+                        endsAt: new Date(pollData.endsAt)
+                    }
+                })
+
+                // Update event details and return the updated event
+                return tx.event.update({
+                    where: {
+                        id: req.params.eventId
+                    },
+                    data,
+                    include: {
+                        poll: eventPollWithUserVotes(userId)
+                    }
+                })
+            })
+
+            return res.status(200).json(updatedEvent)
+        }
+
+        const updatedEvent = await prisma.event.update({
+            where: {
+                id: req.params.eventId
+            },
+            data
+        })
+
+        return res.status(200).json(updatedEvent)
+
+    } catch (error) {
+        console.error('Error updating event:', error)
         return res.status(500).json({ error: 'database error' })
     }
 })

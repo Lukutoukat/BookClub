@@ -233,6 +233,12 @@
                 "selectMeetingDate": "Välj mötesdatum",
                 "nextEvent": "Nästa evenemang"
             },
+            "edit": {
+                "title": "Redigera evenemang",
+                "dialogDescription": "Ändra evenemangets uppgifter.",
+                "save": "Spara ändringar",
+                "success": "Evenemanget har uppdaterats!"
+            },
             "delete": {
                 "confirm": "Är du säker på att du vill ta bort evenemanget '{{name}}'?",
                 "warning": "Evenemanget och all relaterad information kommer att tas bort permanent. Denna åtgärd kan inte ångras.",

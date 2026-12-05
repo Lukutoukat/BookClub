@@ -10,6 +10,7 @@ import EventItem from "@/components/events/EventItem.tsx";
 import {Card} from "@/components/ui/card.tsx";
 import {ButtonDialog} from "@/components/ButtonDialog.tsx";
 import {Trash2} from "lucide-react";
+import EditEvent from '@/components/EditEvent'
 
 interface EventListProps {
     bookclubId: string
@@ -134,7 +135,14 @@ const EventList = ({ bookclubId, isAdmin, onVoteSaved }: EventListProps) => {
 
                                     {/* Event controls */}
                                     {isAdmin && (
-                                        <div className="mt-3 sm:mt-0">
+                                        <div className="mt-3 sm:mt-0 flex gap-2">
+                                            <EditEvent
+                                                event={event}
+                                                onUpdated={() => {
+                                                    void fetchEvents()
+                                                    onVoteSaved?.()
+                                                }}
+                                            />
                                             <ButtonDialog
                                                 buttonText={t('actions.delete', {ns: 'common'})}
                                                 buttonTitle={t('actions.delete', {ns: 'common'})}

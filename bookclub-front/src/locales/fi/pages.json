@@ -233,6 +233,12 @@
                 "selectMeetingDate": "Valitse tapaamisen ajankohta",
                 "nextEvent": "Seuraava tapahtuma"
             },
+            "edit": {
+                "title": "Muokkaa tapahtumaa",
+                "dialogDescription": "Muokkaa tapahtuman tietoja.",
+                "save": "Tallenna muutokset",
+                "success": "Tapahtuma päivitetty onnistuneesti!"
+            },
             "delete": {
                 "confirm": "Haluatko varmasti poistaa tapahtuman '{{name}}'?",
                 "warning": "Tapahtuma ja siihen liittyvät tiedot poistetaan pysyvästi. Tätä toimintoa ei voi peruuttaa.",
