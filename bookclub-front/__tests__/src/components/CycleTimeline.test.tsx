@@ -87,8 +87,9 @@ describe('CycleTimeline', () => {
         vi.useFakeTimers()
         vi.setSystemTime(mockCycle.createdAt)
 
-        renderComponent({ ...mockCycle, proposalEnd: new Date('2026-06-01T00:00:50.000Z') })
+        renderComponent({ ...mockCycle, proposalEnd: new Date('2026-06-01T10:00:50.000Z') })
 
+        expect(screen.getByText('50', { exact: true })).toBeInTheDocument()
         expect(screen.getByText('seconds', { exact: true })).toBeInTheDocument()
         expect(screen.queryByText('minutes', { exact: true })).not.toBeInTheDocument()
     })
