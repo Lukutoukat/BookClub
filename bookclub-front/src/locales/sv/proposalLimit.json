@@ -1,0 +1,12 @@
+{
+  "proposalLimit": {
+    "title": "Förslagsgräns",
+    "description": "Ange det högsta antalet böcker medlemmar kan föreslå per cykel. Lämna tomt för ingen gräns.",
+    "fieldLabel": "Högsta antal föreslagna böcker",
+    "noLimit": "Ingen gräns",
+    "saving": "Sparar…",
+    "saved": "Förslagsgränsen har sparats.",
+    "validation": "Ange ett positivt heltal eller lämna tomt för ingen gräns.",
+    "saveError": "Det gick inte att spara förslagsgränsen."
+  }
+}
