@@ -40,9 +40,19 @@ const remove = (id: string) => {
 		.delete(`${baseUrl}/${id}`, getAuthConfig())
 }
 
+/**
+ * Refresh the invite code of a club.
+ */
+const refreshCode = (clubId: string) => {
+	return axios
+		.post<{newCode: string}>(baseUrl + '/' + clubId + '/refresh-code', {}, getAuthConfig())
+		.then((res) => res.data)
+}
+
 export default {
 	create,
 	get,
 	getAll,
-	remove
+	remove,
+	refreshCode
 }

@@ -47,3 +47,21 @@ test('remove deletes the correct bookclub', async () => {
 		})
 	)
 })
+
+test('refreshCode calls correct club', async () => {
+	const mockId = "1"
+
+	mockedAxios.post.mockResolvedValue({ newCode: "ABCDE" })
+
+	await bookclubs.refreshCode(mockId)
+
+	expect(mockedAxios.post).toHaveBeenCalledWith(
+		`/api/bookclubs/${mockId}/refresh-code`,
+		{},
+		expect.objectContaining({
+			headers: expect.objectContaining({
+				Authorization: null
+			})
+		})
+	)
+})

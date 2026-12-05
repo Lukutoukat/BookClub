@@ -190,8 +190,13 @@
         "description": "Föreslå böcker och bestäm tillsammans vad ni ska läsa härnäst.",
         "adminPanelTitle": "Hantera din bokklubb",
         "invite": {
-            "title": "Inbjudningskoden kopierad!",
-            "description": "Inbjudningskoden har kopierats till urklipp och kan klistras in och delas med vänner."
+            "copied": "Kopierade inbjudningskoden!",
+            "refresh": "Uppdatera",
+            "refreshed": "Koden uppdaterad!",
+            "refreshFailed": "Misslyckades med att uppdatera inbjudningskoden.",
+            "refreshTitle": "Uppdatera inbjudningskoden",
+            "refreshConfirm": "Uppdatera inbjudningskoden?",
+            "refreshWarning": "Koden kommer att uppdateras och nya medlemmar kommer inte att kunna gå med med den gamla koden."
         },
         "tabs": {
             "home": "Hem",
