@@ -16,8 +16,10 @@ const localeCapitalize = (text: string, locale: string) =>
 const formatFinnishDate = (dateStr: string) => {
     const date = new Date(dateStr)
 
-    const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-    const calendarDate = `${date.getDate()}.${date.getMonth()}.${date.getFullYear()}`
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    const calendarDate = `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
 
     return `${calendarDate}, ${time}`
 }
