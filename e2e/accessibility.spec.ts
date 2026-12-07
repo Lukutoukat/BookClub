@@ -3,6 +3,8 @@ import { registerWith, loginWith, createClubWith } from './helper';
 import { randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 
+const themes = ['light', 'dark'] as const
+
 const gotoCycleHistory = async (page: Page) => {
     await page.getByRole('tab', { name: 'History' }).click({ force: true })
 }
@@ -15,17 +17,25 @@ const createCycle = async (page: Page) => {
     await expect(page.getByTestId('progress-card')).toBeVisible()
 }
 
-const testAccessibility = async (page: Page, url: string) => {
+const testAccessibility = async (page: Page, theme: 'light' | 'dark', url: string) => {
+    await page.addInitScript((theme) => {
+        localStorage.setItem('theme', theme)
+    }, theme)
+
     await page.goto(url)
 
-    const accessibilityScanResults = await new AxeBuilder({ page }).analyze()
+    await expect(page.locator('html')).toHaveClass(
+        theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/
+    )
 
-    await test.info().attach('axe-results.json', {
-        body: JSON.stringify(accessibilityScanResults, null, 2),
+    const results = await new AxeBuilder({ page }).analyze()
+
+    await test.info().attach(`axe-results-${theme}.json`, {
+        body: JSON.stringify(results, null, 2),
         contentType: 'application/json',
     })
 
-    const formattedViolations = accessibilityScanResults.violations.map((violation) => ({
+    const formattedViolations = results.violations.map((violation) => ({
         id: violation.id,
         impact: violation.impact,
         description: violation.description,
@@ -37,7 +47,7 @@ const testAccessibility = async (page: Page, url: string) => {
         })),
     }))
 
-    expect(formattedViolations, 'Accessibility violations found').toEqual([])
+    expect(formattedViolations, `Accessibility violations found in ${theme} mode`).toEqual([])
 }
 
 test.describe('page accessibility', () => {
@@ -57,7 +67,21 @@ test.describe('page accessibility', () => {
         clubId = club.id
     })
 
-    test('home page', async ({ page }) => {
-        await testAccessibility(page, '/home')
-    })
+    for (const theme of themes) {
+        test(`home page - ${theme}`, async ({ page }) => {
+            await testAccessibility(page, theme, '/home')
+        })
+
+        test(`books page - ${theme}`, async ({ page }) => {
+            await testAccessibility(page, theme, '/books')
+        })
+
+        test(`club creation page - ${theme}`, async ({ page }) => {
+            await testAccessibility(page, theme, '/create')
+        })
+
+        test(`main settings page - ${theme}`, async ({ page }) => {
+            await testAccessibility(page, theme, '/settings')
+        })
+    }
 })
