@@ -47,6 +47,8 @@ export interface SavedBook {
 /* Book sent to /api/books to submit a new book */
 export type CreateSavedBook = Omit<SavedBook, 'id'>
 
+/* Book sent to /api/books/:id to update a saved book  */
+export type UpdateSavedBook = Omit<SavedBook, 'id'>
 
 /* Generic book type used by the app */
 export interface GenericBook {

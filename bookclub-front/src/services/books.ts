@@ -1,4 +1,4 @@
-import type {BookFields, CreateSavedBook, GenericBook, SavedBook} from "@/types.ts";
+import type {CreateSavedBook, GenericBook, SavedBook, UpdateSavedBook} from "@/types.ts";
 import {getAuthConfig} from "@/services/auth.ts";
 import axios from "axios";
 import {resolveBookCoverUrl} from "@/services/book-providers/finna.ts";
@@ -73,9 +73,9 @@ const createForPropose = (cycle_id: string, book: CreateSavedBook) => {
 		.then((res) => res.data)
 }
 
-const update = (id: string, book: BookFields) => {
+const update = (bookId: string, book: UpdateSavedBook) => {
 	return axios
-		.put<SavedBook>(`${baseUrl}/${id}`, book, getAuthConfig())
+		.put<SavedBook>(`${baseUrl}/${bookId}`, book, getAuthConfig())
 		.then((res) => res.data)
 }
 
