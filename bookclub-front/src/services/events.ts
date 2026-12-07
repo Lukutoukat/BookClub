@@ -38,6 +38,19 @@ interface CreateEventData {
     }
 }
 
+export interface UpdateEventData {
+    title?: string
+    description?: string | null
+    meetingDate?: string
+    poll?: {
+        endsAt: string
+        options: {
+            id?: string
+            date: string
+        }[]
+    }
+}
+
 interface EventActionResponse {
     message: string
 }
@@ -51,6 +64,12 @@ const create = (data: CreateEventData) => {
 const getAll = (bookclubId: string) => {
     return axios
         .get<Event[]>(`${baseUrl}/${bookclubId}`, getAuthConfig())
+        .then((res) => res.data)
+}
+
+const update = (eventId: string, data: UpdateEventData) => {
+    return axios
+        .patch<Event>(`${baseUrl}/${eventId}`, data, getAuthConfig())
         .then((res) => res.data)
 }
 
@@ -103,6 +122,7 @@ const remove = (eventId: string) => {
 export default {
     getAll,
     create,
+    update,
     vote,
     resolvePoll,
     getNextEvent,
