@@ -21,8 +21,15 @@ jest.mock('../db.ts', () => ({
   }
 }))
 
+jest.mock('../services/bookService.ts', () => ({
+  ...jest.requireActual('../services/bookService.ts'),
+  getBook: jest.fn(),
+  updateBook: jest.fn()
+}))
+
 import { app } from '../index.ts'
 import { prisma } from '../db.ts'
+import {getBook, updateBook} from '../services/bookService.ts'
 
 const mockBook_1 = {
   id: '1',
@@ -353,66 +360,96 @@ describe('/api/books', () => {
   })
 
   describe('PUT', () => {
-    it('edits a book', async () => {
-      const editedBook = {
-        id: '1',
-        isbn: '1234567890',
-        name: 'Book 1',
-        author: 'Author 1',
-        year: 2024,
-        pages: 100,
-        comment: 'edited version',
-        language: 'English',
-        genre: 'Fiction',
-        user_id: '1'
-      }
-      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue(mockBook_1)
-      ;(prisma.book.update as jest.Mock).mockResolvedValue(editedBook)
+    const validUpdateBody = {
+      isbn: '1234567890',
+      name: 'Book 1',
+      author: 'Author 1',
+      year: 2024,
+      pages: 100,
+      comment: 'edited version',
+      language: 'English',
+      genre: 'Fiction'
+    }
 
-      const response = await request(app).put('/api/books/1').set(authHeaders()).send(editedBook)
+    beforeEach(() => {
+      ;(getBook as jest.Mock).mockReset()
+      ;(updateBook as jest.Mock).mockReset()
+    })
+
+    it('edits a book', async () => {
+      const updatedBook = {...mockBook_1, ...validUpdateBody, user_id: '1'}
+      ;(getBook as jest.Mock).mockResolvedValue(mockBook_1)
+      ;(updateBook as jest.Mock).mockResolvedValue(updatedBook)
+
+      const response = await request(app)
+          .put('/api/books/1')
+          .set(authHeaders())
+          .send(validUpdateBody)
+
+      const {user_id, ...safeUpdatedBook} = updatedBook
 
       expect(response.status).toBe(200)
-      expect(response.body).toEqual(editedBook)
-      expect(prisma.book.update).toHaveBeenCalledTimes(1)
-      expect(prisma.book.update).toHaveBeenCalledWith({
-        where: { id: '1' },
-        data: {
-          id: '1',
-          isbn: '1234567890',
-          name: 'Book 1',
-          author: 'Author 1',
-          year: 2024,
-          pages: 100,
-          comment: 'edited version',
-          language: 'English',
-          genre: 'Fiction'
-        }
-      })
+      expect(response.body).toEqual(safeUpdatedBook)
+      expect(getBook).toHaveBeenCalledWith('1')
+      expect(updateBook).toHaveBeenCalledWith('1', validUpdateBody)
+    })
+
+    it('returns 400 if invalid request body', async () => {
+      const response = await request(app)
+          .put('/api/books/1')
+          .set(authHeaders())
+          .send({year: 'not a number'})
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual(
+          expect.objectContaining({error: expect.any(String)})
+      )
     })
 
     it('returns 404 if book not found', async () => {
-      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue(null)
+      ;(getBook as jest.Mock).mockResolvedValue(null)
 
-      const response = await request(app).put('/api/books/1').set(authHeaders()).send(mockBook_1)
+      const response = await request(app)
+          .put('/api/books/1')
+          .set(authHeaders())
+          .send(validUpdateBody)
 
       expect(response.status).toBe(404)
       expect(response.body).toEqual({error: 'book not found'})
     })
 
     it('returns 403 if not authorized', async () => {
-      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue({...mockBook_1, user_id: '2'})
+      ;(getBook as jest.Mock).mockResolvedValue({...mockBook_1, user_id: '2'})
 
-      const response = await request(app).put('/api/books/1').set(authHeaders()).send(mockBook_1)
+      const response = await request(app)
+          .put('/api/books/1')
+          .set(authHeaders())
+          .send(validUpdateBody)
 
       expect(response.status).toBe(403)
       expect(response.body).toEqual({error: 'not authorized to update this book'})
     })
 
-    it('returns 500 if update fails', async () => {
-      ;(prisma.book.findUnique as jest.Mock).mockResolvedValue(mockBook_1)
-      ;(prisma.book.update as jest.Mock).mockRejectedValue(new Error('Database failed'))
+    it('returns 500 if updateBook returns null', async () => {
+      ;(getBook as jest.Mock).mockResolvedValue(mockBook_1)
+      ;(updateBook as jest.Mock).mockResolvedValue(null)
 
-      const response = await request(app).put('/api/books/1').set(authHeaders()).send(mockBook_1)
+      const response = await request(app)
+          .put('/api/books/1')
+          .set(authHeaders())
+          .send(validUpdateBody)
+
+      expect(response.status).toBe(500)
+      expect(response.body).toEqual({error: 'failed to update book'})
+    })
+
+    it('returns 500 if database error', async () => {
+      ;(getBook as jest.Mock).mockRejectedValue(new Error('Database failed'))
+
+      const response = await request(app)
+          .put('/api/books/1')
+          .set(authHeaders())
+          .send(validUpdateBody)
 
       expect(response.status).toBe(500)
       expect(response.body).toEqual({error: 'database error'})
@@ -420,7 +457,11 @@ describe('/api/books', () => {
 
     it('returns 401 if user not found', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
-      const response = await request(app).put('/api/books/1').set(authHeaders()).send(mockBook_1)
+
+      const response = await request(app)
+          .put('/api/books/1')
+          .set(authHeaders())
+          .send(validUpdateBody)
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({error: 'user not found'})
