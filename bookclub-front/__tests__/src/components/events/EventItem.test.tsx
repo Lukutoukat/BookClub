@@ -277,4 +277,30 @@ describe('EventItem', () => {
             expect(screen.queryByRole('button', {name: /select/i})).not.toBeInTheDocument()
         })
     })
+
+    describe('EventVote date formatting', () => {
+        it('renders poll dates as zero-padded dd.MM.YYYY, HH:mm', () => {
+            const dateEvent: Event = {
+                ...pollEvent,
+                meetingDate: null,
+                poll: {
+                    id: 'poll-dates',
+                    endsAt: '2099-01-05T08:05:00',
+                    options: [
+                        {id: 'option-1', date: '2020-01-05T08:05:00', _count: {votes: 0}, votes: []},
+                        {id: 'option-2', date: '2020-12-09T18:30:00', _count: {votes: 0}, votes: []}
+                    ]
+                }
+            }
+
+            render(<EventItem event={dateEvent}/>)
+
+            // Votes
+            expect(screen.getByText('05.01.2020, 08:05')).toBeInTheDocument()
+            expect(screen.getByText('09.12.2020, 18:30')).toBeInTheDocument()
+
+            // Poll end
+            expect(screen.getByText(/05\.01\.2099, 08:05/)).toBeInTheDocument()
+        })
+    })
 })
