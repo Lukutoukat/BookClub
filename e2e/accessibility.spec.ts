@@ -13,7 +13,7 @@ const simplePages = [
 ]
 
 const gotoCycleHistory = async (page: Page) => {
-    await page.getByRole('tab', { name: 'History' }).click({ force: true })
+    await page.getByRole('tab', { name: 'Cycles' }).click({ force: true })
 }
 
 const createCycle = async (page: Page) => {
