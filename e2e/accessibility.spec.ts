@@ -5,6 +5,13 @@ import AxeBuilder from '@axe-core/playwright'
 
 const themes = ['light', 'dark'] as const
 
+const pages = [
+    { name: 'home page', url: '/home' },
+    { name: 'books page', url: '/books' },
+    { name: 'club creation page', url: '/create' },
+    { name: 'main settings page', url: '/settings' },
+];
+
 const gotoCycleHistory = async (page: Page) => {
     await page.getByRole('tab', { name: 'History' }).click({ force: true })
 }
@@ -67,21 +74,11 @@ test.describe('page accessibility', () => {
         clubId = club.id
     })
 
-    for (const theme of themes) {
-        test(`home page - ${theme}`, async ({ page }) => {
-            await testAccessibility(page, theme, '/home')
-        })
-
-        test(`books page - ${theme}`, async ({ page }) => {
-            await testAccessibility(page, theme, '/books')
-        })
-
-        test(`club creation page - ${theme}`, async ({ page }) => {
-            await testAccessibility(page, theme, '/create')
-        })
-
-        test(`main settings page - ${theme}`, async ({ page }) => {
-            await testAccessibility(page, theme, '/settings')
-        })
+    for (const { name, url } of pages) {
+        for (const theme of themes) {
+            test(`${name} - ${theme}`, async ({ page }) => {
+                await testAccessibility(page, theme, url)
+            })
+        }
     }
 })
