@@ -40,7 +40,7 @@
         "cycle": "New Cycle",
         "registration": "Registration",
         "members": "Members",
-        "history": "History",
+        "cycles": "Cycles",
         "loggedInAs": "Logged in as: {{name}}",
         "error": "Error: ",
         "confirmation": "Confirmation: ",

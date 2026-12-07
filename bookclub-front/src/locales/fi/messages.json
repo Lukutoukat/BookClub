@@ -12,7 +12,10 @@
         "register": "Rekisteröityminen tallennettu.",
         "memberRemoved": "Kerhon jäsen poistettu onnistuneesti.",
         "leftClub": "Kerhosta lähdettiin onnistuneesti.",
-        "promotedMember": "Käyttäjän ylentäminen ylläpitäjäksi onnistui."
+        "promotedMember": "Käyttäjän ylentäminen ylläpitäjäksi onnistui.",
+        "cycleCreated": "Uusi sykli luotiin onnistuneesti.",
+        "cycleEdited": "Sykli muokattiin onnistuneesti.",
+        "phaseSkipped": "Nykyinen vaihe päättyi onnistuneesti."
     },
     "error": {
         "api": {

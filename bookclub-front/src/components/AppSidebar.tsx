@@ -26,42 +26,44 @@ export function AppSidebar({ menuItems, children }: AppSidebarProps) {
     return (
 		<SidebarProvider>
 			<Sidebar variant="inset" collapsible="icon">
-
-
 				<SidebarContent>
 					<SidebarGroup>
-						<SidebarMenu>
-							<SidebarMenuItem>
-								<div className="inline-flex w-full">
-									<div className="
-										inline-flex justify-center items-center
-										transition-opacity duration-300 ease-linear
-										starting:opacity-0
-										group-data-[collapsible=icon]:hidden"
-									>
-										<img src={logo} alt="BookClub" className="block w-10 ml-3 object-contain"/>
-										<span className="font-heading pl-2.5 select-none">BookClub</span>
+						<nav aria-label='Primary navigation'>
+							<SidebarMenu>
+								<SidebarMenuItem>
+									<div className="inline-flex w-full">
+										<div className="
+											inline-flex justify-start items-center
+											starting:opacity-0
+											group-data-[collapsible=icon]:hidden"
+										>
+											<img src={logo} alt="BookClub" className="block w-10 ml-3 object-contain"/>
+											<span className="font-heading pl-2.5 select-none">BookClub</span>
+										</div>
+
+										<SidebarTrigger className="cursor-pointer p-4 ml-auto"/>
 									</div>
+								</SidebarMenuItem>
+							</SidebarMenu>
 
-									<SidebarTrigger className="ml-auto"/>
-								</div>
-							</SidebarMenuItem>
-							<SidebarSeparator />
+							<SidebarSeparator className='my-2 ml-auto' />
 
-							{menuItems.map((item) => {
-								const isActive = location.pathname === item.to
-								return (
-									<SidebarMenuItem key={item.to}>
-										<SidebarMenuButton asChild isActive={isActive}>
-											<Link to={item.to} className="flex items-center gap-2">
-												{item.icon}
-												<span>{item.label}</span>
-											</Link>
-										</SidebarMenuButton>
-									</SidebarMenuItem>
-								)
-							})}
-						</SidebarMenu>
+							<SidebarMenu>
+								{menuItems.map((item) => {
+									const isActive = location.pathname === item.to
+									return (
+										<SidebarMenuItem key={item.to} className='w-full'>
+											<SidebarMenuButton asChild isActive={isActive}>
+												<Link to={item.to} className="flex items-center gap-2 mr-auto">
+													{item.icon}
+													<span>{item.label}</span>
+												</Link>
+											</SidebarMenuButton>
+										</SidebarMenuItem>
+									)
+								})}
+							</SidebarMenu>
+						</nav>
 					</SidebarGroup>
 				</SidebarContent>
 			</Sidebar>

@@ -40,7 +40,7 @@
         "login": "Kirjautuminen",
         "registration": "Rekisteröityminen",
         "members": "Jäsenet",
-        "history": "Historia",
+        "cycles": "Syklit",
         "loggedInAs": "Kirjautuneena: {{name}}",
         "error": "Virhe: ",
         "confirmation": "Vahvistus: ",
