@@ -11,8 +11,11 @@
         "bookProposed": "Boken har föreslagits!",
         "register": "Registreringen har sparats.",
         "memberRemoved": "Klubbmedlemmen har tagits bort.",
+        "leftClub": "Avresan från klubben gick bra",
         "promotedMember": "Det gick att uppgradera användaren till administratör.",
-        "leftClub": "Avresan från klubben gick bra"
+        "cycleCreated": "En ny cykel har skapats.",
+        "cycleEdited": "Cykeln har uppdaterats.",
+        "phaseSkipped": "Den aktuella fasen har avslutats."
     },
     "error": {
         "api": {

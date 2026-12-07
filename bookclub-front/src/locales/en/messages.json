@@ -12,7 +12,10 @@
         "register": "Registration saved.",
         "memberRemoved": "Club member removed successfully.",
         "leftClub": "Succesfully left club",
-        "promotedMember": "Succesfully promoted member to admin."
+        "promotedMember": "Succesfully promoted member to admin.",
+        "cycleCreated": "New cycle was created successfully.",
+        "cycleEdited": "Cycle was edited successfully.",
+        "phaseSkipped": "Current phase ended successfully."
     },
     "error": {
         "api": {
