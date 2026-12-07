@@ -5,12 +5,12 @@ import AxeBuilder from '@axe-core/playwright'
 
 const themes = ['light', 'dark'] as const
 
-const pages = [
+const simplePages = [
     { name: 'home page', url: '/home' },
     { name: 'books page', url: '/books' },
     { name: 'club creation page', url: '/create' },
     { name: 'main settings page', url: '/settings' },
-];
+]
 
 const gotoCycleHistory = async (page: Page) => {
     await page.getByRole('tab', { name: 'History' }).click({ force: true })
@@ -74,11 +74,29 @@ test.describe('page accessibility', () => {
         clubId = club.id
     })
 
-    for (const { name, url } of pages) {
-        for (const theme of themes) {
-            test(`${name} - ${theme}`, async ({ page }) => {
+    for (const theme of themes) {
+        for (const { name, url } of simplePages) {
+            test(`${name} - ${theme} mode`, async ({ page }) => {
                 await testAccessibility(page, theme, url)
             })
         }
+
+        test(`books page - modal open - ${theme} mode`, async ({ page }) => {
+            await page.goto('/books')
+            
+            await page.getByRole('button', { name: 'Create a new book' }).click()
+
+            const dialog = page.getByRole('dialog')
+            await expect(dialog).toBeVisible()
+
+            await page.getByPlaceholder('Search from Helmet...').fill('1984')
+            await page.getByLabel('Search').click()
+
+            const results = await new AxeBuilder({ page })
+                .include('[role="dialog"]')
+                .analyze()
+
+            expect(results.violations).toEqual([])
+        })
     }
 })
