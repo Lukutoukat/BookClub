@@ -134,6 +134,8 @@ bookRouter.post(
 )
 
 bookRouter.put('/:id', userExtractor, validateBody(updateBookSchema), async (req: Request<{id: string}, unknown, BookUpdateRequest>, res: Response) => {
+    const userId = req.user!.id
+    
     const bookId = req.params.id
     const updateRequest: BookUpdateRequest = req.body
 
@@ -143,7 +145,7 @@ bookRouter.put('/:id', userExtractor, validateBody(updateBookSchema), async (req
             return res.status(404).json({ error: 'book not found' })
         }
 
-        if (book.user_id !== req.user.id) {
+        if (book.user_id !== userId) {
             return res.status(403).json({ error: 'not authorized to update this book' })
         }
 
