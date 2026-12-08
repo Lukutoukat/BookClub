@@ -22,7 +22,7 @@ const getAll = () => {
 }
 
 const get = (clubId: string) => {
-return axios.get<BookClub>(`${baseUrl}/${clubId}`, getAuthConfig()).then((res) => res.data).catch(() => undefined)
+	return axios.get<BookClub>(`${baseUrl}/${clubId}`, getAuthConfig()).then((res) => res.data).catch(() => undefined)
 }
 
 const updateProposalLimit = (clubId: string, proposalLimit: number | null) => {
@@ -32,11 +32,16 @@ const updateProposalLimit = (clubId: string, proposalLimit: number | null) => {
 
 const remove = (id: string) => axios.delete(`${baseUrl}/${id}`, getAuthConfig())
 
+const refreshCode = (clubId: string) => {
+	return axios.post<{ newCode: string }>(`${baseUrl}/${clubId}/refresh-code`, {}, getAuthConfig())
+		.then((res) => res.data)
+}
+
 export default {
 	create,
 	get,
 	getAll,
 	remove,
-	updateProposalLimit
+	updateProposalLimit,
 	refreshCode
 }
