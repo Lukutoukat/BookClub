@@ -27,7 +27,7 @@ const BookClubItem = ({ bookClub }: { bookClub: BookClub }) => {
 		<Button onClick={handleClick} variant="ghost" className="w-full justify-start h-auto">
 			<Card className="list-card">
 				<CardContent className="card-content">
-					<h3 className="text-lg font-semibold text-foreground/90">{bookClub.name}</h3>
+					<h2 className="text-lg font-semibold text-foreground/90">{bookClub.name}</h2>
 				</CardContent>
 			</Card>
 		</Button>

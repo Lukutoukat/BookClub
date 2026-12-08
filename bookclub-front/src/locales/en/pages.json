@@ -190,14 +190,19 @@
         "description": "Suggest books and decide your next read together.",
         "adminPanelTitle": "Manage Your Book Club",
         "invite": {
-            "title": "Copied Invite Code!",
-            "description": "The invite code is copied to the clipboard and can be pasted and shared to friends."
+            "copied": "Copied Invite Code!",
+            "refresh": "Refresh",
+            "refreshed": "Code refreshed!",
+            "refreshFailed": "Failed to refresh invite code.",
+            "refreshTitle": "Refresh Invite Code",
+            "refreshConfirm": "Refresh Invite Code?",
+            "refreshWarning": "The code will be updated and new members won't be able to join using the old code."
         },
         "tabs": {
             "home": "Home",
             "events": "Events",
             "members": "Members",
-            "history": "History",
+            "cycles": "Cycles",
             "settings": "Settings"
         },
         "events": {
@@ -232,6 +237,12 @@
                 "resolveSuccess": "The meeting date has been confirmed.",
                 "selectMeetingDate": "Select Meeting Date",
                 "nextEvent": "Next Event"
+            },
+            "edit": {
+                "title": "Edit Event",
+                "dialogDescription": "Update the event details.",
+                "save": "Save Changes",
+                "success": "Event updated successfully!"
             },
             "delete": {
                 "confirm": "Are you sure you want to delete the event '{{name}}'?",

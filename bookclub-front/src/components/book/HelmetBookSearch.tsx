@@ -94,10 +94,15 @@ const HelmetBookSearch = ({onSelectBook, resultLimit = defaultResultLimit}: Helm
             <div className="flex">
                 <Popover>
                     <PopoverTrigger asChild>
-                        <div className="flex ml-1 gap-1 items-center w-fit">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1 h-auto py-0.5 px-1.5 text-muted-foreground"
+                        >
                             <Info color="var(--muted-foreground)" className="size-4"/>
-                            <span className="text-muted-foreground">{t('books.dialog.helmet.search')}</span>
-                        </div>
+                            <span>{t('books.dialog.helmet.search')}</span>
+                        </Button>
                     </PopoverTrigger>
                     <PopoverContent side="top">
                         <PopoverTitle>

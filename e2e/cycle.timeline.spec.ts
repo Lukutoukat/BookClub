@@ -3,7 +3,7 @@ import { registerWith, loginWith, createClubWith } from './helper';
 import { randomUUID } from 'node:crypto'
 
 const gotoCycleHistory = async (page: Page) => {
-    await page.getByRole('tab', { name: 'History' }).click({ force: true })
+    await page.getByRole('tab', { name: 'Cycles' }).click({ force: true })
 }
 
 const createCycle = async (page: Page) => {

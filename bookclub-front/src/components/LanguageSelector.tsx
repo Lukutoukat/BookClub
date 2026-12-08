@@ -33,7 +33,10 @@ const LanguageSelector = () => {
                         void i18n.changeLanguage(value)
                     }}
                 >
-                    <SelectTrigger className='w-full min-w-0'>
+                    <SelectTrigger
+                        className='w-full min-w-0'
+                        aria-label={t('settings.language.title')}
+                    >
                         <SelectValue>
                             {displayName(currentLanguage)}
                         </SelectValue>

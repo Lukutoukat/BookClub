@@ -19,6 +19,7 @@ import { getErrorMessage } from '@/lib/errorMessage'
 import cycleService, { type CreateCycle, type CycleFields } from '@/services/cycle'
 import { NewCycleSettings, type VotingSystem } from './NewCycleSettings'
 import { RangeCalendarComponent } from './RangeCalendarComponent'
+import { useNotification } from '@/context/NotificationContext'
 
 type Props = {
 	bookclubId: string
@@ -34,6 +35,7 @@ export const CycleCreateDialog = ({ bookclubId, onCreated }: Props) => {
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [errorMessage, setErrorMessage] = useState<string | null>(null)
 	const [votingSystem, setVotingSystem] = useState<VotingSystem>('three-level')
+	const { showSuccess } = useNotification()
 	const [dateRange, setDateRange] = useState<DateRange | undefined>(() => {
 		const now = new Date()
 		return { from: addDays(now, 14), to: addDays(now, 28) }
@@ -76,6 +78,7 @@ export const CycleCreateDialog = ({ bookclubId, onCreated }: Props) => {
 			const createdCycle = await cycleService.create(cycle)
 			onCreated(createdCycle)
 			setOpen(false)
+			showSuccess(t('success.cycleCreated', { ns: 'messages' }))
 		} catch (error) {
 			setErrorMessage(getErrorMessage(error, t('error.api.createCycle', { ns: 'messages' })))
 		} finally {

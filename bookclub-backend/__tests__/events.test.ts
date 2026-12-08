@@ -16,6 +16,7 @@ jest.mock('../db.ts', () => ({
       create: jest.fn(),
       findMany: jest.fn(),
       updateMany: jest.fn(),
+      update: jest.fn(),
       findUnique: jest.fn(),
       delete: jest.fn()
     },
@@ -23,7 +24,12 @@ jest.mock('../db.ts', () => ({
       findUnique: jest.fn()
     },
     eventPoll: {
-      findUnique: jest.fn()
+      findUnique: jest.fn(),
+      update: jest.fn()
+    },
+    pollOption: {
+        deleteMany: jest.fn(),
+        createMany: jest.fn()
     },
     pollVote: {
       deleteMany: jest.fn(),
@@ -78,7 +84,10 @@ describe('/api/events', () => {
         process.env.SECRET = 'testsecret'
         ;(prisma.$transaction as jest.Mock).mockImplementation(async (callback) => {
             return callback({
-                pollVote: prisma.pollVote
+                pollVote: prisma.pollVote,
+                pollOption: prisma.pollOption,
+                eventPoll: prisma.eventPoll,
+                event: prisma.event
             })
         })
     })
@@ -1036,6 +1045,509 @@ describe('/api/events', () => {
             expect(response.status).toBe(403)
             expect(response.body.error).toBe('Only club admins can resolve polls')
             expect(prisma.event.updateMany).not.toHaveBeenCalled()
+        })
+    })
+
+    describe('PATCH', () => {
+        const existingEvent = {
+            id: 'event-1',
+            bookclub_id: '1',
+            title: "Lokakuun tapaaminen",
+            description: "Tämä on testitapahtuma",
+            meetingDate: new Date("2100-10-15T18:00:00Z"),
+            poll:null
+        }
+        const validPollUpdate = {
+            endsAt: '2100-10-20T18:00:00Z',
+            options: [
+                { id: 'option-1', date: '2100-10-22T18:00:00Z' },
+                { id: 'option-2', date: '2100-10-23T18:00:00Z' }
+            ]
+        }
+        const editablePollEvent = {
+            ...existingEvent,
+            meetingDate: null,
+            poll: {
+                id: 'poll-1',
+                endsAt: new Date('2100-10-19T18:00:00Z'),
+                options: [
+                    { id: 'option-1', date: new Date('2100-10-22T18:00:00Z') },
+                    { id: 'option-2', date: new Date('2100-10-23T18:00:00Z') }
+                ]
+            }
+        }
+
+        it('allows an admin to edit an event', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(existingEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 0
+            })
+            ;(prisma.event.update as jest.Mock).mockResolvedValue({
+                ...existingEvent,
+                title: "Uusi tapahtuman nimi",
+                description: "Tämä on uusi kuvaus"
+            })
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                title: "Uusi tapahtuman nimi",
+                description: "Tämä on uusi kuvaus"
+            })
+
+            expect(response.status).toBe(200)
+            expect(prisma.event.update).toHaveBeenCalledWith({
+                where: { id: 'event-1' },
+                data: {
+                    title: "Uusi tapahtuman nimi",
+                    description: "Tämä on uusi kuvaus"
+                }
+            })
+        })
+
+        it('returns 403 if user is not an admin', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(existingEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 1
+            })
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                title: "Uusi tapahtuman nimi"
+            })
+
+            expect(response.status).toBe(403)
+            expect(response.body.error).toBe('Only club admins can edit events')
+        })
+
+        it('returns 404 if event does not exist', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(null)
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                title: "Uusi tapahtuman nimi"
+            })
+
+            expect(response.status).toBe(404)
+            expect(response.body.error).toBe('Event not found')
+        })
+
+        it('returns 400 if title is empty', async () => {
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                title: "  "
+            })
+
+            expect(response.status).toBe(400)
+            expect(response.body.error).toBe('Invalid input data')
+        })
+
+        it('returns 401 if the request has no authenticated user', async () => {
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set('x-no-user', 'true')
+                .send({ title: 'Updated title' })
+
+            expect(response.status).toBe(401)
+            expect(response.body.error).toBe('user not found')
+        })
+
+        it('returns 400 if there are no fields to update', async () => {
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({})
+
+            expect(response.status).toBe(400)
+            expect(response.body.error).toBe('No fields to update')
+            expect(prisma.event.findUnique).not.toHaveBeenCalled()
+        })
+
+        it.each([
+            ['a missing poll end date', { options: [{ date: '2100-10-22T18:00:00Z' }, { date: '2100-10-23T18:00:00Z' }] }],
+            ['a non-array option list', { endsAt: '2100-10-20T18:00:00Z', options: 'invalid' }],
+            ['an option without a string date', { endsAt: '2100-10-20T18:00:00Z', options: [{ date: 1 }, { date: '2100-10-23T18:00:00Z' }] }],
+            ['too few poll options', { endsAt: '2100-10-20T18:00:00Z', options: [{ date: '2100-10-22T18:00:00Z' }] }]
+        ])('returns 400 if poll data has %s', async (_description, poll) => {
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({ poll })
+
+            expect(response.status).toBe(400)
+            expect(response.body.error).toBe('Invalid poll data')
+            expect(prisma.event.findUnique).not.toHaveBeenCalled()
+        })
+
+        it.each([
+            ['an invalid end date', 'not-a-date', '2100-10-22T18:00:00Z', '2100-10-23T18:00:00Z', 'Invalid poll dates'],
+            ['an invalid option date', '2100-10-20T18:00:00Z', 'not-a-date', '2100-10-23T18:00:00Z', 'Invalid poll dates'],
+            ['a past end date', '2000-10-20T18:00:00Z', '2100-10-22T18:00:00Z', '2100-10-23T18:00:00Z', 'Poll end date must be in the future'],
+            ['an option before the end date', '2100-10-20T18:00:00Z', '2100-10-19T18:00:00Z', '2100-10-23T18:00:00Z', 'Poll option dates must be after the poll end date'],
+            ['duplicate option dates', '2100-10-20T18:00:00Z', '2100-10-22T18:00:00Z', '2100-10-22T18:00:00Z', 'Poll option dates must be unique']
+        ])('rejects poll updates with %s', async (_description, endsAt, firstDate, secondDate, error) => {
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({
+                    poll: {
+                        endsAt,
+                        options: [{ date: firstDate }, { date: secondDate }]
+                    }
+                })
+
+            expect(response.status).toBe(400)
+            expect(response.body.error).toBe(error)
+            expect(prisma.event.findUnique).not.toHaveBeenCalled()
+        })
+
+        it('returns 400 if trying to change meeting date of a poll event', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue({
+                ...existingEvent,
+                meetingDate: null,
+                poll: {
+                    id: 'poll-1',
+                    endsAt: new Date('2100-10-20T18:00:00Z')
+                }
+            })
+
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 0
+            })
+            
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                meetingDate: "2100-10-25T18:00:00Z"
+            })
+
+            expect(response.status).toBe(400)
+            expect(response.body.error).toBe('Cannot set meetingDate for an event with a poll')
+            expect(prisma.event.update).not.toHaveBeenCalled()
+        })
+
+        it('allows an admin to update the meeting date', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(existingEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 0
+            })
+            ;(prisma.event.update as jest.Mock).mockResolvedValue({
+                ...existingEvent,
+                meetingDate: new Date("2100-10-25T18:00:00Z")
+            })
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                meetingDate: "2100-10-25T18:00:00Z"
+            })
+
+            expect(response.status).toBe(200)
+            expect(prisma.event.update).toHaveBeenCalledWith({
+                where: { id: 'event-1' },
+                data: {
+                    meetingDate: new Date("2100-10-25T18:00:00Z")
+                }
+            })
+        })
+
+        it('allows an admin to clear the description', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(existingEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 0
+            })
+            ;(prisma.event.update as jest.Mock).mockResolvedValue({
+                ...existingEvent,
+                description: null
+            })
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                description: null
+            })
+
+            expect(response.status).toBe(200)
+            expect(prisma.event.update).toHaveBeenCalledWith({
+                where: { id: 'event-1' },
+                data: {
+                    description: null
+                }
+            })
+        })
+
+        it('returns 500 if updating the event fails', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(existingEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 0
+            })
+            ;(prisma.event.update as jest.Mock).mockRejectedValue(new Error('database error'))
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                title: "Uusi tapahtuman nimi"
+            })
+
+            expect(response.status).toBe(500)
+            expect(response.body.error).toBe('database error')
+        })
+
+        it('returns 400 if poll details are provided for an event without a poll', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(existingEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ user_role: 0 })
+
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({ poll: validPollUpdate })
+
+            expect(response.status).toBe(400)
+            expect(response.body.error).toBe('Event does not have a poll')
+            expect(prisma.$transaction).not.toHaveBeenCalled()
+        })
+
+        it('returns 409 if the event poll has already ended', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue({
+                ...editablePollEvent,
+                poll: {
+                    ...editablePollEvent.poll,
+                    endsAt: new Date('2000-10-19T18:00:00Z')
+                }
+            })
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ user_role: 0 })
+
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({ poll: validPollUpdate })
+
+            expect(response.status).toBe(409)
+            expect(response.body.error).toBe('Cannot edit finished poll')
+            expect(prisma.$transaction).not.toHaveBeenCalled()
+        })
+
+        it('returns 400 if poll options repeat an existing option ID', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(editablePollEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ user_role: 0 })
+
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({
+                    poll: {
+                        ...validPollUpdate,
+                        options: [
+                            { id: 'option-1', date: '2100-10-22T18:00:00Z' },
+                            { id: 'option-1', date: '2100-10-23T18:00:00Z' }
+                        ]
+                    }
+                })
+
+            expect(response.status).toBe(400)
+            expect(response.body.error).toBe('Duplicate option IDs are not allowed')
+            expect(prisma.$transaction).not.toHaveBeenCalled()
+        })
+
+        it('returns 400 if poll options contain an ID from another poll', async () => {
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(editablePollEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ user_role: 0 })
+
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({
+                    poll: {
+                        ...validPollUpdate,
+                        options: [
+                            { id: 'other-poll-option', date: '2100-10-22T18:00:00Z' },
+                            { id: 'option-2', date: '2100-10-23T18:00:00Z' }
+                        ]
+                    }
+                })
+
+            expect(response.status).toBe(400)
+            expect(response.body.error).toBe('Invalid poll options')
+            expect(prisma.$transaction).not.toHaveBeenCalled()
+        })
+
+        it('preserves unchanged poll options and their votes', async () => {
+            const pollEvent = {
+                ...existingEvent,
+                meetingDate: null,
+                poll: {
+                    id: 'poll-1',
+                    endsAt: new Date('2100-10-20T18:00:00Z'),
+                    options: [
+                        { id: 'option-1', date: new Date('2100-10-22T18:00:00Z') },
+                        { id: 'option-2', date: new Date('2100-10-23T18:00:00Z') }
+                    ]
+                }
+            }
+            
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(pollEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 0
+            })
+            ;(prisma.event.update as jest.Mock).mockResolvedValue(pollEvent)
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                poll: {
+                    endsAt: new Date('2100-10-21T18:00:00Z'),
+                    options: [
+                        { id: 'option-1', date: new Date('2100-10-22T18:00:00Z') },
+                        { id: 'option-2', date: new Date('2100-10-23T18:00:00Z') }
+                    ]
+                }
+            })
+
+            expect(response.status).toBe(200)
+            expect(prisma.pollOption.deleteMany).not.toHaveBeenCalled()
+            expect(prisma.pollOption.createMany).not.toHaveBeenCalled()
+            expect(prisma.eventPoll.update).toHaveBeenCalledWith({
+                where: { id: 'poll-1' },
+                data: {
+                    endsAt: new Date('2100-10-21T18:00:00Z')
+                }
+            })
+            expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+        })
+
+        it('returns poll vote counts and the current user votes after updating a poll', async () => {
+            const returnedEvent = {
+                ...editablePollEvent,
+                poll: {
+                    ...editablePollEvent.poll,
+                    endsAt: new Date(validPollUpdate.endsAt),
+                    options: [
+                        {
+                            ...editablePollEvent.poll.options[0],
+                            _count: { votes: 2 },
+                            votes: [{ user_id: '1' }]
+                        },
+                        {
+                            ...editablePollEvent.poll.options[1],
+                            _count: { votes: 0 },
+                            votes: []
+                        }
+                    ]
+                }
+            }
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(editablePollEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ user_role: 0 })
+            ;(prisma.event.update as jest.Mock).mockResolvedValue(returnedEvent)
+
+            const response = await request(app)
+                .patch('/api/events/event-1')
+                .set(authHeaders())
+                .send({ poll: validPollUpdate })
+
+            expect(response.status).toBe(200)
+            expect(response.body.poll.options).toEqual(expect.arrayContaining([
+                expect.objectContaining({
+                    id: 'option-1',
+                    _count: { votes: 2 },
+                    votes: [{ user_id: '1' }]
+                }),
+                expect.objectContaining({
+                    id: 'option-2',
+                    _count: { votes: 0 },
+                    votes: []
+                })
+            ]))
+            expect(prisma.event.update).toHaveBeenCalledWith(expect.objectContaining({
+                include: {
+                    poll: {
+                        include: {
+                            options: {
+                                orderBy: { date: 'asc' },
+                                include: {
+                                    _count: { select: { votes: true } },
+                                    votes: {
+                                        where: { user_id: '1' },
+                                        select: { user_id: true }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }))
+        })
+
+        it('replaces a changed poll option while preserving unchanged options', async () => {
+            const pollEvent = {
+                ...existingEvent,
+                meetingDate: null,
+                poll: {
+                    id: 'poll-1',
+                    endsAt: new Date('2100-10-20T18:00:00Z'),
+                    options: [
+                        { id: 'option-1', date: new Date('2100-10-22T18:00:00Z') },
+                        { id: 'option-2', date: new Date('2100-10-23T18:00:00Z') }
+                    ]
+                }
+            }
+
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(pollEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 0
+            })
+            ;(prisma.event.update as jest.Mock).mockResolvedValue(pollEvent)
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                poll: {
+                    endsAt: new Date('2100-10-21T18:00:00Z'),
+                    options: [
+                        { id: 'option-1', date: new Date('2100-10-22T18:00:00Z') },
+                        { id: 'option-2', date: new Date('2100-10-24T18:00:00Z') }
+                    ]
+                }
+            })
+            expect(response.status).toBe(200)
+            expect(prisma.pollOption.deleteMany).toHaveBeenCalledWith({
+                where: {
+                    poll_id: 'poll-1',
+                    id: { in: ['option-2'] }
+                }
+            })
+            expect(prisma.pollOption.createMany).toHaveBeenCalledWith({
+                data: [
+                    { poll_id: 'poll-1', date: new Date('2100-10-24T18:00:00Z') }
+                ]
+            })
+            expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+        })
+
+        it('adds a new poll option and removes an omitted option', async () => {
+            const pollEvent = {
+                ...existingEvent,
+                meetingDate: null,
+                poll: {
+                    id: 'poll-1',
+                    endsAt: new Date('2100-10-20T18:00:00Z'),
+                    options: [
+                        { id: 'option-1', date: new Date('2100-10-22T18:00:00Z') },
+                        { id: 'option-2', date: new Date('2100-10-23T18:00:00Z') }
+                    ]
+                }
+            }
+
+            ;(prisma.event.findUnique as jest.Mock).mockResolvedValue(pollEvent)
+            ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({
+                user_role: 0
+            })
+            ;(prisma.event.update as jest.Mock).mockResolvedValue(pollEvent)
+
+            const response = await request(app).patch('/api/events/event-1').set(authHeaders()).send({
+                poll: {
+                    endsAt: new Date('2100-10-21T18:00:00Z'),
+                    options: [
+                        { id: 'option-1', date: new Date('2100-10-22T18:00:00Z') },
+                        { date: new Date('2100-10-24T18:00:00Z')}
+                    ]
+                }
+            })
+            expect(response.status).toBe(200)
+            expect(prisma.pollOption.deleteMany).toHaveBeenCalledWith({
+                where: {
+                    poll_id: 'poll-1',
+                    id: { in: ['option-2'] }
+                }
+            })
+            expect(prisma.pollOption.createMany).toHaveBeenCalledWith({
+                data: [
+                    { poll_id: 'poll-1', date: new Date('2100-10-24T18:00:00Z') }
+                ]
+            })
+            expect(prisma.$transaction).toHaveBeenCalledTimes(1)
         })
     })
 

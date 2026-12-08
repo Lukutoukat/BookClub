@@ -41,7 +41,7 @@ const isVotingSystem = (value: string | undefined): value is VotingSystem =>
 
 export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 	const { t } = useTranslation(['common', 'pages'])
-	const { showError } = useNotification()
+	const { showSuccess, showError } = useNotification()
 	const [open, setOpen] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [confirmVotingSystemChange, setConfirmVotingSystemChange] = useState(false)
@@ -89,6 +89,7 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 				votingSystem
 			})
 			onUpdated(updated)
+			showSuccess(t('success.phaseSkipped', { ns: 'messages' }))
 		} catch (error) {
 			showError(getErrorMessage(error, t('error.generic.unexpected', { ns: 'messages' })))
 		} finally {
@@ -108,6 +109,7 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 			})
 			onUpdated(updated)
 			setOpen(false)
+			showSuccess(t('success.cycleEdited', { ns: 'messages' }))
 		} catch (error) {
 			showError(getErrorMessage(error, t('error.generic.unexpected', { ns: 'messages' })))
 		} finally {

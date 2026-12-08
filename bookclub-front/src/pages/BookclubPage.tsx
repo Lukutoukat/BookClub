@@ -355,7 +355,7 @@ const BookclubPage = () => {
 		'home': t('labels.home', { ns: 'common' }),
 		'events': t('labels.events', { ns: 'common' }),
 		'members': t('labels.members', { ns: 'common' }),
-		'history': t('labels.history', { ns: 'common' }),
+		'cycles': t('labels.cycles', { ns: 'common' }),
 		'settings': t('labels.settings', { ns: 'common' })
 	}
 	usePageTitle(tabTitles[activeTab] ?? tabTitles.home, bookclubName)
@@ -388,8 +388,8 @@ const BookclubPage = () => {
 				content: <MembersTab bookclubId={bookclubId}/>
 			},
 			{
-				id: 'history',
-				label: t('club.tabs.history'),
+				id: 'cycles',
+				label: t('club.tabs.cycles'),
 				content: <HistoryTab bookclubId={bookclubId} isAdmin={isAdmin} />
 			},
 			{

@@ -190,14 +190,19 @@
         "description": "Ehdottakaa kirjoja ja päättäkää yhdessä seuraava lukemisenne.",
         "adminPanelTitle": "Hallitse kirjakerhoasi",
         "invite": {
-            "title": "Kutsukoodi kopioitu!",
-            "description": "Kutsukoodi on kopioitu leikepöydälle, ja sen voi liittää sekä jakaa ystäville."
+            "copied": "Kutsukoodi kopioitu!",
+            "refresh": "Päivitä",
+            "refreshed": "Kutsukoodi päivitetty!",
+            "refreshFailed": "Kutsukoodin päivittäminen epäonnistui.",
+            "refreshTitle": "Päivitä kutsukoodi",
+            "refreshConfirm": "Haluatko varmasti päivittää kutsukoodin?",
+            "refreshWarning": "Koodi päivitetään, eivätkä uudet jäsenet voi liittyä vanhalla koodilla."
         },
         "tabs": {
             "home": "Etusivu",
             "events": "Tapahtumat",
             "members": "Jäsenet",
-            "history": "Historia",
+            "cycles": "Syklit",
             "settings": "Asetukset"
         },
         "events": {
@@ -232,6 +237,12 @@
                 "resolveSuccess": "Tapaamisen ajankohta on vahvistettu.",
                 "selectMeetingDate": "Valitse tapaamisen ajankohta",
                 "nextEvent": "Seuraava tapahtuma"
+            },
+            "edit": {
+                "title": "Muokkaa tapahtumaa",
+                "dialogDescription": "Muokkaa tapahtuman tietoja.",
+                "save": "Tallenna muutokset",
+                "success": "Tapahtuma päivitetty onnistuneesti!"
             },
             "delete": {
                 "confirm": "Haluatko varmasti poistaa tapahtuman '{{name}}'?",

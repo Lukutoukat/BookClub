@@ -70,11 +70,11 @@ const BooksPage = () => {
 				description={t('books.description', { ns: 'pages' })}
 			/>
 
-			<BookCreationDialog onSelectBook={addBook} DialogButton={
-				<div className="flex justify-end">
+			<div className="flex justify-end">
+				<BookCreationDialog onSelectBook={addBook} DialogButton={
 					<Button className="max-w-fit">{t('books.createNew')}</Button>
-				</div>
-			} />
+				} />
+			</div>
 
             <BookList
                 books={books}

@@ -38,4 +38,5 @@ export default {
 	getAll,
 	remove,
 	updateProposalLimit
+	refreshCode
 }

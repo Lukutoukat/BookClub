@@ -256,7 +256,7 @@ describe('BookclubPage', () => {
         expect(screen.queryByText('Toni')).not.toBeInTheDocument()
     })
 
-    it('renders the History tab when selected', async () => {
+    it('renders the Cycles tab when selected', async () => {
         vi.mocked(cycleService.getLatestCycle).mockResolvedValue({
             id: 1,
             phase: 'proposal',
@@ -265,12 +265,12 @@ describe('BookclubPage', () => {
         const user = userEvent.setup()
         render(<BookclubPage/>)
 
-        await user.click(screen.getByRole('tab', {name: 'History'}))
+        await user.click(screen.getByRole('tab', {name: 'Cycles'}))
 
         expect(await screen.findByText('Cycle history')).toBeInTheDocument()
     })
 
-    it('enables cycle editing in history for club admins', async () => {
+    it('enables cycle editing in cycles tab for club admins', async () => {
         vi.mocked(cycleService.getLatestCycle).mockResolvedValue({ id: 1, phase: 'proposal' } as any)
         vi.mocked(bookclubmembersService.get).mockResolvedValue([
             {bookclub_id: BOOKCLUB_ID, user_role: 0}
@@ -278,7 +278,7 @@ describe('BookclubPage', () => {
 
         const user = userEvent.setup()
         render(<BookclubPage />)
-        await user.click(screen.getByRole('tab', {name: 'History'}))
+        await user.click(screen.getByRole('tab', {name: 'Cycles'}))
 
         expect(await screen.findByTestId('cycle-history')).toHaveAttribute('data-can-edit', 'true')
     })
