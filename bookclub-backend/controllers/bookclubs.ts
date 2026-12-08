@@ -143,7 +143,7 @@ bookClubRouter.patch('/:id/proposal-limit', userExtractor, async (req: Request<{
 
   const proposalLimit: unknown = body.proposalLimit
 
-  if (proposalLimit !== null && (typeof proposalLimit !== 'number' || !Number.isSafeInteger(proposalLimit) || proposalLimit < 1)) {
+if (proposalLimit !== null && (typeof proposalLimit !== 'number' || !Number.isSafeInteger(proposalLimit) || proposalLimit < 1 || proposalLimit > 2_147_483_647)) {
     res.status(400).json({ error: 'Proposal limit must be a positive whole number or null.' })
     return
   }
