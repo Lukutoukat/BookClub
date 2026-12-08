@@ -22,7 +22,7 @@ const getAll = () => {
 }
 
 const get = (clubId: string) => {
-	return axios.get<BookClub>(`${baseUrl}/${clubId}`, getAuthConfig()).then((res) => res.data)
+return axios.get<BookClub>(`${baseUrl}/${clubId}`, getAuthConfig()).then((res) => res.data).catch(() => undefined)
 }
 
 const updateProposalLimit = (clubId: string, proposalLimit: number | null) => {
