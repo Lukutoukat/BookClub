@@ -40,8 +40,7 @@ services:
       - CHOKIDAR_USEPOLLING=true
       - REQUEST_ORIGIN=localhost:3003
       - NODE_ENV=production
-      - SECRET=test-secret
-    entrypoint: sh -c "npx prisma generate &&npx prisma migrate deploy && npm run test:ci"
+    entrypoint: sh -c "npx prisma generate && npx prisma migrate deploy && npm run test:ci"
     depends_on:
       test-db:
         condition: service_healthy
@@ -78,10 +77,12 @@ services:
     working_dir: /app
     environment:
       - PLAYWRIGHT_BASE_URL=http://frontend:5173
+      - PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
       - CI=${CI:-}
     volumes:
       - ./:/app
       - ./playwright-report:/app/playwright-report
+      - ${PLAYWRIGHT_CACHE_PATH:-$HOME/.cache/ms-playwright}:/ms-playwright:ro
     depends_on:
       frontend:
         condition: service_healthy
