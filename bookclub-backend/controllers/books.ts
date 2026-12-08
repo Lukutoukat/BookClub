@@ -134,10 +134,6 @@ bookRouter.post(
 )
 
 bookRouter.put('/:id', userExtractor, validateBody(updateBookSchema), async (req: Request<{id: string}, unknown, BookUpdateRequest>, res: Response) => {
-    if (!req.user) {
-        return res.status(401).json({error: 'user not found'})
-    }
-
     const bookId = req.params.id
     const updateRequest: BookUpdateRequest = req.body
 
