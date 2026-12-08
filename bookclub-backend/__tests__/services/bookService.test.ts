@@ -5,6 +5,7 @@ jest.mock('../../db.ts', () => ({
     prisma: {
         book: {
             findUnique: jest.fn(),
+            findUniqueOrThrow: jest.fn(),
             update: jest.fn(),
             create: jest.fn(),
         },
@@ -12,12 +13,15 @@ jest.mock('../../db.ts', () => ({
 }))
 
 const findBook = prisma.book.findUnique as jest.Mock
+const findUniqueOrThrow = prisma.book.findUniqueOrThrow as jest.Mock
 const updateBookDb = prisma.book.update as jest.Mock
 const createBookDb = prisma.book.create as jest.Mock
 
-beforeEach(() => jest.clearAllMocks())
 
 describe('bookService', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
 
     test('getBook returns the book', async () => {
         const book = {id: 'b1', name: 'Dune'}
@@ -33,10 +37,15 @@ describe('bookService', () => {
 
     test('updateBook updates and returns the parsed book', async () => {
         const raw = {id: 'b1', name: 'X', extra_data: {helmet_id: 'helmet.1'}}
+        findUniqueOrThrow.mockResolvedValue({ extra_data: {helmet_id: 'helmet.1'} })
         updateBookDb.mockResolvedValue(raw)
 
         const result = await updateBook('b1', {name: 'X', extra_data: {helmet_id: 'helmet.1'}})
 
+        expect(findUniqueOrThrow).toHaveBeenCalledWith({
+                where: {id: 'b1'},
+                select: {extra_data: true},
+        })
         expect(updateBookDb).toHaveBeenCalledWith({
             where: {id: 'b1'},
             data: expect.objectContaining({
@@ -48,8 +57,11 @@ describe('bookService', () => {
     })
 
     test('updateBook sends undefined helmet_id when extra_data is missing', async () => {
+        findUniqueOrThrow.mockResolvedValue({extra_data: null})
         updateBookDb.mockResolvedValue({id: 'b1'})
+
         await updateBook('b1', {})
+
         expect(updateBookDb).toHaveBeenCalledWith(
             expect.objectContaining({
                 data: expect.objectContaining({extra_data: {helmet_id: undefined}}),
@@ -58,6 +70,7 @@ describe('bookService', () => {
     })
 
     test('updateBook throws when the db result is falsy', async () => {
+        findUniqueOrThrow.mockResolvedValue({extra_data: null})
         updateBookDb.mockResolvedValue(null)
         await expect(updateBook('b1', {})).rejects.toThrow()
     })

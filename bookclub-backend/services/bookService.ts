@@ -80,6 +80,11 @@ export async function getBook(bookId: string) {
  * Throws an error if the book was not found.
  */
 export async function updateBook(bookId: string, book: BookUpdateRequest) {
+    const existing = await prisma.book.findUniqueOrThrow({
+        where: {id: bookId},
+        select: {extra_data: true},
+    });
+
     const result = await prisma.book.update({
         where: {id: bookId},
         data: {
@@ -92,7 +97,8 @@ export async function updateBook(bookId: string, book: BookUpdateRequest) {
             language: book.language,
             genre: book.genre,
             extra_data: {
-                helmet_id: book.extra_data?.helmet_id
+                ...(existing.extra_data as object),
+                ...book.extra_data,
             }
         }
     })

@@ -394,6 +394,14 @@ describe('/api/books', () => {
       expect(updateBook).toHaveBeenCalledWith('1', validUpdateBody)
     })
 
+    it('returns 401 if no user', async () => {
+      const response = await request(app)
+          .put('/api/books/1')
+          .send(validUpdateBody)
+
+      expect(response.status).toBe(401)
+    })
+
     it('returns 400 if invalid request body', async () => {
       const response = await request(app)
           .put('/api/books/1')
