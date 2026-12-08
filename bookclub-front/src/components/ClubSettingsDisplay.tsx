@@ -26,8 +26,7 @@ export const ClubSettingsDisplay = ({ bookclubId }: Props) => {
 	useEffect(() => {
 		let active = true
 		bookclubService.get(bookclubId)
-			.then((club) => {
-				if (active && club?.proposalLimit != null) setProposalLimit(String(club.proposalLimit))
+if (active) setProposalLimit(club?.proposalLimit == null ? '' : String(club.proposalLimit))
 			})
 			.catch((error) => showError(getErrorMessage(error)))
 		return () => { active = false }
