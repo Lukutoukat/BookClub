@@ -2,7 +2,8 @@ import express, {type Request, type Response} from 'express'
 import {prisma} from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
 import {
-    type Book, BookUpdateRequest,
+    type Book,
+    type BookUpdateRequest,
     updateBookSchema,
     createBook,
     getBook,
