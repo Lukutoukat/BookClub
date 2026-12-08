@@ -23,8 +23,8 @@ const ProposalLimitSettings = ({ bookclubId }: Props) => {
 
 		bookclubService.get(bookclubId)
 			.then((club) => {
-				if (active && club?.proposalLimit != null) {
-					setProposalLimit(String(club.proposalLimit))
+if (active) {
+					setProposalLimit(club?.proposalLimit == null ? '' : String(club.proposalLimit))
 				}
 			})
 			.catch((error) => {
