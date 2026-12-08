@@ -1,7 +1,7 @@
 import { useState, useEffect, forwardRef, useImperativeHandle, useRef } from 'react'
 
 import bookService from '@/services/books'
-import {type Book, type BookFields} from "@/types.ts"
+import {type Book, isProposedBook, type SavedBook} from "@/types.ts"
 import proposeService from '@/services/propose'
 import voteService, { type VoteFields } from '@/services/vote'
 import resultService from '@/services/results'
@@ -34,7 +34,7 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 		votingSystem = 'three-level'
 	} = props
 
-	const [books, setBooks] = useState<Book[]>([])
+	const [books, setBooks] = useState<SavedBook[]>([])
 	const [isLoading, setIsLoading] = useState(true)
 	const [errorMessage, setErrorMessage] = useState<string | null>(null)
 	const [isShowingBookForm, setIsShowingBookForm] = useState<Book | null>(null)
@@ -72,7 +72,7 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 			}
 			if (show === 'savedBooks') {
 				const loadedBooks = await bookService.getAll()
-				setBooks(loadedBooks as BookFields[])
+				setBooks(loadedBooks)
 			}
 		} catch {
 			setErrorMessage(t('error.api.loadBooks', { ns: 'messages' }))
@@ -244,7 +244,7 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 										isVotingPhase={isVotingPhase}
 										onVote={submitVote}
 										existingVote={
-											book.proposal_id ? votesByProposalId[book.proposal_id] : undefined
+											isProposedBook(book) ? votesByProposalId[book.proposal_id] : undefined
 										}
 										votingSystem={votingSystem}
 									/>

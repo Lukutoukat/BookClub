@@ -13,7 +13,7 @@ import { SectionHeader } from './SectionHeader'
 import { useNotification } from '@/context/NotificationContext'
 import { HelmetBookSearch } from './HelmetBookSearch'
 import { getPageCount, getPrimaryAuthor, type FinnaBook } from '@/services/finna'
-import type {Book, BookFields, CreateSavedBook} from "@/types.ts";
+import type {Book, CreateSavedBook} from "@/types.ts";
 
 interface BookFormState {
 	id?: string
@@ -85,9 +85,9 @@ const BookForm = ({
 			setNewBook({
 				id: bookToEdit.id,
 				isbn: bookToEdit.isbn ?? '',
-				name: bookToEdit.name,
-				author: bookToEdit.author,
-				year: bookToEdit.year.toString(),
+				name: bookToEdit.name ?? '',
+				author: bookToEdit.author ?? '',
+				year: bookToEdit.year?.toString() ?? '',
 				pages: bookToEdit.pages ? bookToEdit.pages.toString() : '',
 				comment: bookToEdit.comment ?? '',
 				language: bookToEdit.language ?? '',
@@ -238,8 +238,11 @@ const BookForm = ({
 		try {
 			if (bookToEdit !== undefined) {
 				if (typeof bookToEdit !== 'boolean') {
-					const bookToUpdateSubmit: BookFields = {
-						id: newBook.id ?? '',
+					if (!bookToEdit.id) {
+						return
+					}
+
+					const bookToUpdateSubmit: CreateSavedBook = {
 						isbn: newBook.isbn ? cleanISBN(newBook.isbn) : undefined,
 						name: newBook.name,
 						author: newBook.author,

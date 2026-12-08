@@ -1,23 +1,18 @@
 import axios from 'axios'
-import { getAuthConfig } from '@/services/auth'
-import { type Book } from '@/types'
+import {getAuthConfig} from '@/services/auth'
+import {type ResultBook} from '@/types'
 
 const baseUrl = '/api/results'
 
-export interface BookResult extends Book {
-	proposal_id: string
-	score: number
-}
-
 const getResults = (cycleId: string) => {
 	return axios
-		.get<BookResult[]>(`${baseUrl}/${cycleId}`, getAuthConfig())
+		.get<ResultBook[]>(`${baseUrl}/${cycleId}`, getAuthConfig())
 		.then((res) => res.data)
 }
 
 const getWinner = (cycleId: string) => {
 	return axios
-		.get<BookResult>(`${baseUrl}/${cycleId}/winner`, getAuthConfig())
+		.get<ResultBook>(`${baseUrl}/${cycleId}/winner`, getAuthConfig())
 		.then((res) => res.data)
 }
 

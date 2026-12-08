@@ -3,7 +3,7 @@ import user from '@testing-library/user-event'
 import {describe, test, expect, vi, beforeEach} from 'vitest'
 import BooksPage from '@/pages/BooksPage.tsx'
 import bookService from '@/services/books'
-import type {GenericBook} from '@/types'
+import type {Book} from '@/types'
 
 const mocks = vi.hoisted(() => ({
     showSuccess: vi.fn(),

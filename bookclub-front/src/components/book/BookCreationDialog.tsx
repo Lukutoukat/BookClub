@@ -1,5 +1,4 @@
 import React, {useState} from "react";
-import type {GenericBook} from "@/types.ts";
 import {Button} from "@/components/ui/button.tsx";
 import {
     Dialog,
@@ -13,12 +12,12 @@ import {
 import BookForm from "@/components/BookForm.tsx";
 import HelmetBookSearch from "@/components/book/HelmetBookSearch.tsx";
 import {ToggleGroup, ToggleGroupItem} from "@/components/ui/toggle-group.tsx";
-import {toGeneric} from "@/services/books.ts";
 import {useTranslation} from "react-i18next";
+import type {Book, CreateSavedBook} from "@/types.ts";
 
 interface BookCreationDialogProps {
     DialogButton: React.ReactElement,
-    onSelectBook: (book: GenericBook) => void,
+    onSelectBook: (book: Book) => void,
 }
 
 const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProps) => {
@@ -27,7 +26,7 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
     const [tab, setTab] = useState<string>("helmet");
     const [open, setOpen] = useState<boolean>(false)
 
-    const selectBook = (book: GenericBook) => {
+    const selectBook = (book: CreateSavedBook) => {
         onSelectBook(book)
         setOpen(false)
     }
@@ -62,10 +61,7 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
                             <>
                                 <BookForm helmetSearch={false} headless={true} cycle_id="" onBookAdded={async (book) => {
                                     if (book) {
-                                        selectBook(await toGeneric({
-                                            ...book,
-                                            id: self.crypto.randomUUID(),
-                                        }))
+                                        selectBook(book)
                                     }
                                 }} />
                             </>
