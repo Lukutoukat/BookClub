@@ -8,6 +8,7 @@ import ErrorMessageDisplay from './errorMessageDisplay'
 import CycleEditDialog from './CycleEditDialog'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { useTranslation } from 'react-i18next'
+import i18n from '../../src/utils/i18n'
 
 type Props = {
 	cycle: CycleFields
