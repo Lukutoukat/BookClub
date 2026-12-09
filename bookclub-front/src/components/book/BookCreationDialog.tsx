@@ -59,7 +59,7 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
                             </>
                         ) : (
                             <>
-                                <BookForm helmetSearch={false} headless={true} cycle_id="" onBookAdded={async (book) => {
+                                <BookForm helmetSearch={false} headless={true} cycle_id="" onBookAdded={(book) => {
                                     if (book) {
                                         selectBook(book)
                                     }
