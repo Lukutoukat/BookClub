@@ -62,7 +62,7 @@ const CycleItem = ({ cycle, canEdit = false }: Props) => {
 	}, [status, displayCycle.id, displayCycle.proposalEnd, displayCycle.votingEnd, displayCycle.votingSystem])
 
 	return (
-		<Card className="border-border/60 bg-background/80 shadow-sm transition-all">
+		<Card className="border-border/60 bg-background/60 dark:bg-background/80 shadow-sm transition-all">
 			<CardContent className="px-3 py-4 sm:px-4 pl-4 sm:pl-5 flex flex-col gap-3">
 				<div className="flex items-center justify-between gap-3">
 					<Badge>{statusLabel}</Badge>

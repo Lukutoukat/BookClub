@@ -90,7 +90,7 @@ const ClubSettings = () => {
 				</div>
 
 				{message ? (
-					<p className="rounded-3xl border border-primary/20 bg-primary/5 px-4 py-4 text-sm text-primary">
+					<p className="form-error">
 						{message}
 					</p>
 				) : null}

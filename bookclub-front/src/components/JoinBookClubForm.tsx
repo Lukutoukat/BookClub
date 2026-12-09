@@ -95,7 +95,7 @@ const JoinBookClubForm = ({ listMutated }: Props) => {
 						</div>
 					</div>
 
-					{message && <div className="form-note">{message}</div>}
+					{message && <div className="form-error">{message}</div>}
 
 					<div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-4">
 						<p className="max-w-md text-xs text-muted-foreground">

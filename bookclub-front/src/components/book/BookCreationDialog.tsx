@@ -37,7 +37,7 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
                 {DialogButton}
             </DialogTrigger>
             <DialogContent
-                className="min-w-[80%] rounded-xl sm:rounded-4xl p-4 max-h-[90dvh] overflow-y-scroll">
+                className="min-w-[80%] rounded-xl sm:rounded-4xl p-6 max-h-[90dvh] overflow-y-scroll">
                 <div className="min-w-0">
 
                     <DialogHeader>
@@ -47,8 +47,8 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
                     <div className="flex flex-col gap-3 pt-2 w-full min-w-0">
 
                         <ToggleGroup type="single" value={tab} onValueChange={(value) => value && setTab(value)}>
-                            <ToggleGroupItem value="helmet">{t('books.dialog.helmet.tab')}</ToggleGroupItem>
-                            <ToggleGroupItem value="manual">{t('books.dialog.manual.tab')}</ToggleGroupItem>
+                            <ToggleGroupItem value="helmet" className="bg-secondary hover:bg-accent/90 dark:bg-accent dark:hover:bg-accent/70 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground dark:data-[state=on]:bg-primary dark:data-[state=on]:text-primary-foreground">{t('books.dialog.helmet.tab')}</ToggleGroupItem>
+                            <ToggleGroupItem value="manual" className="bg-secondary hover:bg-accent/90 dark:bg-accent dark:hover:bg-accent/70 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground dark:data-[state=on]:bg-primary dark:data-[state=on]:text-primary-foreground">{t('books.dialog.manual.tab')}</ToggleGroupItem>
                         </ToggleGroup>
 
                         {tab === "helmet" ? (

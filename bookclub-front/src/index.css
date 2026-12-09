@@ -16,7 +16,7 @@
 
 	--card: oklch(97.742% 0.0163 70.407);
 	--card-foreground: oklch(0.2103 0.0059 285.8852);
-	--popover: oklch(93.48% 0.01477 70.747);
+	--popover: oklch(97.742% 0.0163 70.407);
 	--popover-foreground: oklch(0.2103 0.0059 285.8852);
 
 	--primary: oklch(0.3959 0.0599 20.092);
@@ -40,6 +40,10 @@
 	--destructive-foreground: oklch(100% 0.00011 271.152);
 
 	--link-hover: oklch(47.536% 0.29829 271.453);
+
+	--alert: oklch(89.532% 0.03011 17.543);
+	--alert-foreground: oklch(0% 0 0);
+	--alert-border: oklch(51.609% 0.20756 28.78);
 
 	--border: oklch(88.224% 0.0001 271.152);
 	--timeline: oklch(0.3959 0.0599 20.092);
@@ -95,7 +99,7 @@
 
 	--card: oklch(23.425% 0.02914 37.058);
 	--card-foreground: oklch(0.9 0.015 40);
-	--popover: oklch(31.061% 0.02446 30.571);
+	--popover: oklch(23.425% 0.02914 37.058);
 	--popover-foreground: oklch(0.9 0.015 40);
 
 	--primary: oklch(36.543% 0.09321 26.254);
@@ -119,6 +123,10 @@
 	--destructive-foreground: oklch(94.378% 0.01514 54.692);
 
 	--link-hover: oklch(75.635% 0.1293 290);
+
+	--alert: oklch(18.506% 0.02441 41.78);
+	--alert-foreground: oklch(77.47% 0.1229 48.835);
+	--alert-border: oklch(62.237% 0.12113 47.826);
 
 	--border: oklch(36.261% 0.04226 23.674);
 	--timeline: oklch(49.379% 0.1099 24.728);
@@ -173,6 +181,10 @@
 	--color-destructive-foreground: var(--destructive-foreground);
 
 	--color-link-hover: var(--link-hover);
+
+	--color-alert: var(--alert);
+	--color-alert-foreground: var(--alert-foreground);
+	--color-alert-border: var(--alert-border);
 
 	--color-border: var(--border);
 	--color-timeline: var(--timeline);
@@ -275,12 +287,8 @@
 		@apply mt-6 sm:mt-8 xl:mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:gap-8;
 	}
 
-	.form-note {
-		@apply mb-4 p-4 bg-primary/10 border border-primary/30 rounded text-primary text-sm;
-	}
-
 	.form-error {
-		@apply mb-4 p-4 bg-destructive/10 border border-destructive/30 rounded text-destructive text-sm space-y-2;
+		@apply mb-4 p-4 bg-alert border border-alert-border rounded text-alert-foreground text-sm space-y-2;
 	}
 
 	.card-actions {
