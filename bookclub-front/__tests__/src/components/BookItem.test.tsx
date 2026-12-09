@@ -2,11 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import BookItem from '@/components/BookItem'
-import type { Book } from '@/services/books'
+import type {ProposedBook, SavedBook} from '@/types'
 import type { VoteFields } from '@/services/vote'
 import '@testing-library/jest-dom/vitest'
 
-const mockBook = (overrides?: Partial<Book>): Book => ({
+const mockBook = (overrides?: Partial<SavedBook>): ProposedBook => ({
 	id: '1',
 	isbn: '9780451524935',
 	name: 'Test Book',
@@ -17,6 +17,7 @@ const mockBook = (overrides?: Partial<Book>): Book => ({
 	language: 'English',
 	genre: 'Fiction',
 	proposal_id: 'proposal-1',
+	owned_by_user: true,
 	...overrides
 })
 
