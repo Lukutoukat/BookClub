@@ -48,19 +48,25 @@ const searchHelmetBooks = async (query: string, languages: string[], page: numbe
     return response.data.records ?? [];
 }
 
-function extractPageCount(book: FinnaBook): string | undefined {
+function extractPageCount(book: FinnaBook): number | undefined {
     const physicalDescription = book.physicalDescriptions?.[0]
     if (!physicalDescription) {
         return undefined
     }
-    if (physicalDescription.includes(":")) {
-        return physicalDescription.split(":")[0]
-    } else if (physicalDescription.includes(";")) {
-        return physicalDescription.split(";")[0]
-    }
-    return undefined
-}
 
+    let segment: string | undefined
+    if (physicalDescription.includes(":")) {
+        segment = physicalDescription.split(":")[0]
+    } else if (physicalDescription.includes(";")) {
+        segment = physicalDescription.split(";")[0]
+    }
+    if (!segment) {
+        return undefined
+    }
+
+    const match = segment.match(/\d+/)
+    return match ? parseInt(match[0], 10) : undefined
+}
 
 export interface FinnaBookRecord extends FetchedProviderBook {
     provider: 'finna'
@@ -86,6 +92,7 @@ export const FinnaProvider: BookProvider<FinnaBookRecord> = {
                     ? Object.keys(book.authors.primary)[0]
                     : undefined
                 const genre = book.genres?.[0]
+                const extractedPages = extractPageCount(book) ?? undefined
 
                 return {
                     provider: 'finna',
@@ -94,7 +101,7 @@ export const FinnaProvider: BookProvider<FinnaBookRecord> = {
                     genre: genre,
                     language: book.languages?.[0],
                     name: book.title ?? "",
-                    pages: Number(extractPageCount(book)),
+                    pages: extractedPages,
                     year: book.year ? Number(book.year) : undefined,
                     extra_data: {
                         helmet_id: book.id
