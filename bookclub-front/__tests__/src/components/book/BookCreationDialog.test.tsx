@@ -119,7 +119,7 @@ describe('BookCreationDialog', () => {
         expect(screen.queryByTestId('dialog-content')).toBeNull()
     })
 
-    test('submitting the manual form invokes onSelectBook with a generated id and closes', async () => {
+    test('submitting the manual form invokes onSelectBook and closes', async () => {
         const {onSelectBook, us} = setup()
         await us.click(screen.getByTestId('open-dialog'))
         await us.click(screen.getByTestId('tab-books.dialog.manual.tab'))
@@ -128,8 +128,7 @@ describe('BookCreationDialog', () => {
         expect(onSelectBook).toHaveBeenCalledWith(
             expect.objectContaining({
                 name: 'Manual Book',
-                author: 'A',
-                id: expect.any(String),
+                author: 'A'
             })
         )
         expect(screen.queryByTestId('dialog-content')).toBeNull()

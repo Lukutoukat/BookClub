@@ -1,32 +1,13 @@
 import {describe, test, expect, vi, beforeEach} from 'vitest'
 import type {Mocked} from 'vitest'
 import axios from 'axios'
-import {FinnaProvider, isFinnaBookRecord, resolveBookCoverUrl} from '@/services/book-providers/finna.ts'
+import {FinnaProvider, isFinnaBookRecord} from '@/services/book-providers/finna.ts'
 import {BookProviderError} from '@/services/book-providers/index.ts'
 
 vi.mock('axios')
 const mockedAxios = axios as Mocked<typeof axios>
 
-let imageWidth = 100
-let imageHeight = 100
-let imageFails = false
-
 beforeEach(() => {
-    imageWidth = 100
-    imageHeight = 100
-    imageFails = false
-    vi.stubGlobal('Image', function () {
-        return {
-            naturalWidth: imageWidth,
-            naturalHeight: imageHeight,
-            onload: null as (() => void) | null,
-            onerror: null as (() => void) | null,
-            set src(_: string) {
-                if (imageFails) this.onerror?.()
-                else this.onload?.()
-            },
-        }
-    })
     mockedAxios.get.mockReset()
 })
 
@@ -59,17 +40,14 @@ describe('FinnaProvider', () => {
             expect(result[0]).toMatchObject({
                 provider: 'finna',
                 id: 'book1',
-                helmetId: 'book1',
-                title: '1984',
+                name: '1984',
                 year: 2021,
                 language: 'eng',
-                authors: ['George Orwell'],
-                genres: ['Dystopia'],
-                pages: '328',
+                author: 'George Orwell',
+                genre: 'Dystopia',
+                pages: 328,
+                extra_data: {helmet_id: 'book1'},
             })
-            expect(result[0].coverUrl).toBe(
-                'https://api.finna.fi/Cover/Show?recordid=book1',
-            )
         })
 
         test('handles missing records gracefully', async () => {
@@ -124,14 +102,14 @@ describe('FinnaProvider', () => {
             expect(result[0]).toMatchObject({
                 provider: 'finna',
                 id: 'x',
-                helmetId: 'x',
-                title: '',
-                authors: [],
-                genres: undefined,
+                name: '',
+                author: undefined,
+                genre: undefined,
                 language: undefined,
                 year: undefined,
-                pages: undefined,
+                extra_data: {helmet_id: 'x'},
             })
+            expect(result[0].pages).toBeNaN()
         })
     })
 
@@ -144,7 +122,7 @@ describe('FinnaProvider', () => {
                 },
             })
             const {result} = await FinnaProvider.fetch({})
-            expect(result[0].pages).toBe('328')
+            expect(result[0].pages).toBe(328)
         })
 
         test('splits on ";"', async () => {
@@ -155,10 +133,10 @@ describe('FinnaProvider', () => {
                 },
             })
             const {result} = await FinnaProvider.fetch({})
-            expect(result[0].pages).toBe('456')
+            expect(result[0].pages).toBe(456)
         })
 
-        test('returns undefined when no separator is present', async () => {
+        test('returns NaN when no separator is present', async () => {
             mockedAxios.get.mockResolvedValue({
                 data: {
                     resultCount: 1,
@@ -166,10 +144,10 @@ describe('FinnaProvider', () => {
                 },
             })
             const {result} = await FinnaProvider.fetch({})
-            expect(result[0].pages).toBeUndefined()
+            expect(result[0].pages).toBeNaN()
         })
 
-        test('returns undefined when physicalDescriptions is missing', async () => {
+        test('returns NaN when physicalDescriptions is missing', async () => {
             mockedAxios.get.mockResolvedValue({
                 data: {
                     resultCount: 1,
@@ -177,30 +155,7 @@ describe('FinnaProvider', () => {
                 },
             })
             const {result} = await FinnaProvider.fetch({})
-            expect(result[0].pages).toBeUndefined()
-        })
-    })
-
-    describe('cover handling', () => {
-        test('omits coverUrl when the cover is a placeholder image', async () => {
-            imageWidth = 10
-            imageHeight = 10
-            mockedAxios.get.mockResolvedValue({
-                data: {resultCount: 1, records: [baseBook]},
-            })
-
-            const {result} = await FinnaProvider.fetch({})
-            expect(result[0].coverUrl).toBeUndefined()
-        })
-
-        test('omits coverUrl when the image fails to load', async () => {
-            imageFails = true
-            mockedAxios.get.mockResolvedValue({
-                data: {resultCount: 1, records: [baseBook]},
-            })
-
-            const {result} = await FinnaProvider.fetch({})
-            expect(result[0].coverUrl).toBeUndefined()
+            expect(result[0].pages).toBeNaN()
         })
     })
 
@@ -246,25 +201,5 @@ describe('isFinnaBookRecord', () => {
         expect(
             isFinnaBookRecord({provider: 'finna', id: 'x', helmetId: 42} as any),
         ).toBe(false)
-    })
-})
-
-describe('resolveBookCoverUrl', () => {
-    test('returns the cover URL when a real cover exists', async () => {
-        const url = await resolveBookCoverUrl('book1')
-        expect(url).toBe('https://api.finna.fi/Cover/Show?recordid=book1')
-    })
-
-    test('returns undefined when the cover is a placeholder image', async () => {
-        imageWidth = 10
-        imageHeight = 10
-        const url = await resolveBookCoverUrl('book1')
-        expect(url).toBeUndefined()
-    })
-
-    test('returns undefined when the image fails to load', async () => {
-        imageFails = true
-        const url = await resolveBookCoverUrl('book1')
-        expect(url).toBeUndefined()
     })
 })

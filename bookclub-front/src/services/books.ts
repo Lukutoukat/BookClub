@@ -1,53 +1,8 @@
-import type {CreateSavedBook, GenericBook, SavedBook, UpdateSavedBook} from "@/types.ts";
+import type {CreateSavedBook, SavedBook} from "@/types.ts";
 import {getAuthConfig} from "@/services/auth.ts";
 import axios from "axios";
-import {resolveBookCoverUrl} from "@/services/book-providers/finna.ts";
 
 const baseUrl = '/api/books'
-
-/**
- * Function to resolve a cover URL for the given saved book.
- * Returns undefined if book does not have a cover.
- */
-export async function resolveCoverUrl(savedBook: SavedBook): Promise<string | undefined> {
-    const helmetId = savedBook.extra_data?.helmet_id
-    if (!helmetId) {
-        return undefined
-    }
-    return resolveBookCoverUrl(helmetId)
-}
-
-export async function toGeneric(savedBook: SavedBook): Promise<GenericBook> {
-    const coverUrl = await resolveCoverUrl(savedBook)
-    return {
-        id: savedBook.id,
-        title: savedBook.name,
-        pages: savedBook.pages ? String(savedBook.pages) : undefined,
-        year: savedBook.year,
-        language: savedBook.language,
-        coverUrl: coverUrl,
-        authors: savedBook.author ? [savedBook.author] : [],
-        genres: savedBook.genre ? [savedBook.genre] : undefined,
-        extraData: {
-            helmetId: savedBook.extra_data?.helmet_id
-        }
-    }
-}
-
-export function toCreateBook(genericBook: GenericBook): CreateSavedBook {
-    return {
-        name: genericBook.title,
-        author: genericBook.authors?.[0] ?? undefined,
-        year: genericBook.year,
-        // Gets the first int in string
-        pages: genericBook.pages ? Number(genericBook.pages.replace(/(^\d+)(.+$)/i, '$1')) : undefined,
-        language: genericBook.language,
-        genre: genericBook.genres?.[0],
-        extra_data: {
-            helmet_id: genericBook.extraData?.helmetId
-        }
-    }
-}
 
 const getAll = () => {
 	return axios
@@ -73,7 +28,7 @@ const createForPropose = (cycle_id: string, book: CreateSavedBook) => {
 		.then((res) => res.data)
 }
 
-const update = (bookId: string, book: UpdateSavedBook) => {
+const update = (bookId: string, book: CreateSavedBook) => {
 	return axios
 		.put<SavedBook>(`${baseUrl}/${bookId}`, book, getAuthConfig())
 		.then((res) => res.data)
