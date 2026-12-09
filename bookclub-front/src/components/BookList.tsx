@@ -1,7 +1,7 @@
 import { useState, useEffect, forwardRef, useImperativeHandle, useRef } from 'react'
 
 import bookService from '@/services/books'
-import {type Book, bookHasProposalId, type SavedBook} from "@/types.ts"
+import {bookHasProposalId, type SavedBook} from "@/types.ts"
 import proposeService from '@/services/propose'
 import voteService, { type VoteFields } from '@/services/vote'
 import resultService from '@/services/results'
@@ -37,7 +37,7 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 	const [books, setBooks] = useState<SavedBook[]>([])
 	const [isLoading, setIsLoading] = useState(true)
 	const [errorMessage, setErrorMessage] = useState<string | null>(null)
-	const [isShowingBookForm, setIsShowingBookForm] = useState<Book | null>(null)
+	const [isShowingBookForm, setIsShowingBookForm] = useState<SavedBook | null>(null)
 	const bookFormRef = useRef<HTMLDivElement>(null)
 	const isVotingPhase = show === 'votedBooks'
 	const isReadOnly = show === 'over'
@@ -113,7 +113,7 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 		}
 	}
 
-	const toggleBookForm = (book: Book) => {
+	const toggleBookForm = (book: SavedBook) => {
 		setIsShowingBookForm((currentBook) => (currentBook ? null : book))
 	}
 

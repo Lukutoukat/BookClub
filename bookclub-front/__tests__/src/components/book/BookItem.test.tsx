@@ -4,11 +4,15 @@ import {describe, test, expect, vi, beforeEach} from 'vitest'
 import BookItem, {type BookItemAction} from '@/components/book/BookItem.tsx'
 import {isLanguageCode} from '@/lib/bookLanguages'
 import type {Book} from '@/types'
+import {useBookCover} from '@/hooks/useBookCover.ts'
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({t: (key: string) => key}),
 }))
 
+vi.mock('@/hooks/useBookCover.ts', () => ({
+    useBookCover: vi.fn(() => ({coverUrl: null})),
+}))
 
 vi.mock('@/lib/bookLanguages', () => ({
     isLanguageCode: vi.fn(),
@@ -103,6 +107,12 @@ describe('BookItem', () => {
         test('does not render language when absent', () => {
             render(<BookItem book={mockBook({language: undefined})}/>)
             expect(screen.queryByText(/label:/)).toBeNull()
+        })
+
+        test('renders cover image when coverUrl is available', () => {
+            vi.mocked(useBookCover).mockReturnValueOnce({coverUrl: 'https://example.com/cover.jpg'} as any)
+            render(<BookItem book={mockBook()}/>)
+            expect(screen.getByAltText('Book Cover')).toBeDefined()
         })
     })
 

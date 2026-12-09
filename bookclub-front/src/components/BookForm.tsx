@@ -13,7 +13,7 @@ import { SectionHeader } from './SectionHeader'
 import { useNotification } from '@/context/NotificationContext'
 import { HelmetBookSearch } from './HelmetBookSearch'
 import { getPageCount, getPrimaryAuthor, type FinnaBook } from '@/services/finna'
-import type {Book, CreateSavedBook} from "@/types.ts";
+import type {CreateSavedBook, SavedBook} from "@/types.ts";
 
 interface BookFormState {
 	id?: string
@@ -48,7 +48,7 @@ const MAX_COMMENT_LENGTH = 40000
 type BookFormProps = {
 	title?: string
 	description?: string
-	bookToEdit?: Book | boolean
+	bookToEdit?: SavedBook | boolean
 	buttonText?: string
 	buttonAction?: () => void
 	secondaryButtonText?: string
@@ -238,10 +238,6 @@ const BookForm = ({
 		try {
 			if (bookToEdit !== undefined) {
 				if (typeof bookToEdit !== 'boolean') {
-					if (!bookToEdit.id) {
-						return
-					}
-
 					const bookToUpdateSubmit: CreateSavedBook = {
 						isbn: newBook.isbn ? cleanISBN(newBook.isbn) : undefined,
 						name: newBook.name,
