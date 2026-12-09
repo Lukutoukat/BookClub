@@ -109,34 +109,45 @@ describe('FinnaProvider', () => {
                 year: undefined,
                 extra_data: {helmet_id: 'x'},
             })
-            expect(result[0].pages).toBeNaN()
+            expect(result[0].pages).toBeUndefined()
         })
     })
 
     describe('extractPageCount (via fetch)', () => {
-        test('splits on ":"', async () => {
+        test('splits on ":" and extracts the first int', async () => {
             mockedAxios.get.mockResolvedValue({
                 data: {
                     resultCount: 1,
-                    records: [{...baseBook, physicalDescriptions: ['328: 20 cm']}],
+                    records: [{...baseBook, physicalDescriptions: ['328 sivua: 20 cm']}],
                 },
             })
             const {result} = await FinnaProvider.fetch({})
             expect(result[0].pages).toBe(328)
         })
 
-        test('splits on ";"', async () => {
+        test('splits on ";" and extracts the first int', async () => {
             mockedAxios.get.mockResolvedValue({
                 data: {
                     resultCount: 1,
-                    records: [{...baseBook, physicalDescriptions: ['456; 20 cm']}],
+                    records: [{...baseBook, physicalDescriptions: ['456 sivua; 20 cm']}],
                 },
             })
             const {result} = await FinnaProvider.fetch({})
             expect(result[0].pages).toBe(456)
         })
 
-        test('returns NaN when no separator is present', async () => {
+        test('extracts first int when description has leading non-digits before the separator', async () => {
+            mockedAxios.get.mockResolvedValue({
+                data: {
+                    resultCount: 1,
+                    records: [{...baseBook, physicalDescriptions: ['xii, 348 sivua : kuv. ; 24 cm']}],
+                },
+            })
+            const {result} = await FinnaProvider.fetch({})
+            expect(result[0].pages).toBe(348)
+        })
+
+        test('returns undefined when no separator is present', async () => {
             mockedAxios.get.mockResolvedValue({
                 data: {
                     resultCount: 1,
@@ -144,10 +155,21 @@ describe('FinnaProvider', () => {
                 },
             })
             const {result} = await FinnaProvider.fetch({})
-            expect(result[0].pages).toBeNaN()
+            expect(result[0].pages).toBeUndefined()
         })
 
-        test('returns NaN when physicalDescriptions is missing', async () => {
+        test('returns undefined when the segment before the separator has no digits', async () => {
+            mockedAxios.get.mockResolvedValue({
+                data: {
+                    resultCount: 1,
+                    records: [{...baseBook, physicalDescriptions: ['sivuja : 20 cm']}],
+                },
+            })
+            const {result} = await FinnaProvider.fetch({})
+            expect(result[0].pages).toBeUndefined()
+        })
+
+        test('returns undefined when physicalDescriptions is missing', async () => {
             mockedAxios.get.mockResolvedValue({
                 data: {
                     resultCount: 1,
@@ -155,7 +177,18 @@ describe('FinnaProvider', () => {
                 },
             })
             const {result} = await FinnaProvider.fetch({})
-            expect(result[0].pages).toBeNaN()
+            expect(result[0].pages).toBeUndefined()
+        })
+
+        test('returns undefined when physicalDescriptions is an empty array', async () => {
+            mockedAxios.get.mockResolvedValue({
+                data: {
+                    resultCount: 1,
+                    records: [{...baseBook, physicalDescriptions: []}],
+                },
+            })
+            const {result} = await FinnaProvider.fetch({})
+            expect(result[0].pages).toBeUndefined()
         })
     })
 
