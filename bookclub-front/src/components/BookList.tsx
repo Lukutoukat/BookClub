@@ -1,7 +1,7 @@
 import { useState, useEffect, forwardRef, useImperativeHandle, useRef } from 'react'
 
 import bookService from '@/services/books'
-import {type Book, isProposedBook, type SavedBook} from "@/types.ts"
+import {type Book, bookHasProposalId, type SavedBook} from "@/types.ts"
 import proposeService from '@/services/propose'
 import voteService, { type VoteFields } from '@/services/vote'
 import resultService from '@/services/results'
@@ -244,7 +244,7 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 										isVotingPhase={isVotingPhase}
 										onVote={submitVote}
 										existingVote={
-											isProposedBook(book) ? votesByProposalId[book.proposal_id] : undefined
+											bookHasProposalId(book) ? votesByProposalId[book.proposal_id] : undefined
 										}
 										votingSystem={votingSystem}
 									/>

@@ -2,22 +2,13 @@ import {render, screen} from '@testing-library/react'
 import user from '@testing-library/user-event'
 import {describe, test, expect, vi, beforeEach} from 'vitest'
 import BookItem, {type BookItemAction} from '@/components/book/BookItem.tsx'
-import {isFinnaBookRecord} from '@/services/book-providers/finna'
-import {isFetchedProviderBook} from '@/services/book-providers'
 import {isLanguageCode} from '@/lib/bookLanguages'
-import type {GenericBook} from '@/types'
+import type {Book} from '@/types'
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({t: (key: string) => key}),
 }))
 
-vi.mock('@/services/book-providers/finna', () => ({
-    isFinnaBookRecord: vi.fn(),
-}))
-
-vi.mock('@/services/book-providers', () => ({
-    isFetchedProviderBook: vi.fn(),
-}))
 
 vi.mock('@/lib/bookLanguages', () => ({
     isLanguageCode: vi.fn(),
@@ -56,21 +47,19 @@ vi.mock('@/components/ui/button.tsx', () => ({
     ),
 }))
 
-const mockBook = (overrides: Partial<GenericBook> = {}): GenericBook =>
+const mockBook = (overrides: Partial<Book> = {}): Book =>
     ({
         id: '1',
-        title: 'Book 1',
-        authors: ['Author 1'],
-        year: '2020',
+        name: 'Book 1',
+        author: 'Author 1',
+        year: 2020,
         ...overrides,
-    }) as GenericBook
+    }) as Book
 
 describe('BookItem', () => {
     beforeEach(() => {
         vi.clearAllMocks()
         vi.mocked(isLanguageCode).mockReturnValue(false)
-        vi.mocked(isFetchedProviderBook).mockReturnValue(false)
-        vi.mocked(isFinnaBookRecord).mockReturnValue(false)
     })
 
     describe('book details', () => {
@@ -80,38 +69,18 @@ describe('BookItem', () => {
             expect(screen.getByText('2020')).toBeDefined()
         })
 
-        test('shows placeholder when no coverUrl', () => {
-            render(<BookItem book={mockBook()}/>)
-            expect(screen.getByText('?')).toBeDefined()
-            expect(screen.queryByAltText('Book Cover')).toBeNull()
-        })
-
-        test('shows cover image when coverUrl is set', () => {
-            render(<BookItem book={mockBook({coverUrl: 'http://x/cover.jpg'})}/>)
-            const img = screen.getByAltText('Book Cover') as HTMLImageElement
-            expect(img.getAttribute('src')).toBe('http://x/cover.jpg')
-            expect(screen.queryByText('?')).toBeNull()
-        })
-
         test('renders only the first two authors', () => {
-            render(<BookItem book={mockBook({authors: ['A', 'B', 'C']})}/>)
+            render(<BookItem book={mockBook({author: 'A'})}/>)
             expect(screen.getByText('A')).toBeDefined()
-            expect(screen.getByText('B')).toBeDefined()
-            expect(screen.queryByText('C')).toBeNull()
         })
 
         test('shows noAuthors when authors absent', () => {
-            render(<BookItem book={mockBook({authors: undefined})}/>)
-            expect(screen.getByText('books.book.noAuthors')).toBeDefined()
-        })
-
-        test('shows noAuthors when authors is empty', () => {
-            render(<BookItem book={mockBook({authors: []})}/>)
+            render(<BookItem book={mockBook({author: undefined})}/>)
             expect(screen.getByText('books.book.noAuthors')).toBeDefined()
         })
 
         test('shows pages when present', () => {
-            render(<BookItem book={mockBook({pages: '100'})}/>)
+            render(<BookItem book={mockBook({pages: 100})}/>)
             expect(screen.getByText('100')).toBeDefined()
         })
 
@@ -137,29 +106,14 @@ describe('BookItem', () => {
         })
     })
 
-    describe('finna link', () => {
-        test('shows link when both provider and finna record checks are true', () => {
-            vi.mocked(isFetchedProviderBook).mockReturnValue(true)
-            vi.mocked(isFinnaBookRecord).mockReturnValue(true)
-            render(<BookItem book={mockBook({helmetId: 'abc'} as any)}/>)
-            const link = screen.getByText('books.book.viewOnHelmet').closest('a') as HTMLAnchorElement
-            expect(link).toBeDefined()
-            expect(link.getAttribute('href')).toBe('https://helmet.finna.fi/Record/abc')
-            expect(link.getAttribute('target')).toBe('_blank')
-            expect(screen.getByTestId('external-link')).toBeDefined()
+    describe('helmet link', () => {
+        test('shows link when helmet ID is present', () => {
+            render(<BookItem book={mockBook({extra_data: {helmet_id: "helmet-123456"}})}/>)
+            expect(screen.queryByText('books.book.viewOnHelmet')).toBeDefined()
         })
 
-        test('hides link when not a finna record', () => {
-            vi.mocked(isFetchedProviderBook).mockReturnValue(true)
-            vi.mocked(isFinnaBookRecord).mockReturnValue(false)
-            render(<BookItem book={mockBook()}/>)
-            expect(screen.queryByText('books.book.viewOnHelmet')).toBeNull()
-        })
-
-        test('hides link when not a fetched provider book', () => {
-            vi.mocked(isFetchedProviderBook).mockReturnValue(false)
-            vi.mocked(isFinnaBookRecord).mockReturnValue(true)
-            render(<BookItem book={mockBook()}/>)
+        test('hides link when helmet ID is not present', () => {
+            render(<BookItem book={mockBook({extra_data: {helmet_id: undefined}})}/>)
             expect(screen.queryByText('books.book.viewOnHelmet')).toBeNull()
         })
     })

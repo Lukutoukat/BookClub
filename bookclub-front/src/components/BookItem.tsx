@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react'
 import {ChevronDown, ChevronUp, Trash2} from 'lucide-react'
 import {useTranslation} from 'react-i18next'
 
-import {isProposedBook, isResultBook, type SavedBook} from '@/types'
+import {bookHasOwnedByUser, bookHasProposalId, bookHasScore, type SavedBook} from '@/types'
 import {type VoteFields} from '@/services/vote'
 import {formatISBN} from '@/lib/isbnValidator'
 import {Badge} from '@/components/ui/badge'
@@ -63,7 +63,8 @@ const BookItem = ({
 		}
 	}
 
-	const isOwnedByUser = isProposedBook(book) && book.owned_by_user
+	const hasScore = bookHasScore(book)
+	const isOwnedByUser = bookHasOwnedByUser(book) ? book.owned_by_user : true
 
 	return (
 		<Card
@@ -73,7 +74,7 @@ const BookItem = ({
 		>
 			<CardContent className="card-content">
 				<div className="flex flex-row items-start gap-4 justify-between">
-					{isReadOnly && isResultBook(book) && (
+					{isReadOnly && hasScore && (
 						<div className="flex flex-col items-center justify-center shrink-0 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-primary/10 border border-primary/20 mr-3">
 							<span className="font-bold text-primary text-sm sm:text-lg md:text-2xl leading-none">
 								{book.score}
@@ -165,7 +166,7 @@ const BookItem = ({
 										const w = Number(val)
 										setWeight(w)
 										if (!book.id) return
-										if (!isProposedBook(book)) return
+										if (!bookHasProposalId(book)) return
 
 										await onVote(book.proposal_id, w, voteId ?? null)
 									}}

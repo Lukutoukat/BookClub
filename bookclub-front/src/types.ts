@@ -40,16 +40,20 @@ export interface ResultBook extends SavedBook {
     score: number
 }
 
-export function isProposedBook(value: SavedBook): value is ProposedBook {
+export function bookHasProposalId(value: SavedBook): value is SavedBook & {proposal_id: string} {
     return (
-        typeof (value as ProposedBook).proposal_id === 'string' &&
+        typeof (value as ProposedBook).proposal_id === 'string'
+    )
+}
+
+export function bookHasOwnedByUser(value: SavedBook): value is SavedBook & {owned_by_user: boolean} {
+    return (
         typeof (value as ProposedBook).owned_by_user === 'boolean'
     )
 }
 
-export function isResultBook(value: SavedBook): value is ResultBook {
+export function bookHasScore(value: SavedBook): value is SavedBook & { score: number } {
     return (
-        typeof (value as ResultBook).proposal_id === 'string' &&
         typeof (value as ResultBook).score === 'number'
     )
 }
