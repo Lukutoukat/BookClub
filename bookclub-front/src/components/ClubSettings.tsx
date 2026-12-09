@@ -90,7 +90,7 @@ const ClubSettings = () => {
 				</div>
 
 				{message ? (
-					<p className="form-error">
+					<p className="rounded-2xl form-error">
 						{message}
 					</p>
 				) : null}

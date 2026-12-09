@@ -24,8 +24,8 @@ const BookClubItem = ({ bookClub }: { bookClub: BookClub }) => {
 	}
 
 	return (
-		<Button onClick={handleClick} variant="ghost" className="w-full justify-start h-auto">
-			<Card className="list-card">
+		<Button onClick={handleClick} variant="ghost" className="w-full justify-start h-auto hover:bg-transparent dark:hover:bg-transparent">
+			<Card className="w-full border-border bg-accent/60 hover:bg-accent/90 shadow-sm transition-all cursor-pointer">
 				<CardContent className="card-content">
 					<h2 className="text-lg font-semibold text-foreground/90">{bookClub.name}</h2>
 				</CardContent>
@@ -57,7 +57,7 @@ const BookClubList = ({ bookClubs, isLoading, errorMessage }: Props) => {
 			<Card className="card-base">
 				<SectionHeader title={t('home.clubs.title')} description={description} />
 				<CardContent className="card-content">
-					<div className="padding-2 bg-destructive/10 border border-destructive/30 rounded text-destructive text-sm">
+					<div className="rounded-2xl form-error">
 						{errorMessage}
 					</div>
 				</CardContent>
