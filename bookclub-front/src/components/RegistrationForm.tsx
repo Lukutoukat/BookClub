@@ -5,7 +5,7 @@ import { SectionHeader } from './SectionHeader'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldLabel, FieldContent } from '@/components/ui/field'
 import { useNavigate } from 'react-router-dom'
 import { useNotification } from '@/context/NotificationContext'
@@ -84,14 +84,14 @@ const RegistrationForm = () => {
 
 	return (
 		<Card className="card-base">
-			<SectionHeader
-				title={t('user.registerTitle')}
-				description={t('user.registerDescription')}
-			/>
+			<CardHeader className='card-header'>
+				<CardTitle className='text-xl sm:text-2xl'>{t('user.registerTitle')}</CardTitle>
+				<CardDescription className='text-sm sm:text-base'>{t('user.registerDescription')}</CardDescription>
+			</CardHeader>
 
-			<CardContent className="card-content">
+			<CardContent className="card-content pt-4">
 				<form onSubmit={addUser} className="card-form">
-					<div className="form-grid">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 [&_[data-slot=field]]:gap-2">
 						<div className="sm:col-span-2">
 							<Field>
 								<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
@@ -161,12 +161,12 @@ const RegistrationForm = () => {
 						</Field>
 					</div>
 					{message && (
-						<div className="mt-4 p-3 bg-primary/10 border border-primary/30 rounded text-primary text-sm">
+						<div className="rounded-2xl form-error">
 							{message}
 						</div>
 					)}
 
-					<div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-4">
+					<div className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-5">
 						<p className="max-w-md text-xs text-muted-foreground">
 							{t('user.registerHint')}
 						</p>
