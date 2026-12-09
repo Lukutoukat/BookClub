@@ -37,7 +37,7 @@ export const useBookCover = (book: Book) => {
             setLoading(true)
             void resolveCover(helmetId)
         }
-    })
+    }, [book])
 
     return {loading, coverUrl}
 }
