@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@/utils/test-utils'
 import user from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
+import { AxiosError } from "axios";
 import RegistrationPage from '@/pages/RegistrationPage'
 import userService from '@/services/users'
 import { test, expect, describe, vi, beforeEach } from 'vitest'
@@ -67,6 +68,40 @@ describe('RegistrationPage', () => {
 			await waitFor(() => {
 				expect(screen.getByText('Registration saved.')).toBeDefined()
 			})
+		})
+
+		test('shows error message on axios exception', async () => {
+			vi.mocked(userService.create).mockRejectedValue(new AxiosError('Request failed'))
+
+			const userInstance = user.setup()
+			render(<RegistrationPage />)
+
+			await userInstance.type(screen.getByLabelText('Email address'), 'test@test')
+			await userInstance.type(screen.getByLabelText('Username'), 'testuser')
+			await userInstance.type(screen.getByLabelText('Password'), 'TestPass123')
+			await userInstance.type(screen.getByLabelText('Confirm password'), 'TestPass123')
+
+			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
+
+			const errorMessage = await screen.findByText('Registration failed.')
+			expect(errorMessage).toBeInTheDocument()
+		})
+
+		test('shows unexpected error message if something goes wrong', async () => {
+			vi.mocked(userService.create).mockRejectedValue(new Error('Request failed'))
+
+			const userInstance = user.setup()
+			render(<RegistrationPage />)
+
+			await userInstance.type(screen.getByLabelText('Email address'), 'test@test')
+			await userInstance.type(screen.getByLabelText('Username'), 'testuser')
+			await userInstance.type(screen.getByLabelText('Password'), 'TestPass123')
+			await userInstance.type(screen.getByLabelText('Confirm password'), 'TestPass123')
+
+			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
+
+			const errorMessage = await screen.findByText('Unexpected error occurred.')
+			expect(errorMessage).toBeInTheDocument()
 		})
 	})
 })

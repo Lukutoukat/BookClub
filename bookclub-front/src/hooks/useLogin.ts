@@ -33,10 +33,10 @@ export const useLogin = () => {
 
 					setMessage(backendMessage)
 				} else {
-					setMessage('Wrong credentials')
+					setMessage('Invalid username or password.')
 				}
 			} else {
-				setMessage('Wrong credentials')
+				setMessage('Invalid username or password.')
 			}
 			return false
 		}
