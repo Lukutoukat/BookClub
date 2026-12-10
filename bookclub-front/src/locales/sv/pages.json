@@ -141,7 +141,7 @@
             "description": "Välj hur medlemmarna röstar på föreslagna böcker under röstningsfasen.",
             "threeLevel": {
                 "title": "Trenivåröstning",
-                "description": "Medlemmar kan rösta +1, 0 eller -1 på varje bok för att visa preferens och vetoer."
+                "description": "Medlemmar kan rösta 0, 2 eller 3 på varje bok för att visa preferens."
             },
             "binary": {
                 "title": "Binär röstning",

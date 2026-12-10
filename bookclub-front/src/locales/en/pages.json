@@ -141,7 +141,7 @@
 			"description": "Choose how members vote on suggested books during the voting phase.",
 			"threeLevel": {
 				"title": "Three-level voting",
-				"description": "Members can vote +1, 0, or -1 for each book to express preference and vetoes."
+				"description": "Members can vote 0, 2, or 3 for each book to express preference."
 			},
 			"binary": {
 				"title": "Binary voting",
