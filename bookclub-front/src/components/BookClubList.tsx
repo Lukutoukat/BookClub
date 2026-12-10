@@ -24,8 +24,8 @@ const BookClubItem = ({ bookClub }: { bookClub: BookClub }) => {
 	}
 
 	return (
-		<Button onClick={handleClick} variant="ghost" className="w-full justify-start h-auto hover:bg-transparent dark:hover:bg-transparent">
-			<Card className="w-full border-border bg-accent/60 hover:bg-accent/90 shadow-sm transition-all cursor-pointer">
+		<Button onClick={handleClick} variant="ghost" className="w-full justify-start h-auto px-0 hover:bg-transparent dark:hover:bg-transparent">
+			<Card className="w-full border-border bg-accent/50 hover:bg-accent/70 hover:ring-1 hover:ring-input dark:hover:ring-border shadow-sm transition-all cursor-pointer">
 				<CardContent className="card-content">
 					<h2 className="text-lg font-semibold text-foreground/90">{bookClub.name}</h2>
 				</CardContent>

@@ -125,7 +125,7 @@ export const CycleTimeline = ({ cycle }: CycleTimelineProps) => {
         <Card data-testid='progress-card' className='mb-6 border-border/60 bg-card/90 shadow-lg shadow-slate-950/5 backdrop-blur'>
             <SectionHeader title={t('club.cycle.info.title')} />
             <CardContent className='px-4'>
-                <div className='flex w-full flex-col sm:flex-row justify-normal sm:justify-between mb-6 rounded-3xl bg-accent'>
+                <div className='flex w-full flex-col sm:flex-row justify-normal sm:justify-between mb-6 rounded-3xl bg-accent/90'>
                     <div className='flex flex-col flex-wrap pt-4 pb-2 sm:py-4 px-6'>
                         <span className='break-words'>
                             {t('club.cycle.info.phaseTitle')}
