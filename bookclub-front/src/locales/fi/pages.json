@@ -141,7 +141,7 @@
 			"description": "Valitse, miten jäsenet äänestävät ehdotettuja kirjoja äänestysvaiheessa.",
 			"threeLevel": {
 				"title": "Kolmiportainen äänestys",
-				"description": "Jäsenet voivat antaa jokaiselle kirjalle äänen +1, 0 tai -1."
+				"description": "Jäsenet voivat antaa jokaiselle kirjalle äänen 0, 2 tai 3."
 			},
 			"binary": {
 				"title": "Kyllä/ei-äänestys",
