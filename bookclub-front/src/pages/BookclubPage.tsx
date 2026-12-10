@@ -32,6 +32,8 @@ interface HomeTabProps {
 const HomeTab = ({bookclubId}: HomeTabProps) => {
 	const {t} = useTranslation('pages')
 	const {showError} = useNotification()
+	const [searchParams] = useSearchParams()
+	const isHomeTab = (searchParams.get('tab') ?? 'home') === 'home'
 
 	const [currentCycle, setCurrentCycle] = useState<CycleWithStatus>()
 	const [nextEvent, setNextEvent] = useState<Event | null>(null)
@@ -39,11 +41,16 @@ const HomeTab = ({bookclubId}: HomeTabProps) => {
 	const bookListRef = useRef<BookListHandle>(null)
 
 	useEffect(() => {
+		if (!isHomeTab) return
+
+		let cancelled = false
 		const fetchHomeData = async () => {
 			const [cycleResult, eventResult] = await Promise.allSettled([
 				cycleService.getLatestCycle(bookclubId),
 				eventService.getNextEvent(bookclubId)
 			])
+
+			if (cancelled) return
 
 			if (cycleResult.status === 'fulfilled') {
 				setCurrentCycle(cycleResult.value)
@@ -61,7 +68,11 @@ const HomeTab = ({bookclubId}: HomeTabProps) => {
 		}
 
 		void fetchHomeData()
-	}, [bookclubId])
+
+		return () => {
+			cancelled = true
+		}
+	}, [bookclubId, isHomeTab, showError])
 
 	const handleBookAdded = async () => {
 		await bookListRef.current?.reload()

@@ -182,6 +182,29 @@ describe('BookclubPage', () => {
         expect(await screen.findByText('Events for 1 (admin)')).toBeInTheDocument()
     })
 
+    it('refreshes the latest cycle when returning to the Home tab', async () => {
+        vi.mocked(cycleService.getLatestCycle)
+            .mockResolvedValueOnce({id: 1, phase: 'proposal'} as any)
+            .mockResolvedValueOnce({id: 2, phase: 'voting'} as any)
+
+        window.history.replaceState(null, '', '/')
+        const user = userEvent.setup()
+        render(<BookclubPage/>)
+
+        expect(await screen.findByText('Suggest a book')).toBeInTheDocument()
+        expect(cycleService.getLatestCycle).toHaveBeenCalledTimes(1)
+
+        await user.click(screen.getByRole('tab', {name: 'Cycles'}))
+        expect(await screen.findByText('Cycle history')).toBeInTheDocument()
+
+        await user.click(screen.getByRole('tab', {name: 'Home'}))
+
+        await waitFor(() => {
+            expect(cycleService.getLatestCycle).toHaveBeenCalledTimes(2)
+            expect(screen.queryByText('Suggest a book')).not.toBeInTheDocument()
+        })
+    })
+
     it('shows the next upcoming event on the Home tab', async () => {
         vi.mocked(eventService.getNextEvent).mockResolvedValue({
             id: 'event-1',
