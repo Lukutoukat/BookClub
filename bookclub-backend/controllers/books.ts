@@ -1,7 +1,18 @@
 import express, {type Request, type Response} from 'express'
 import {prisma} from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
-import {type Book, createBook, parseBook, parseCreateBook, toSafeBook} from "../services/bookService.ts";
+import {
+    type Book,
+    type BookUpdateRequest,
+    updateBookSchema,
+    createBook,
+    getBook,
+    parseBook,
+    parseCreateBook,
+    toSafeBook,
+    updateBook
+} from "../services/bookService.ts";
+import validateBody from "../middleware/bodyValidator.ts";
 
 const bookRouter = express.Router()
 
@@ -122,51 +133,33 @@ bookRouter.post(
   }
 )
 
-bookRouter.put('/:id', userExtractor, async (req: Request, res: Response) => {
-  const updatedBook: Book = req.body as Book
+bookRouter.put('/:id', userExtractor, validateBody(updateBookSchema), async (req: Request<{id: string}, unknown, BookUpdateRequest>, res: Response) => {
+    const userId = req.user!.id
+    
+    const bookId = req.params.id
+    const updateRequest: BookUpdateRequest = req.body
 
-  if (req.user) {
     try {
-      const book = await prisma.book.findUnique({
-        where: { id: updatedBook.id }
-      })
-
-      if (!book) {
-        return res.status(404).json({
-          error: 'book not found'
-        })
-      }
-
-      if (book.user_id !== req.user.id) {
-        return res.status(403).json({
-          error: 'not authorized to update this book'
-        })
-      }
-
-      const result = await prisma.book.update({
-        where: { id: updatedBook.id },
-        data: {
-          id: updatedBook.id,
-          isbn: updatedBook.isbn,
-          name: updatedBook.name,
-          author: updatedBook.author,
-          year: updatedBook.year,
-          pages: updatedBook.pages,
-          comment: updatedBook.comment,
-          language: updatedBook.language,
-          genre: updatedBook.genre
+        const book = await getBook(bookId)
+        if (!book) {
+            return res.status(404).json({ error: 'book not found' })
         }
-      })
 
-      return res.json(result)
+        if (book.user_id !== userId) {
+            return res.status(403).json({ error: 'not authorized to update this book' })
+        }
+
+        const updatedBook = await updateBook(bookId, updateRequest)
+        if (!updatedBook) {
+            return res.status(500).json({ error: 'failed to update book' })
+        }
+
+        const safeUpdatedBook = toSafeBook(updatedBook)
+        return res.status(200).json(safeUpdatedBook)
     } catch (error) {
-      console.error('PUT /api/books/:id error:', error)
-      return res.status(500).json({ error: 'database error' })
+        console.error('PUT /api/books/:id error:', error)
+        return res.status(500).json({error: 'database error'})
     }
-  } else {
-    res.status(401).json({ error: 'user not found' })
-  }
-  return
 })
 
 bookRouter.put('/:id/remove', userExtractor, async (req, res) => {

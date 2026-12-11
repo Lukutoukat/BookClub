@@ -1,6 +1,8 @@
 import * as z from 'zod'
 import {prisma} from "../db.ts";
 
+// -- Schemas --
+
 const bookExtraDataSchema = z.object({
     helmet_id: z.string("helmet.id")
                     .regex(/^helmet\.\d+$/) // helmet.12345
@@ -11,26 +13,35 @@ const bookExtraDataSchema = z.object({
 
 const bookSchema = z.object({
     id: z.string(),
-    name: z.string().nullish().optional(),
-    author: z.string().nullish().optional(),
-    year: z.int().nullish().optional(),
-    isbn: z.string().nullish().optional(),
-    pages: z.number().nullish().optional(),
-    comment: z.string().nullish().optional(),
-    language: z.string().nullish().optional(),
-    genre: z.string().nullish().optional(),
-    user_id: z.string().nullish().optional(),
-    extra_data: bookExtraDataSchema.nullish().optional()
+    name: z.string().nullish(),
+    author: z.string().nullish(),
+    year: z.int().nullish(),
+    isbn: z.string().nullish(),
+    pages: z.int().nonnegative().nullish(),
+    comment: z.string().nullish(),
+    language: z.string().nullish(),
+    genre: z.string().nullish(),
+    user_id: z.string().nullish(),
+    extra_data: bookExtraDataSchema.nullish()
 })
 
 const createBookSchema = bookSchema.omit({user_id: true, id: true}).extend({
     name: z.string() // Make name required for creation requests
 })
+
+const updateBookSchema = bookSchema.omit({ id: true, user_id: true})
 const safeBookSchema = bookSchema.omit({ user_id: true })
+
+export { updateBookSchema }
+
+// -- Types --
 
 export type Book = z.infer<typeof bookSchema>
 export type CreateBook = z.infer<typeof createBookSchema>
+export type BookUpdateRequest = z.infer<typeof updateBookSchema>
 export type SafeBook = z.infer<typeof safeBookSchema>
+
+// -- Methods --
 
 /**
  * Parses an unknown object into a standard book.
@@ -53,6 +64,49 @@ export function parseCreateBook(book: unknown): CreateBook | undefined {
  */
 export function toSafeBook(book: Book): SafeBook {
     return safeBookSchema.parse(book)
+}
+
+/**
+ * Get a book from the database by its ID.
+ */
+export async function getBook(bookId: string) {
+    return await prisma.book.findUnique({
+        where: {id: bookId}
+    })
+}
+
+/**
+ * Update a book by the given ID.
+ * Throws an error if the book was not found.
+ */
+export async function updateBook(bookId: string, book: BookUpdateRequest) {
+    const existing = await prisma.book.findUniqueOrThrow({
+        where: {id: bookId},
+        select: {extra_data: true},
+    });
+
+    const result = await prisma.book.update({
+        where: {id: bookId},
+        data: {
+            isbn: book.isbn,
+            name: book.name,
+            author: book.author,
+            year: book.year,
+            pages: book.pages,
+            comment: book.comment,
+            language: book.language,
+            genre: book.genre,
+            extra_data: {
+                ...(existing.extra_data as object),
+                ...book.extra_data,
+            }
+        }
+    })
+
+    if (!result)
+        throw new Error("Book did not exist")
+
+    return parseBook(result)!
 }
 
 /**

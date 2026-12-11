@@ -8,6 +8,7 @@
     "success": {
         "bookCreated": "Kirja luotu onnistuneesti!",
         "bookDeleted": "Kirja poistettu onnistuneesti!",
+        "bookEdited": "Kirja muokattu onnistuneesti!",
         "bookProposed": "Kirja ehdotettu onnistuneesti!",
         "register": "Rekisteröityminen tallennettu.",
         "memberRemoved": "Kerhon jäsen poistettu onnistuneesti.",
@@ -35,6 +36,7 @@
             "deleteClub": "Kerhon poistaminen epäonnistui.",
             "deleteMember": "Jäsenen poistaminen epäonnistui.",
             "deleteBook": "Kirjan poistaminen epäonnistui.",
+            "editBook": "Kirjan muokkaaminen epäonnistui.",
             "createCycle": "Syklin luominen epäonnistui.",
             "helmetLoadLanguages": "Kielten lataaminen epäonnistui.",
             "helmetNoBooks": "Kirjoja ei löytynyt.",
