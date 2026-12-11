@@ -151,7 +151,7 @@ const BookList = forwardRef<BookListHandle, BookListProps>((props, ref) => {
 			<Card className="card-base">
 				<SectionHeader title={t('books.saved.title', { ns: 'pages' })} description={`${description} ${bookCount}`} />
 				<CardContent className="card-content">
-					<div className="padding-2 bg-destructive/10 border border-destructive/30 rounded text-destructive text-sm">
+					<div className="rounded-2xl form-error">
 						{errorMessage}
 					</div>
 				</CardContent>
