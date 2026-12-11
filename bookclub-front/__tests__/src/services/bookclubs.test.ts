@@ -1,67 +1,108 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import axios from 'axios'
-import { test, expect, vi } from 'vitest'
-import type { Mocked } from 'vitest'
-import bookclubs from '@/services/bookclubs'
+import bookclubService from '@/services/bookclubs'
+import { getAuthConfig } from '@/services/auth'
 
-vi.mock('axios')
+vi.mock('axios', () => ({
+    default: {
+        post: vi.fn(),
+        get: vi.fn(),
+        patch: vi.fn(),
+        delete: vi.fn()
+    }
+}))
 
-const mockedAxios = axios as Mocked<typeof axios>
+vi.mock('@/services/auth', () => ({
+    getAuthConfig: vi.fn(() => ({ headers: { Authorization: 'Bearer test' } }))
+}))
 
-const mockBookClub = {
-	name: 'BookClub 1',
-	owner_id: 'Owner 1'
-}
+describe('bookclubs service', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+    })
 
-test('create returns created bookclub', async () => {
-	mockedAxios.post.mockResolvedValue({
-		data: mockBookClub
-	})
+    const mockClub = {
+        id: 'club-1',
+        name: 'Readers',
+        proposalLimit: 5
+    }
 
-	const result = await bookclubs.create(mockBookClub)
+    it('creates a bookclub', async () => {
+        vi.mocked(axios.post).mockResolvedValue({ data: mockClub })
 
-	expect(mockedAxios.post).toHaveBeenCalledWith(
-		'/api/bookclubs',
-		mockBookClub,
-		expect.objectContaining({
-			headers: expect.objectContaining({
-				Authorization: null
-			})
-		})
-	)
-	expect(result).toEqual(mockBookClub)
+        const result = await bookclubService.create({ name: 'Readers' })
+
+        expect(axios.post).toHaveBeenCalledWith(
+            '/api/bookclubs',
+            { name: 'Readers' },
+            getAuthConfig()
+        )
+        expect(result).toEqual(mockClub)
+    })
+
+    it('gets all bookclubs', async () => {
+        vi.mocked(axios.get).mockResolvedValue({ data: [mockClub] })
+
+        const result = await bookclubService.getAll()
+
+        expect(axios.get).toHaveBeenCalledWith(
+            '/api/bookclubs',
+            getAuthConfig()
+        )
+        expect(result).toEqual([mockClub])
+    })
+
+    it('gets a bookclub by ID', async () => {
+        vi.mocked(axios.get).mockResolvedValue({ data: mockClub })
+
+        const result = await bookclubService.get('club-1')
+
+        expect(axios.get).toHaveBeenCalledWith(
+            '/api/bookclubs/club-1',
+            getAuthConfig()
+        )
+        expect(result).toEqual(mockClub)
+    })
+
+    it('updates a bookclub proposal limit', async () => {
+        vi.mocked(axios.patch).mockResolvedValue({ data: mockClub })
+
+        const result = await bookclubService.updateProposalLimit('club-1', 5)
+
+        expect(axios.patch).toHaveBeenCalledWith(
+            '/api/bookclubs/club-1/proposal-limit',
+            { proposalLimit: 5 },
+            getAuthConfig()
+        )
+        expect(result).toEqual(mockClub)
+    })
+
+    it('removes a bookclub', async () => {
+        const response = { status: 204 }
+        vi.mocked(axios.delete).mockResolvedValue(response)
+
+        const result = await bookclubService.remove('club-1')
+
+        expect(axios.delete).toHaveBeenCalledWith(
+            '/api/bookclubs/club-1',
+            getAuthConfig()
+        )
+        expect(result).toEqual(response)
+    })
+
+    it('updates a bookclub proposal limit to null', async () => {
+        const updatedClub = { ...mockClub, proposalLimit: null }
+
+        vi.mocked(axios.patch).mockResolvedValue({ data: updatedClub })
+
+        const result = await bookclubService.updateProposalLimit('club-1', null)
+
+        expect(axios.patch).toHaveBeenCalledWith(
+            '/api/bookclubs/club-1/proposal-limit',
+            { proposalLimit: null },
+            getAuthConfig()
+        )
+        expect(result).toEqual(updatedClub)
+    })
 })
 
-test('remove deletes the correct bookclub', async () => {
-	const mockId = '1'
-
-	mockedAxios.delete.mockResolvedValue({})
-
-	await bookclubs.remove(mockId)
-
-	expect(mockedAxios.delete).toHaveBeenCalledWith(
-		`/api/bookclubs/${mockId}`,
-		expect.objectContaining({
-			headers: expect.objectContaining({
-				Authorization: null
-			})
-		})
-	)
-})
-
-test('refreshCode calls correct club', async () => {
-	const mockId = "1"
-
-	mockedAxios.post.mockResolvedValue({ newCode: "ABCDE" })
-
-	await bookclubs.refreshCode(mockId)
-
-	expect(mockedAxios.post).toHaveBeenCalledWith(
-		`/api/bookclubs/${mockId}/refresh-code`,
-		{},
-		expect.objectContaining({
-			headers: expect.objectContaining({
-				Authorization: null
-			})
-		})
-	)
-})

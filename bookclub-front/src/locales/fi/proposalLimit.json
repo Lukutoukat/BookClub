@@ -1,0 +1,12 @@
+{
+  "proposalLimit": {
+    "title": "Ehdotusten enimmäismäärä",
+    "description": "Aseta, kuinka monta kirjaa jäsenet voivat ehdottaa kullakin kierroksella. Jätä tyhjäksi, jos rajaa ei ole.",
+    "fieldLabel": "Ehdotettavien kirjojen enimmäismäärä",
+    "noLimit": "Ei rajoitusta",
+    "saving": "Tallennetaan…",
+    "saved": "Ehdotusten enimmäismäärä tallennettu.",
+    "validation": "Anna positiivinen kokonaisluku tai jätä tyhjäksi, jos rajaa ei ole.",
+    "saveError": "Ehdotusten enimmäismäärän tallentaminen epäonnistui."
+  }
+}

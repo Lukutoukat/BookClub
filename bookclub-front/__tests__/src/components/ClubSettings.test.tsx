@@ -107,6 +107,11 @@ describe('ClubSettings', () => {
 	it('calls bookclubService.remove and navigates after delete', async () => {
 		vi.mocked(bookclubmembersService.getByClubId).mockResolvedValue([])
 		vi.mocked(bookclubService.remove).mockResolvedValue(undefined)
+		vi.mocked(bookclubService.get).mockResolvedValue({
+    	id: '1',
+    	name: 'Test Club',
+    	proposalLimit: null
+	})
 
 		render(<ClubSettingsDisplay bookclubId="1" />)
 
@@ -122,17 +127,23 @@ describe('ClubSettings', () => {
 		})
 	})
 
-	it('shows error toast when deletion fails', async () => {
-		vi.mocked(bookclubmembersService.getByClubId).mockResolvedValue([])
-		vi.mocked(bookclubService.remove).mockRejectedValue(new Error('Timed out'))
+		it('shows error toast when deletion fails', async () => {
+			vi.mocked(bookclubService.get).mockResolvedValue({
+				id: '1',
+				name: 'Test Club',
+				proposalLimit: null
+			})
 
-		render(<ClubSettingsDisplay bookclubId="1" />)
-		;(await screen.findByRole('button', { name: /Delete club/i })).click()
-		;(await screen.findByText('Delete')).click()
+			vi.mocked(bookclubmembersService.getByClubId).mockResolvedValue([])
+			vi.mocked(bookclubService.remove).mockRejectedValue(new Error('Timed out'))
 
-		expect(await screen.findByText('Failed to delete club: Timed out')).toBeDefined()
-		expect(mockNavigate).not.toHaveBeenCalled()
-	})
+			render(<ClubSettingsDisplay bookclubId="1" />)
+			;(await screen.findByRole('button', { name: /Delete club/i })).click()
+			;(await screen.findByText('Delete')).click()
+
+			expect(await screen.findByText('Failed to delete club: Timed out')).toBeDefined()
+			expect(mockNavigate).not.toHaveBeenCalled()
+		})
 
 	it('shows unexpected error message for non-axios errors', async () => {
 		const user = userEvent.setup()
