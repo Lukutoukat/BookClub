@@ -20,7 +20,7 @@ export interface BookItemAction {
     id: string,
     label: string,
     Icon?: React.ComponentType<{ "data-icon"?: string; className?: string }>
-    type: "default" | "destructive"
+    type: "default" | "destructive" | "outline"
     confirmation?: BookItemActionConfirmation
 }
 
@@ -111,26 +111,29 @@ const BookItem = ({book, actions, onAction}: BookItemProps) => {
                 </div>
 
                 {/* Action buttons */}
-                <div className="ml-auto mr-5">
+                <div className="flex gap-2 ml-auto mr-5">
                     {actions?.map(({id, type, Icon, label, confirmation}) => (
                         <>
                             {confirmation ? (
                                 <ButtonDialog
                                     key={id}
                                     buttonText={label}
-                                    buttonVariant={type === "destructive" ? "destructive" : "default"}
+                                    buttonVariant={type}
                                     buttonOnClick={() => onAction?.(id)}
                                     alertDialogText={confirmation.title}
                                     alertDialogDescription={confirmation.description}
                                     alertDialogContinueText={confirmation.continue}
-                                />
+                                >
+                                    {Icon && <Icon/>}
+                                </ButtonDialog>
                             ) : (
                                 <Button
                                     key={id}
                                     onClick={() => onAction?.(id)}
-                                    variant={type === "destructive" ? "destructive" : "default"}
+                                    variant={type}
+                                    size={(Icon && label === '') ? "icon" : "default"}
                                 >
-                                    {Icon && <Icon data-icon="inline-start" />}
+                                    {Icon && <Icon />}
                                     {label}
                                 </Button>
                             )}
