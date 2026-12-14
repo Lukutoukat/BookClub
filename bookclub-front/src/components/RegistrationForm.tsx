@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { AxiosError } from 'axios'
 import userService, { type CreateUser } from '@/services/users'
-import { SectionHeader } from './SectionHeader'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldLabel, FieldContent } from '@/components/ui/field'
 import { useNavigate } from 'react-router-dom'
 import { useNotification } from '@/context/NotificationContext'
@@ -18,7 +17,7 @@ const emptyUser: CreateUser = {
 }
 
 const RegistrationForm = () => {
-	const { t } = useTranslation('pages')
+	const { t, i18n } = useTranslation('pages')
 	const [newUser, setNewUser] = useState<CreateUser>(emptyUser)
 	const [confirmPassword, setConfirmPassword] = useState('')
 	const [message, setMessage] = useState<string | null>(null)
@@ -39,7 +38,7 @@ const RegistrationForm = () => {
 	}
 
 	const isValidPassword = (password: string) => {
-		return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(password)
+		return password.length >= 6
 	}
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {
@@ -51,9 +50,7 @@ const RegistrationForm = () => {
 		}
 
 		if (!isValidPassword(newUser.password)) {
-			alert(
-				t('user.passwordHint')
-			)
+            setMessage(t('user.passwordHint'))
 			return
 		}
 
@@ -67,7 +64,12 @@ const RegistrationForm = () => {
 			if (err instanceof AxiosError && err.response?.data) {
 				const errorData = err.response.data as Record<string, unknown>
 				if (errorData.error && typeof errorData.error === 'string') {
-					setMessage(errorData.error)
+					const errorMessage = errorData.error
+					const translationKey = `error.api.registration.${errorMessage}`
+					const translatedMessage = i18n.exists(translationKey, {ns: 'messages'})
+						? t(translationKey, {ns: 'messages'})
+						: t(`error.api.registration.failed`, {ns: 'messages'})
+					setMessage(translatedMessage)
 				} else {
 					setMessage(t('error.api.registrationFailed', { ns: 'messages' }))
 				}
@@ -81,14 +83,14 @@ const RegistrationForm = () => {
 
 	return (
 		<Card className="card-base">
-			<SectionHeader
-				title={t('user.registerTitle')}
-				description={t('user.registerDescription')}
-			/>
+			<CardHeader className='card-header'>
+				<CardTitle className='text-xl sm:text-2xl'>{t('user.registerTitle')}</CardTitle>
+				<CardDescription className='text-sm sm:text-base'>{t('user.registerDescription')}</CardDescription>
+			</CardHeader>
 
-			<CardContent className="card-content">
+			<CardContent className="card-content pt-4">
 				<form onSubmit={addUser} className="card-form">
-					<div className="form-grid">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 [&_[data-slot=field]]:gap-2">
 						<div className="sm:col-span-2">
 							<Field>
 								<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
@@ -136,8 +138,6 @@ const RegistrationForm = () => {
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.password', { ns: 'common' })}
 									required
-									minLength={8}
-									pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$"
 									title={t('user.passwordHint')}
 								/>
 							</FieldContent>
@@ -160,12 +160,12 @@ const RegistrationForm = () => {
 						</Field>
 					</div>
 					{message && (
-						<div className="mt-4 p-3 bg-primary/10 border border-primary/30 rounded text-primary text-sm">
+						<div className="rounded-2xl form-error">
 							{message}
 						</div>
 					)}
 
-					<div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-4">
+					<div className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-5">
 						<p className="max-w-md text-xs text-muted-foreground">
 							{t('user.registerHint')}
 						</p>

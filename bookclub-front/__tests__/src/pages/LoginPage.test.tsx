@@ -75,5 +75,24 @@ describe('LoginPage', () => {
 			expect(usernameInput).toHaveValue('')
 			expect(passwordInput).toHaveValue('')
 		})
+
+		test('shows error message on wrong input', async () => {
+		  	const loginSpy = vi.spyOn(LoginService, 'login')
+			loginSpy.mockRejectedValue(new Error('Request failed'))
+
+			const userSession = user.setup()
+			render(<LoginPage />)
+
+			const usernameInput = screen.getByLabelText('Username')
+			const passwordInput = screen.getByLabelText('Password')
+			const submitButton = screen.getByRole('button', { name: 'Log in' })
+
+			await userSession.type(usernameInput, 'Antero')
+			await userSession.type(passwordInput, 'Password')
+			await userSession.click(submitButton)
+
+			const errorMessage = await screen.findByText('Invalid username or password.')
+			expect(errorMessage).toBeInTheDocument()
+		})
 	})
 })

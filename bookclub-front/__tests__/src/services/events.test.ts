@@ -59,6 +59,24 @@ describe('events service', () => {
         expect(result).toEqual(event)
     })
 
+    it('updates an event', async () => {
+        mockedAxios.patch.mockResolvedValue({data: event})
+        const data = {
+            title: 'Updated discussion',
+            description: 'Updated description',
+            meetingDate: '2026-01-21T18:00:00.000Z'
+        }
+
+        const result = await eventService.update('event-1', data)
+
+        expect(mockedAxios.patch).toHaveBeenCalledWith(
+            '/api/events/event-1',
+            data,
+            expect.objectContaining({headers: expect.any(Object)})
+        )
+        expect(result).toEqual(event)
+    })
+
     it('saves poll votes', async () => {
         mockedAxios.put.mockResolvedValue({data: {success: true}})
 

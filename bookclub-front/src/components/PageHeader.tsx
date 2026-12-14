@@ -6,6 +6,7 @@ import { UserLoginDisplay } from './UserLoginDisplay'
 import { useTranslation } from 'react-i18next'
 
 interface PageHeaderProps {
+	children?: React.ReactNode
 	badgeText: string
 	title: string
 	description: string
@@ -25,6 +26,7 @@ interface PageHeaderProps {
  * @returns
  */
 export const PageHeader = ({
+	children,
 	badgeText,
 	title,
 	description,
@@ -79,6 +81,7 @@ export const PageHeader = ({
 					/>
 				)
 			) : null}
+			{children}
 		</header>
 	)
 }

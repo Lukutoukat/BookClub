@@ -7,12 +7,14 @@ import CycleService, { type CycleFields } from '@/services/cycle'
 import ErrorMessageDisplay from './errorMessageDisplay'
 import { getErrorMessage } from '@/lib/errorMessage'
 import CycleItem from './CycleItem'
+import CycleCreateDialog from './CycleCreateDialog'
 
 type Props = {
 	bookclubId: string
+	canEditCycles?: boolean
 }
 
-const CycleHistoryList = ({ bookclubId }: Props) => {
+const CycleHistoryList = ({ bookclubId, canEditCycles = false }: Props) => {
 	const { t } = useTranslation()
 	const [cycles, setCycles] = useState<CycleFields[]>([])
 	const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -40,11 +42,21 @@ const CycleHistoryList = ({ bookclubId }: Props) => {
 
 	return (
 		<Card className="card-base">
-			<SectionHeader title={t('club.cycle.title', { count: cycles.length, ns: 'pages' })} />
+			<SectionHeader
+				title={t('club.cycle.title', { count: cycles.length, ns: 'pages' })}
+				titleAction={canEditCycles && (
+					<CycleCreateDialog
+						bookclubId={bookclubId}
+						onCreated={() => {
+							void loadCycles()
+						}}
+					/>
+				)}
+			/>
 			<CardContent className="card-content">
 				<div className="space-y-3">
 					{cycles.map((cycle) => (
-						<CycleItem key={cycle.id} cycle={cycle} />
+						<CycleItem key={cycle.id} cycle={cycle} canEdit={canEditCycles} />
 					))}
 				</div>
 				<ErrorMessageDisplay message={errorMessage as string} remove={removeErrorMessage} />

@@ -15,7 +15,6 @@ export const useLogin = () => {
 			})
 
 			localStorage.setItem('loggedBookappUser', JSON.stringify(user))
-			console.log('login stored', localStorage.getItem('loggedBookappUser'))
 
 			setToken(user.token)
 			setMessage(null)
@@ -34,10 +33,10 @@ export const useLogin = () => {
 
 					setMessage(backendMessage)
 				} else {
-					setMessage('Wrong credentials')
+					setMessage('Invalid username or password.')
 				}
 			} else {
-				setMessage('Wrong credentials')
+				setMessage('Invalid username or password.')
 			}
 			return false
 		}

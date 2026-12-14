@@ -1,3 +1,7 @@
+export interface BookclubMembership {
+  user_role: number | null
+}
+
 declare global {
   namespace Express {
     interface Request {
@@ -7,6 +11,7 @@ declare global {
         name: string
       }
       token?: string
+      membership?: BookclubMembership
     }
   }
 }

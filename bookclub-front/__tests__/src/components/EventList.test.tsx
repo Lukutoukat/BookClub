@@ -137,6 +137,49 @@ describe('EventList', () => {
         render(<EventList bookclubId="club-1" isAdmin={false}/>)
         expect(await screen.findByText('Book night')).toBeInTheDocument()
         expect(screen.queryByTitle('Delete')).not.toBeInTheDocument()
+        expect(screen.queryByTitle('Edit')).not.toBeInTheDocument()
+    })
+
+    it('opens the event edit form for admins', async () => {
+        vi.mocked(eventService.getAll).mockResolvedValue([meetingEvent])
+        const user = userEvent.setup()
+
+        render(<EventList bookclubId="club-1" isAdmin/>)
+
+        expect(await screen.findByText('Book night')).toBeInTheDocument()
+        await user.click(screen.getByTitle('Edit'))
+
+        expect(screen.getByRole('dialog')).toBeInTheDocument()
+        expect(screen.getByRole('heading', {name: 'Edit Event'})).toBeInTheDocument()
+    })
+
+    it('refreshes events and notifies its parent after editing an event', async () => {
+        const updatedEvent = {...meetingEvent, title: 'Updated book night'}
+        vi.mocked(eventService.getAll)
+            .mockResolvedValueOnce([meetingEvent])
+            .mockResolvedValueOnce([updatedEvent])
+        vi.mocked(eventService.update).mockResolvedValue(updatedEvent)
+        const onVoteSaved = vi.fn()
+        const user = userEvent.setup()
+
+        render(<EventList bookclubId="club-1" isAdmin onVoteSaved={onVoteSaved}/>)
+
+        expect(await screen.findByText('Book night')).toBeInTheDocument()
+        await user.click(screen.getByTitle('Edit'))
+        await user.clear(screen.getByRole('textbox', {name: 'Event Name'}))
+        await user.type(screen.getByRole('textbox', {name: 'Event Name'}), 'Updated book night')
+        await user.click(screen.getByRole('button', {name: 'Save Changes'}))
+
+        await waitFor(() => {
+            expect(eventService.update).toHaveBeenCalledWith('event-1', {
+                title: 'Updated book night',
+                description: 'Discuss books',
+                meetingDate: meetingEvent.meetingDate
+            })
+            expect(eventService.getAll).toHaveBeenCalledTimes(2)
+            expect(onVoteSaved).toHaveBeenCalledOnce()
+        })
+        expect(await screen.findByText('Updated book night')).toBeInTheDocument()
     })
 
     it('deletes an event and refreshes the event list', async () => {
@@ -230,5 +273,37 @@ describe('EventList', () => {
 
         expect(eventService.vote).not.toHaveBeenCalled()
         expect(eventService.resolvePoll).not.toHaveBeenCalled()
+    })
+
+    it('sorts events by meeting or poll date', async () => {
+        const events: Event[] = [
+            {...pollEvent, id: "first", title: "First", poll: {
+                ...pollEvent.poll!,
+                id: "first",
+                endsAt: "900-01-01"
+            }},
+            {...pollEvent, id: "second", title: "Second", poll: {
+                ...pollEvent.poll!,
+                id: "second",
+                endsAt: "901-01-01"
+            }},
+            {...meetingEvent, id: "third", title: "Third", meetingDate: "1000-01-01"},
+            {...meetingEvent, id: "fourth", title: "Fourth", meetingDate: "1001-01-01"}
+        ]
+
+        vi.mocked(eventService.getAll).mockResolvedValue(events)
+
+        const {container} = render(<EventList bookclubId="club-1" isAdmin={false}/>)
+
+        await screen.findByText('First')
+        await screen.findByText('Second')
+        await screen.findByText('Third')
+        await screen.findByText('Fourth')
+
+        const titles = Array.from(container.querySelectorAll('span'))
+            .map((span) => span.textContent)
+
+        // Expect a specific order
+        expect(titles).toEqual(['First', 'Second', 'Third', 'Fourth'])
     })
 })

@@ -1,12 +1,12 @@
 import {cn} from "@/lib/utils.ts";
 import BookItem, {type BookItemAction} from "@/components/book/BookItem.tsx";
-import type {GenericBook} from "@/types.ts";
+import type {SavedBook} from "@/types.ts";
 import {useTranslation} from "react-i18next";
 
 interface BookListProps {
-    books: GenericBook[]
+    books: SavedBook[]
     actions?: BookItemAction[]
-    onAction?: (actionId: string, book: GenericBook) => void
+    onAction?: (actionId: string, book: SavedBook) => void
 }
 
 export const BookList = ({books, actions, onAction}: BookListProps) => {

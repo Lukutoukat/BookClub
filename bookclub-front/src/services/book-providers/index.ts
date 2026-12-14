@@ -1,5 +1,5 @@
 import {FinnaProvider} from "@/services/book-providers/finna.ts";
-import type {GenericBook} from "@/types.ts";
+import type {Book} from "@/types.ts";
 
 /* ---------- */
 /* Typing and constants */
@@ -8,7 +8,7 @@ import type {GenericBook} from "@/types.ts";
 const defaultProvider: ProviderKey = 'finna'
 
 
-export interface FetchedProviderBook extends GenericBook {
+export interface FetchedProviderBook extends Book {
     provider: ProviderKey,
 }
 
@@ -53,7 +53,7 @@ export function fetchBooks(opts: BookFetchOptions = {}) {
     return providers[opts.provider ?? defaultProvider].fetch(opts)
 }
 
-export function isFetchedProviderBook(book: GenericBook | FetchedProviderBook): book is FetchedProviderBook {
+export function isFetchedProviderBook(book: Book | FetchedProviderBook): book is FetchedProviderBook {
     return (
         'provider' in book &&
         typeof book.provider === 'string' &&

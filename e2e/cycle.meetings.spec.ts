@@ -62,6 +62,39 @@ test('admin can create a meeting event', async ({ page }) => {
     await expect(page.getByText('A meeting created by an end-to-end test.')).toBeVisible()
     await expect(page.getByText('Meeting Date: Pending')).toHaveCount(0)
 })
+
+test('admin can edit a meeting event and the changes persist after reload', async ({ page }) => {
+    const suffix = `${randomUUID()}_edit_meeting`
+    await createUserAndOpenEvents(page, suffix)
+
+    await page.getByRole('button', { name: 'Create Event', exact: true }).click()
+    const createDialog = page.getByRole('dialog')
+    await createDialog.getByLabel('Event Name').fill('E2E Editable Meeting')
+    await createDialog.getByLabel('Event Description').fill('Original meeting description.')
+    await createDialog.getByLabel('Meeting Date').fill(futureDateTime(24))
+    await createDialog.getByRole('button', { name: 'Create Event', exact: true }).click()
+
+    await expect(createDialog).toBeHidden()
+    await expect(page.getByTitle('E2E Editable Meeting')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    const editDialog = page.getByRole('dialog')
+    await editDialog.getByLabel('Event Name').fill('E2E Updated Meeting')
+    await editDialog.getByLabel('Event Description').fill('Updated meeting description.')
+    await editDialog.getByLabel('Meeting Date').fill(futureDateTime(48))
+    await editDialog.getByRole('button', { name: 'Save Changes' }).click()
+
+    await expect(editDialog).toBeHidden()
+    await expect(page.getByTitle('E2E Updated Meeting')).toBeVisible()
+    await expect(page.getByText('Updated meeting description.')).toBeVisible()
+    await expect(page.getByTitle('E2E Editable Meeting')).toHaveCount(0)
+
+    await page.reload()
+    await page.getByRole('tab', { name: 'Events' }).click()
+    await expect(page.getByTitle('E2E Updated Meeting')).toBeVisible()
+    await expect(page.getByText('Updated meeting description.')).toBeVisible()
+})
+
 test('admin can create a date poll event', async ({ page }) => {
     const suffix = `${randomUUID()}_poll`
     await createUserAndOpenEvents(page, suffix)
@@ -79,6 +112,43 @@ test('admin can create a date poll event', async ({ page }) => {
 
     await expect(dialog).toBeHidden()
     await expect(page.getByTitle('E2E Date Poll')).toBeVisible()
+    await expect(page.getByText('Ends At')).toBeVisible()
+})
+
+test('admin can edit an active date poll and add an option', async ({ page }) => {
+    const suffix = `${randomUUID()}_edit_poll`
+    await createUserAndOpenEvents(page, suffix)
+
+    await page.getByRole('button', { name: 'Create Event', exact: true }).click()
+    const createDialog = page.getByRole('dialog')
+    await createDialog.getByLabel('Event Name').fill('E2E Editable Date Poll')
+    await createDialog.getByLabel('Create Date Poll').check()
+    const createDateInputs = createDialog.locator('input[type="datetime-local"]')
+    await createDateInputs.nth(0).fill(futureDateTime(48))
+    await createDateInputs.nth(1).fill(futureDateTime(72))
+    await createDialog.getByLabel('Poll Ends At').fill(futureDateTime(24))
+    await createDialog.getByRole('button', { name: 'Create Event', exact: true }).click()
+
+    await expect(createDialog).toBeHidden()
+    await expect(page.getByTitle('E2E Editable Date Poll')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    const editDialog = page.getByRole('dialog')
+    await editDialog.getByLabel('Event Name').fill('E2E Updated Date Poll')
+    await editDialog.getByLabel('Poll Ends At').fill(futureDateTime(36))
+    await editDialog.getByLabel('Option 1').fill(futureDateTime(60))
+    await editDialog.getByLabel('Option 2').fill(futureDateTime(84))
+    await editDialog.getByLabel('Add Option').click()
+    await editDialog.getByLabel('Option 3').fill(futureDateTime(108))
+    await editDialog.getByRole('button', { name: 'Save Changes' }).click()
+
+    await expect(editDialog).toBeHidden()
+    await expect(page.getByTitle('E2E Updated Date Poll')).toBeVisible()
+    await expect(page.getByText('Ends At')).toBeVisible()
+
+    await page.reload()
+    await page.getByRole('tab', { name: 'Events' }).click()
+    await expect(page.getByTitle('E2E Updated Date Poll')).toBeVisible()
     await expect(page.getByText('Ends At')).toBeVisible()
 })
 

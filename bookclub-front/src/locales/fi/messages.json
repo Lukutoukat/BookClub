@@ -8,14 +8,24 @@
     "success": {
         "bookCreated": "Kirja luotu onnistuneesti!",
         "bookDeleted": "Kirja poistettu onnistuneesti!",
+        "bookEdited": "Kirja muokattu onnistuneesti!",
         "bookProposed": "Kirja ehdotettu onnistuneesti!",
         "register": "Rekisteröityminen tallennettu.",
         "memberRemoved": "Kerhon jäsen poistettu onnistuneesti.",
         "leftClub": "Kerhosta lähdettiin onnistuneesti.",
-        "promotedMember": "Käyttäjän ylentäminen ylläpitäjäksi onnistui."
+        "promotedMember": "Käyttäjän ylentäminen ylläpitäjäksi onnistui.",
+        "cycleCreated": "Uusi sykli luotiin onnistuneesti.",
+        "cycleEdited": "Sykli muokattiin onnistuneesti.",
+        "phaseSkipped": "Nykyinen vaihe päättyi onnistuneesti."
     },
     "error": {
         "api": {
+            "registration": {
+                "failed": "Rekisteröinti epäonnistui.",
+                "invalid_email": "Virheellinen sähköpostiosoite",
+                "password_too_short": "Salasana on liian lyhyt (vähintään 10 merkkiä).",
+                "existing_user": "Käyttäjä tällä osoitteella tai nimellä on jo olemassa."
+            },
             "registrationFailed": "Rekisteröinti epäonnistui.",
             "saveBook": "Kirjan tallentaminen epäonnistui. Yritä uudelleen.",
             "loadBooks": "Kirjojen lataaminen epäonnistui.",
@@ -26,7 +36,7 @@
             "deleteClub": "Kerhon poistaminen epäonnistui.",
             "deleteMember": "Jäsenen poistaminen epäonnistui.",
             "deleteBook": "Kirjan poistaminen epäonnistui.",
-            "endPhase": "Vaiheen päättäminen epäonnistui.",
+            "editBook": "Kirjan muokkaaminen epäonnistui.",
             "createCycle": "Syklin luominen epäonnistui.",
             "helmetLoadLanguages": "Kielten lataaminen epäonnistui.",
             "helmetNoBooks": "Kirjoja ei löytynyt.",

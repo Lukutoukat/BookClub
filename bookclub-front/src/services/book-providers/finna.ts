@@ -2,30 +2,10 @@ import {type BookProvider, BookProviderError, type FetchedProviderBook} from "@/
 import axios from "axios";
 
 const finnaSearchUrl = 'https://api.finna.fi/v1/search'
-const finnaCoverUrl = 'https://api.finna.fi/Cover/Show?recordid='
 
 export interface FinnaAuthors {
     primary?: Record<string, unknown>
 }
-
-/**
- * Resolve a cover URL for a finna book. Returns a cover URL
- * only if the cover exists for the given ID.
- */
-export async function resolveBookCoverUrl(finnaBookId: string): Promise<string | undefined> {
-    const coverUrl = finnaCoverUrl + encodeURIComponent(finnaBookId);
-    const hasCover = await hasRealCover(coverUrl)
-    return hasCover ? coverUrl : undefined
-}
-
-const hasRealCover = (url: string) =>
-    new Promise<boolean>((resolve) => {
-        const img = new Image();
-        // missing covers are a 10x10 transparent gif
-        img.onload = () => resolve(!(img.naturalWidth === 10 && img.naturalHeight === 10));
-        img.onerror = () => resolve(false);
-        img.src = url;
-    });
 
 interface FinnaBook {
     id: string
@@ -68,52 +48,66 @@ const searchHelmetBooks = async (query: string, languages: string[], page: numbe
     return response.data.records ?? [];
 }
 
-function extractPageCount(book: FinnaBook): string | undefined {
+function extractPageCount(book: FinnaBook): number | undefined {
     const physicalDescription = book.physicalDescriptions?.[0]
     if (!physicalDescription) {
         return undefined
     }
-    if (physicalDescription.includes(":")) {
-        return physicalDescription.split(":")[0]
-    } else if (physicalDescription.includes(";")) {
-        return physicalDescription.split(";")[0]
-    }
-    return undefined
-}
 
+    let segment: string | undefined
+    if (physicalDescription.includes(":")) {
+        segment = physicalDescription.split(":")[0]
+    } else if (physicalDescription.includes(";")) {
+        segment = physicalDescription.split(";")[0]
+    }
+    if (!segment) {
+        return undefined
+    }
+
+    const match = segment.match(/\d+/)
+    return match ? parseInt(match[0], 10) : undefined
+}
 
 export interface FinnaBookRecord extends FetchedProviderBook {
     provider: 'finna'
-    helmetId: string
 }
 
-export function isFinnaBookRecord(record: FetchedProviderBook): record is FinnaBookRecord {
-    return record.provider === "finna"
-        && ('helmetId' in record && typeof record.helmetId === 'string')
+export function isFinnaBookRecord(record: unknown): record is FinnaBookRecord {
+    return (
+        typeof record === 'object' &&
+        record !== null &&
+        'provider' in record &&
+        record.provider === 'finna' &&
+        'helmetId' in record &&
+        typeof record.helmetId === 'string'
+    )
 }
 
 export const FinnaProvider: BookProvider<FinnaBookRecord> = {
     fetch: async (opts) => {
         try {
             const books = await searchHelmetBooks(opts.title ?? "", opts.languages ?? [], opts.page ?? 0, opts.limit ?? 10);
-            const bookRecords = await Promise.all(books.map(async (book): Promise<FinnaBookRecord> => {
-                const coverUrl = finnaCoverUrl + encodeURIComponent(book.id);
+            const bookRecords = books.map((book): FinnaBookRecord => {
+                const author = book.authors?.primary
+                    ? Object.keys(book.authors.primary)[0]
+                    : undefined
+                const genre = book.genres?.[0]
+                const extractedPages = extractPageCount(book) ?? undefined
+
                 return {
                     provider: 'finna',
                     id: book.id,
-                    coverUrl: (await hasRealCover(coverUrl)) ? coverUrl : undefined,
-                    helmetId: book.id,
-                    authors: Object.keys(book.authors?.primary ?? {}),
-                    genres: book.genres,
+                    author: author,
+                    genre: genre,
                     language: book.languages?.[0],
-                    title: book.title ?? "",
-                    pages: extractPageCount(book),
+                    name: book.title ?? "",
+                    pages: extractedPages,
                     year: book.year ? Number(book.year) : undefined,
-                    extraData: {
-                        helmetId: book.id
+                    extra_data: {
+                        helmet_id: book.id
                     }
                 };
-            }))
+            })
 
             return {result: bookRecords}
         } catch (error) {

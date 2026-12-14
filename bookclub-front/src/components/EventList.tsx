@@ -10,6 +10,7 @@ import EventItem from "@/components/events/EventItem.tsx";
 import {Card} from "@/components/ui/card.tsx";
 import {ButtonDialog} from "@/components/ButtonDialog.tsx";
 import {Trash2} from "lucide-react";
+import EditEvent from '@/components/EditEvent'
 
 interface EventListProps {
     bookclubId: string
@@ -23,10 +24,29 @@ const EventList = ({ bookclubId, isAdmin, onVoteSaved }: EventListProps) => {
     const [dialogOpen, setDialogOpen] = useState(false)
     const { showSuccess, showError } = useNotification()
 
+    const getSortTime = (event: Event): number => {
+        const date = event.meetingDate ?? event.poll?.endsAt
+        return date ? new Date(date).getTime() : -Infinity
+    }
+
+    const sortEventsByDates = (first: Event, second: Event) => {
+
+        const firstHasMeeting = !!first.meetingDate
+        const secondHasMeeting = !!second.meetingDate
+
+        // Event without meeting date goes on top
+        if (firstHasMeeting !== secondHasMeeting) {
+            return firstHasMeeting ? 1 : -1
+        }
+
+        // Sort by either meeting date or poll end date
+        return getSortTime(first) - getSortTime(second)
+    }
+
     const fetchEvents = async () => {
         try {
-            const data = await eventService.getAll(bookclubId)
-            setEvents(data)
+            const events = await eventService.getAll(bookclubId)
+            setEvents(events.sort(sortEventsByDates))
         } catch (error) {
             showError(getErrorMessage(error))
         }
@@ -115,12 +135,19 @@ const EventList = ({ bookclubId, isAdmin, onVoteSaved }: EventListProps) => {
 
                                     {/* Event controls */}
                                     {isAdmin && (
-                                        <div className="mt-3 sm:mt-0">
+                                        <div className="mt-3 sm:mt-0 flex gap-2">
+                                            <EditEvent
+                                                event={event}
+                                                onUpdated={() => {
+                                                    void fetchEvents()
+                                                    onVoteSaved?.()
+                                                }}
+                                            />
                                             <ButtonDialog
                                                 buttonText={t('actions.delete', {ns: 'common'})}
                                                 buttonTitle={t('actions.delete', {ns: 'common'})}
-                                                buttonVariant="dangerous"
-                                                buttonClassName="text-destructive hover:text-destructive/80"
+                                                buttonVariant="destructive"
+                                                buttonClassName="text-destructive-foreground/90 hover:text-destructive-foreground"
                                                 alertDialogText={t('club.events.delete.confirm', {name: event.title})}
                                                 alertDialogDescription={t('club.events.delete.warning')}
                                                 alertDialogContinueText={t('actions.delete', {ns: 'common'})}

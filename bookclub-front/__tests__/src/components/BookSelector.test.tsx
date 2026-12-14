@@ -267,8 +267,11 @@ describe('BookSelector', () => {
 	})
 
 	it('should show "Loading books..." while fetching', async () => {
+		let resolveBooks!: (books: typeof mockBooks) => void
 		vi.mocked(bookService.getAll).mockImplementationOnce(
-			() => new Promise((resolve) => setTimeout(() => resolve(mockBooks), 100))
+			() => new Promise((resolve) => {
+				resolveBooks = resolve
+			})
 		)
 
 		render(<BookSelector bookclubId="club1" />)
@@ -277,6 +280,7 @@ describe('BookSelector', () => {
 		await userEvent.click(input)
 
 		expect(screen.getByText('Loading books...')).toBeInTheDocument()
+		resolveBooks(mockBooks)
 
 		await waitFor(() => {
 			expect(screen.queryByText('Loading books...')).not.toBeInTheDocument()

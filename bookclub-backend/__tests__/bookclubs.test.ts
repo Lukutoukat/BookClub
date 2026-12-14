@@ -21,9 +21,17 @@ jest.mock('../middleware/userExtractor.ts', () => ({
   default: jest.fn()
 }))
 
+jest.mock('../services/clubService.ts', () => ({
+  getClub: jest.fn(),
+  isClubAdmin: jest.fn(),
+  refreshClubInviteCode: jest.fn(),
+  generateInviteCode: jest.fn(() => 'ABCDE')
+}))
+
 import { app } from '../index.ts'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import {getClub, isClubAdmin, refreshClubInviteCode} from "../services/clubService.ts";
 
 const mockBookClubOwner = {
   id: '1',
@@ -70,10 +78,10 @@ describe('/api/bookclubs', () => {
   })
 
   describe('GET /', () => {
-    it('returns all clubs with owner full info and members stripped', async () => {
+    it('returns full info for admin clubs and stripped info for non-admin clubs', async () => {
       ;(prisma.bookClub.findMany as jest.Mock).mockResolvedValue([
-        mockBookClubOwner,
-        mockBookClubOther
+        {...mockBookClubOwner, BookClubMembers: [{ user_role: 0}]},
+        {...mockBookClubOther, BookClubMembers: [{ user_role: 1}]},
       ])
 
       const response = await request(app).get('/api/bookclubs')
@@ -227,6 +235,71 @@ describe('/api/bookclubs', () => {
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({ error: 'user not found' })
+    })
+  })
+
+  describe('POST /:id/refresh-code', () => {
+    beforeEach(() => {
+      ;(getClub as jest.Mock).mockResolvedValue(mockBookClubOwner)
+      ;(isClubAdmin as jest.Mock).mockResolvedValue(true)
+      ;(refreshClubInviteCode as jest.Mock).mockResolvedValue({ newCode: 'NEWCODE'})
+    })
+
+    it('refreshes the invite code for a club admin', async () => {
+      const response = await request(app).post('/api/bookclubs/1/refresh-code')
+
+      expect(response.status).toBe(200)
+      expect(response.body).toEqual({newCode: 'NEWCODE'})
+
+      expect(getClub).toHaveBeenCalledWith('1')
+      expect(isClubAdmin).toHaveBeenCalledWith('1', '1')
+      expect(refreshClubInviteCode).toHaveBeenCalledWith('1')
+    })
+
+    it('returns 404 if club does not exist', async () => {
+      ;(getClub as jest.Mock).mockResolvedValue(null)
+
+      const response = await request(app).post('/api/bookclubs/1/refresh-code')
+
+      expect(response.status).toBe(404)
+      expect(response.body).toEqual({error: 'Club not found'})
+      expect(isClubAdmin).not.toHaveBeenCalled()
+      expect(refreshClubInviteCode).not.toHaveBeenCalled()
+    })
+
+    it('returns 403 if user is not a club admin', async () => {
+      ;(isClubAdmin as jest.Mock).mockResolvedValue(false)
+
+      const response = await request(app).post('/api/bookclubs/1/refresh-code')
+
+      expect(response.status).toBe(403)
+      expect(response.body).toEqual({error: 'Permission denied'})
+      expect(refreshClubInviteCode).not.toHaveBeenCalled()
+    })
+
+    it('returns 500 if refreshing the invite code fails', async () => {
+      ;(refreshClubInviteCode as jest.Mock).mockRejectedValue(
+          new Error('Database failed')
+      )
+
+      const response = await request(app).post('/api/bookclubs/1/refresh-code')
+
+      expect(response.status).toBe(500)
+      expect(response.body).toEqual({
+        error: 'Database error while refreshing code'
+      })
+    })
+
+    it('returns 401 if user is missing', async () => {
+      setNoUser()
+
+      const response = await request(app).post('/api/bookclubs/1/refresh-code')
+
+      expect(response.status).toBe(401)
+      expect(response.body).toEqual({error: 'Missing user'})
+      expect(getClub).not.toHaveBeenCalled()
+      expect(isClubAdmin).not.toHaveBeenCalled()
+      expect(refreshClubInviteCode).not.toHaveBeenCalled()
     })
   })
 

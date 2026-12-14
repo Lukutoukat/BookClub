@@ -8,15 +8,14 @@ import CreateBookclubPage from './pages/CreateBookclubPage'
 import SettingsPage from './pages/SettingsPage'
 import BookclubPage from './pages/BookclubPage'
 import PasswordResetPage from './pages/PasswordResetPage'
-import NewCyclePage from './pages/NewCyclePage'
 import { PageMenu } from './components/PageMenu'
 import { PageLayout } from './components/PageLayout'
 import { useEffect, useState } from 'react'
 import loginService, { type LoggedInUser } from './services/login'
 import ClubSettingsPage from './pages/BookClubSettingsPage'
 import { NotificationProvider } from './context/NotificationContext'
-import { BottomDescription } from './components/BottomDescription'
 import {AppProvider} from "@/context/AppContext.tsx";
+import { PageFooter } from './components/PageFooter'
 
 
 const App = () => {
@@ -53,7 +52,7 @@ const App = () => {
 									<Route path="*" element={<Navigate to="/login" replace />} />
 									<Route path="/passwordreset" element={<PasswordResetPage />} />
 								</Routes>
-								<BottomDescription />
+								<PageFooter />
 							</NotificationProvider>
 						</AppProvider>
 					</PageLayout>
@@ -74,13 +73,12 @@ const App = () => {
 								<Route path="/create" element={<CreateBookclubPage />} />
 								<Route path="/registration" element={<RegistrationPage />} />
 								<Route path="/club/:bookclubId" element={<BookclubPage />} />
-								<Route path="/newcycle/:bookclubId" element={<NewCyclePage />} />
 								<Route path="/home" element={<HomePage />} />
 								<Route path="/settings" element={<SettingsPage />} />
 								<Route path="*" element={<Navigate to="/home" replace />} />
 								<Route path="bookclubsettings/:bookclubId" element={<ClubSettingsPage />} />
 							</Routes>
-							<BottomDescription />
+							<PageFooter />
 						</NotificationProvider>
 					</AppProvider>
 				</PageLayout>

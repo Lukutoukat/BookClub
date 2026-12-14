@@ -38,7 +38,7 @@ const authHeaders = () => {
   }
 
   return {
-    Authorization: `Bearer ${jwt.sign({ id: 1 }, process.env.SECRET)}`
+    Authorization: `Bearer ${jwt.sign({ id: '1' }, process.env.SECRET)}`
   }
 }
 
@@ -406,7 +406,7 @@ it('returns 403 if requester is not an admin', async () => {
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({
-        error: 'invalid token'
+        error: 'token missing'
       })
       expect(prisma.bookClubMembers.deleteMany).not.toHaveBeenCalled()
     })
@@ -487,7 +487,7 @@ it('returns 403 if requester is not an admin', async () => {
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({
-        error: 'user not authenticated'
+        error: 'user not found'
       })
       expect(prisma.bookClubMembers.deleteMany).not.toHaveBeenCalled()
     })
@@ -588,7 +588,7 @@ it('returns 403 if requester is not an admin', async () => {
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({
-        error: 'user not authenticated'
+        error: 'user not found'
       })
     })
 

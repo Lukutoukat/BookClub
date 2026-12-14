@@ -1,6 +1,6 @@
 import {useTranslation} from "react-i18next";
 import {useRef, useState} from "react";
-import type {GenericBook} from "@/types.ts";
+import type {Book} from "@/types.ts";
 import {Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger} from "@/components/ui/popover.tsx";
 import {ChevronDown, Info, LanguagesIcon, LoaderCircle, PlusIcon, SearchIcon} from "lucide-react";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
@@ -17,7 +17,7 @@ const defaultResultLimit = 10;
 const defaultLanguages: LanguageCode[] = ["fin", "eng"]
 
 interface HelmetBookSearchProps {
-    onSelectBook: (book: GenericBook) => void
+    onSelectBook: (book: Book) => void
     resultLimit?: number,
     defaultLanguages?: string[]
 }
@@ -31,7 +31,7 @@ const HelmetBookSearch = ({onSelectBook, resultLimit = defaultResultLimit}: Helm
     const [languages, setLanguages] = useState<LanguageCode[]>(defaultLanguages)
     const [query, setQuery] = useState<string>('')
     const [page, setPage] = useState<number>(0)
-    const [searchedBooks, setSearchedBooks] = useState<GenericBook[]>([])
+    const [searchedBooks, setSearchedBooks] = useState<Book[]>([])
     const [hasMore, setHasMore] = useState<boolean>(true)
     const bookContainerRef = useRef<HTMLDivElement>(null)
 
@@ -82,7 +82,7 @@ const HelmetBookSearch = ({onSelectBook, resultLimit = defaultResultLimit}: Helm
         setHasMore(true)
     }
 
-    const selectBook = (book: GenericBook) => {
+    const selectBook = (book: Book) => {
         onSelectBook(book)
         reset()
     }
@@ -94,10 +94,15 @@ const HelmetBookSearch = ({onSelectBook, resultLimit = defaultResultLimit}: Helm
             <div className="flex">
                 <Popover>
                     <PopoverTrigger asChild>
-                        <div className="flex ml-1 gap-1 items-center w-fit">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1 h-auto py-0.5 px-1.5 text-muted-foreground"
+                        >
                             <Info color="var(--muted-foreground)" className="size-4"/>
-                            <span className="text-muted-foreground">{t('books.dialog.helmet.search')}</span>
-                        </div>
+                            <span>{t('books.dialog.helmet.search')}</span>
+                        </Button>
                     </PopoverTrigger>
                     <PopoverContent side="top">
                         <PopoverTitle>

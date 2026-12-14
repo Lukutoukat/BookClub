@@ -3,6 +3,7 @@ import { CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 interface SectionHeaderProps {
 	title: string
 	description?: string
+	titleAction?: React.ReactNode
 	children?: React.ReactNode
 }
 
@@ -12,11 +13,14 @@ interface SectionHeaderProps {
  * @param description - optional description text displayed below the title
  * @returns
  */
-export const SectionHeader = ({ title, description, children }: SectionHeaderProps) => {
+export const SectionHeader = ({ title, description, titleAction, children }: SectionHeaderProps) => {
 	return (
 		<CardHeader className="card-header section-header">
 			<div className="flex flex-col">
-				<CardTitle className="section-title">{title}</CardTitle>
+				<div className="flex flex-wrap items-center gap-3">
+					<CardTitle className="section-title">{title}</CardTitle>
+					{titleAction}
+				</div>
 				{description && (
 					<CardDescription className="section-description">{description}</CardDescription>
 				)}

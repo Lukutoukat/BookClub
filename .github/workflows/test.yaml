@@ -1,7 +1,6 @@
 name: Test
 
 on:
-  push:
   pull_request:
   workflow_call:
 
@@ -30,10 +29,6 @@ jobs:
           DATABASE_URL: "postgresql://dummy:dummy@localhost/dummy"
         run: npx prisma generate
 
-      - name: Test backend
-        working-directory: bookclub-backend
-        run: npm run test
-        
       - name: Coverage report
         working-directory: bookclub-backend
         run: npm run coverage
@@ -61,10 +56,6 @@ jobs:
         working-directory: bookclub-front
         run: npm ci
 
-      - name: Test frontend
-        working-directory: bookclub-front
-        run: npm run test
-        
       - name: Coverage report
         working-directory: bookclub-front
         run: npx vitest run --coverage
@@ -95,14 +86,14 @@ jobs:
         if: failure()
         run: |
           echo "=== docker compose ps ==="
-          docker compose ps
+          docker compose -f docker-compose.test.yaml ps
           echo "=== backend logs ==="
-          docker compose logs --no-color --tail=200 backend
-          echo "=== db logs ==="
-          docker compose logs --no-color --tail=200 db
+          docker compose -f docker-compose.test.yaml logs --no-color --tail=200 backend
+          echo "=== test db logs ==="
+          docker compose -f docker-compose.test.yaml logs --no-color --tail=200 test-db
           echo "=== backend inspect ==="
           docker inspect bookclub-test-backend-1 || true
-          echo "=== db inspect ==="
+          echo "=== test db inspect ==="
           docker inspect bookclub-test-test-db-1 || true
 
   test-translation:

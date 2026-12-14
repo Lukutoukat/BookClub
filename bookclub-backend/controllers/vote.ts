@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import { getCyclePhase } from '../utils/cyclePhase.ts'
 
 const voteRouter = express.Router()
 
@@ -85,13 +86,16 @@ voteRouter.put('/:id', userExtractor, async (req: Request<{ id: string }>, res: 
 
       const cycle = await prisma.cycle.findUnique({
         where: { id: proposal.cycle_id },
-        select: { votingSystem: true }
+        select: { votingSystem: true, proposalEnd: true, votingEnd: true }
       })
 
       if (!cycle) {
         return res.status(404).json({
           error: 'cycle not found'
         })
+      }
+      if (getCyclePhase(cycle) !== 'voting') {
+        return res.status(409).json({ error: 'Votes can only be changed during the voting phase!' })
       }
 
       let allowedWeights: number[]
@@ -152,12 +156,16 @@ voteRouter.post(
           where: {
             id: proposeResult.cycle_id
           },
-          select: { bookclub_id: true, votingSystem: true }
+          select: { bookclub_id: true, votingSystem: true, proposalEnd: true, votingEnd: true }
         })
         if (!cycleResult) {
           res.status(400).json({ error: 'Cycle does not exist!' })
           return
         }
+		if (getCyclePhase(cycleResult) !== 'voting') {
+			res.status(409).json({ error: 'Votes can only be cast during the voting phase!' })
+			return
+		}
         let allowedWeights: number[]
 
         if (cycleResult.votingSystem === 'binary') {

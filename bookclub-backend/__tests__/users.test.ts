@@ -34,14 +34,15 @@ describe('/api/users', () => {
       expect(response.status).toBe(401)
     })
 
-    it('fails with nonexistent user', async () => {
+    it('rejects a token for a nonexistent user', async () => {
 
       // Return null values from db operations
       (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
       (prisma.user.delete as jest.Mock).mockResolvedValue(null);
 
       const response = await request(app).delete('/api/users').set(authHeaders()).send()
-      expect(response.status).toBe(403)
+      expect(response.status).toBe(401)
+      expect(response.body).toEqual({ error: 'user not found' })
     })
 
     it('succeeds with an authed and existing user', async () => {
