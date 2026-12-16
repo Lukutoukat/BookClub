@@ -5,7 +5,7 @@ import userService, { type CreateUser } from '@/services/users'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldLabel, FieldContent } from '@/components/ui/field'
+import { Field, FieldLabel, FieldContent, FieldDescription } from '@/components/ui/field'
 import { useNavigate } from 'react-router-dom'
 import { useNotification } from '@/context/NotificationContext'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +14,12 @@ const emptyUser: CreateUser = {
 	email: '',
 	name: '',
 	password: ''
+}
+
+const passwordLength = 10
+
+const isValidPassword = (password: string) => {
+	return password.length >= passwordLength
 }
 
 const RegistrationForm = () => {
@@ -27,6 +33,13 @@ const RegistrationForm = () => {
 	const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		const { name, value } = event.target
 
+		// Reset error once password is valid
+		if (name === 'password') {
+			if (isValidPassword(value)) {
+				setMessage(null)
+			}
+		}
+
 		setNewUser((currentUser) => ({
 			...currentUser,
 			[name]: value
@@ -37,8 +50,23 @@ const RegistrationForm = () => {
 		setConfirmPassword(event.target.value)
 	}
 
-	const isValidPassword = (password: string) => {
-		return password.length >= 6
+	const handlePasswordBlur = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+		const {name, value} = event.target
+
+		if (name === 'password') {
+			if (!isValidPassword(value)) {
+				setMessage(t('user.passwordHint'))
+			} else {
+				setMessage(null)
+			}
+		}
+
+		if (name === 'confirmPassword') {
+			if (newUser.password !== value) {
+				setMessage(t('error.validation.passwordMismatch', {ns: 'messages'}))
+			}
+		}
+
 	}
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {
@@ -90,51 +118,50 @@ const RegistrationForm = () => {
 
 			<CardContent className="card-content pt-4">
 				<form onSubmit={addUser} className="card-form">
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 [&_[data-slot=field]]:gap-2">
-						<div className="sm:col-span-2">
-							<Field>
-								<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
-								<FieldContent>
-									<Input
-										id="email"
-										name="email"
-										type="email"
-										value={newUser.email}
-										onChange={handleChange}
-										autoComplete="email"
-										placeholder="you@example.com"
-										required
-									/>
-								</FieldContent>
-							</Field>
-						</div>
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 **:data-[slot=field]:gap-2">
+						<Field className="sm:col-span-2">
+							<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
+							<FieldContent>
+								<Input
+									id="email"
+									name="email"
+									type="email"
+									value={newUser.email}
+									onChange={handleChange}
+									autoComplete="email"
+									placeholder="you@example.com"
+									required
+								/>
+							</FieldContent>
+						</Field>
 
-						<div className="sm:col-span-2">
-							<Field>
-								<FieldLabel htmlFor="name">{t('user.username')}</FieldLabel>
-								<FieldContent>
-									<Input
-										id="name"
-										name="name"
-										value={newUser.name}
-										onChange={handleChange}
-										autoComplete="name"
-										placeholder={t('user.username')}
-										required
-									/>
-								</FieldContent>
-							</Field>
-						</div>
+						<Field className="sm:col-span-2">
+							<FieldLabel htmlFor="name">{t('user.username')}</FieldLabel>
+							<FieldContent>
+								<Input
+									id="name"
+									name="name"
+									value={newUser.name}
+									onChange={handleChange}
+									autoComplete="name"
+									placeholder={t('user.username')}
+									required
+								/>
+							</FieldContent>
+						</Field>
 
 						<Field>
 							<FieldLabel htmlFor="password">{t('user.password')}</FieldLabel>
-							<FieldContent>
+							<FieldDescription>{t('user.passwordHint')}</FieldDescription>
+							<FieldContent className="mt-auto">
 								<Input
 									id="password"
 									type="password"
 									name="password"
+									className="mt-auto"
 									value={newUser.password}
 									onChange={handleChange}
+									onBlur={handlePasswordBlur}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.password', { ns: 'common' })}
 									required
@@ -145,13 +172,15 @@ const RegistrationForm = () => {
 
 						<Field>
 							<FieldLabel htmlFor="confirmPassword">{t('user.confirmPassword')}</FieldLabel>
-							<FieldContent>
+							<FieldContent className="mt-auto">
 								<Input
 									id="confirmPassword"
 									type="password"
 									name="confirmPassword"
+									className="mt-auto"
 									value={confirmPassword}
 									onChange={handleConfirmPasswordChange}
+									onBlur={handlePasswordBlur}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.confirmPassword', { ns: 'common' })}
 									required
@@ -159,6 +188,7 @@ const RegistrationForm = () => {
 							</FieldContent>
 						</Field>
 					</div>
+
 					{message && (
 						<div className="rounded-2xl form-error">
 							{message}
