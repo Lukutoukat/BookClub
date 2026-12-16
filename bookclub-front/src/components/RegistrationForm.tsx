@@ -30,14 +30,24 @@ const RegistrationForm = () => {
 	const navigate = useNavigate()
 	const { showSuccess } = useNotification()
 
+	const messages = {
+		passwordHint: t('user.passwordHint'),
+		passwordMismatch: t('error.validation.passwordMismatch', {ns: 'messages'}),
+		registrationFailed: t('error.api.registrationFailed', {ns: 'messages'}),
+		unexpected: t('error.generic.unexpected', {ns: 'messages'})
+	}
+
 	const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		const { name, value } = event.target
 
-		// Reset error once password is valid
-		if (name === 'password') {
-			if (isValidPassword(value)) {
-				setMessage(null)
-			}
+		if (name === 'confirmPassword') {
+			setConfirmPassword(value)
+			return
+		}
+
+		// Reset error once password becomes valid
+		if (name === 'password' && isValidPassword(value)) {
+			setMessage(null)
 		}
 
 		setNewUser((currentUser) => ({
@@ -46,39 +56,42 @@ const RegistrationForm = () => {
 		}))
 	}
 
-	const handleConfirmPasswordChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-		setConfirmPassword(event.target.value)
-	}
-
 	const handlePasswordBlur = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		const {name, value} = event.target
 
 		if (name === 'password') {
-			if (!isValidPassword(value)) {
-				setMessage(t('user.passwordHint'))
-			} else {
-				setMessage(null)
-			}
+			setMessage(isValidPassword(value) ? null : messages.passwordHint)
 		}
 
-		if (name === 'confirmPassword') {
-			if (newUser.password !== value) {
-				setMessage(t('error.validation.passwordMismatch', {ns: 'messages'}))
-			}
+		if (name === 'confirmPassword' && newUser.password !== value) {
+			setMessage(messages.passwordMismatch)
 		}
+	}
 
+	const getValidationError = (): string | null => {
+		if (!isValidPassword(newUser.password)) return messages.passwordHint
+		if (newUser.password !== confirmPassword) return messages.passwordMismatch
+		return null
+	}
+
+	const getApiErrorMessage = (err: unknown): string => {
+		if (!(err instanceof AxiosError)) return messages.unexpected
+
+		const error = (err.response?.data as Record<string, unknown> | undefined)?.error
+		if (typeof error !== 'string') return messages.registrationFailed
+
+		const key = `error.api.registration.${error}`
+		return i18n.exists(key, {ns: 'messages'})
+			? t(key, {ns: 'messages'})
+			: t('error.api.registration.failed', {ns: 'messages'})
 	}
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {
 		event.preventDefault()
 
-		if (newUser.password !== confirmPassword) {
-			setMessage(t('error.validation.passwordMismatch', { ns: 'messages' }))
-			return
-		}
-
-		if (!isValidPassword(newUser.password)) {
-            setMessage(t('user.passwordHint'))
+		const validationError = getValidationError()
+		if (validationError) {
+			setMessage(validationError)
 			return
 		}
 
@@ -88,24 +101,8 @@ const RegistrationForm = () => {
 			setConfirmPassword('')
 			showSuccess(t('success.register', { ns: 'messages' }))
 			await navigate('/login')
-		} catch (err: unknown) {
-			if (err instanceof AxiosError && err.response?.data) {
-				const errorData = err.response.data as Record<string, unknown>
-				if (errorData.error && typeof errorData.error === 'string') {
-					const errorMessage = errorData.error
-					const translationKey = `error.api.registration.${errorMessage}`
-					const translatedMessage = i18n.exists(translationKey, {ns: 'messages'})
-						? t(translationKey, {ns: 'messages'})
-						: t(`error.api.registration.failed`, {ns: 'messages'})
-					setMessage(translatedMessage)
-				} else {
-					setMessage(t('error.api.registrationFailed', { ns: 'messages' }))
-				}
-			} else if (err instanceof AxiosError) {
-				setMessage(t('error.api.registrationFailed', { ns: 'messages' }))
-			} else {
-				setMessage(t('error.generic.unexpected', { ns: 'messages' }))
-			}
+		} catch (error: unknown) {
+			setMessage(getApiErrorMessage(error))
 		}
 	}
 
@@ -179,7 +176,7 @@ const RegistrationForm = () => {
 									name="confirmPassword"
 									className="mt-auto"
 									value={confirmPassword}
-									onChange={handleConfirmPasswordChange}
+									onChange={handleChange}
 									onBlur={handlePasswordBlur}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.confirmPassword', { ns: 'common' })}
