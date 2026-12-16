@@ -20,8 +20,13 @@ userRouter.post('/',
           return res.status(400).json({ error: 'existing_user' })
       }
 
-      const user = await registerUser(email, name, password)
-      return res.json(user)
+      try {
+          const user = await registerUser(email, name, password)
+          return res.json(user)
+      } catch (error) {
+          console.error('POST /api/users error:', error)
+          return res.status(500).json({error: 'Failed to register'})
+      }
 })
 
 userRouter.delete('/', userExtractor, async (req: Request, res: Response) => {
