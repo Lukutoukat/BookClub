@@ -16,14 +16,13 @@ export async function isExistingUser(email: string, name: string): Promise<boole
         const existingUser = await prisma.user.findFirst({
             where: {
                 OR: [
-                    {name},
-                    {email}
+                    { name: { equals: name, mode: 'insensitive' } },
+                    { email: email.toLowerCase() }
                 ]
             }
         })
         return !!existingUser;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (error) {
+    } catch {
         return true
     }
 }
