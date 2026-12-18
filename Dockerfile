@@ -1,5 +1,5 @@
 # Frontend
-FROM node:24.14.0-alpine AS frontend-builder
+FROM node:24.24.0-alpine AS frontend-builder
 WORKDIR /frontend
 
 COPY ./bookclub-front/ ./
@@ -7,7 +7,7 @@ RUN npm ci
 RUN npm run build
 
 # Backend
-FROM node:24.14.0-alpine AS backend-builder
+FROM node:24.24.0-alpine AS backend-builder
 WORKDIR /usr/src/app
 
 COPY ./bookclub-backend ./
@@ -16,7 +16,7 @@ ENV DATABASE_URL="dummy:dummy@localhost/dummy"
 RUN npx prisma generate --schema ./prisma/schema.prisma
 
 # Runtime
-FROM node:24.14.0-alpine
+FROM node:24.24.0-alpine
 WORKDIR /usr/src/app
 
 # Copy generated Prisma files and source files from backend-builder
