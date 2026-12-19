@@ -11,6 +11,13 @@ export const userCreationRequestSchema = z.object({
 
 export type UserCreationRequest = z.infer<typeof userCreationRequestSchema>
 
+export const passwordChangeRequestSchema = z.object({
+    currentPassword: z.string("invalid_current_password").min(1, "invalid_current_password"),
+    newPassword: z.string("invalid_password").min(10, "password_too_short")
+}, "invalid_request")
+
+export type PasswordChangeRequest = z.infer<typeof passwordChangeRequestSchema>
+
 export async function isExistingUser(email: string, name: string): Promise<boolean> {
     try {
         const existingUser = await prisma.user.findFirst({
@@ -42,4 +49,37 @@ export async function registerUser(email: string, name: string, password: string
             id: true,
         }
     })
+}
+
+export async function changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string
+): Promise<'updated' | 'invalid_current_password' | 'same_password' | 'user_not_found'> {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { password_hash: true }
+    })
+
+    if (!user) {
+        return 'user_not_found'
+    }
+
+    const passwordMatches = await bcrypt.compare(currentPassword, user.password_hash)
+    if (!passwordMatches) {
+        return 'invalid_current_password'
+    }
+
+    const newPasswordMatches = await bcrypt.compare(newPassword, user.password_hash)
+    if (newPasswordMatches) {
+        return 'same_password'
+    }
+
+    const password_hash = await bcrypt.hash(newPassword, 10)
+    await prisma.user.update({
+        where: { id: userId },
+        data: { password_hash }
+    })
+
+    return 'updated'
 }

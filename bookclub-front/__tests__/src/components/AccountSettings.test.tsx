@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@/utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import userService from '@/services/users'
@@ -7,19 +7,26 @@ import AccountSettings from '@/components/AccountSettings'
 
 vi.mock('@/services/users', () => ({
 	default: {
-		requestDeletion: vi.fn()
+		requestDeletion: vi.fn(),
+		changePassword: vi.fn()
 	}
 }))
 
 vi.mock('@/components/ButtonDialog.tsx', () => ({
-	ButtonDialog: ({ buttonText, buttonOnClick, disabled }: any) => (
-		<button onClick={buttonOnClick} disabled={disabled}>
+	ButtonDialog: ({ buttonText, buttonOnClick, buttonVariant, alertDialogContinueVariant, disabled }: any) => (
+		<button
+			onClick={buttonOnClick}
+			data-variant={buttonVariant}
+			data-continue-variant={alertDialogContinueVariant}
+			disabled={disabled}
+		>
 			{buttonText}
 		</button>
 	)
 }))
 
 const mockRequestDeletion = vi.mocked(userService.requestDeletion)
+const mockChangePassword = vi.mocked(userService.changePassword)
 
 describe('AccountSettings', () => {
 	describe('logging out', () => {
@@ -32,6 +39,112 @@ describe('AccountSettings', () => {
 			await user.click(screen.getByRole('button', { name: /log out/i }))
 
 			expect(handleLogOut).toHaveBeenCalledTimes(1)
+		})
+	})
+
+	describe('account actions', () => {
+		it('groups account actions vertically under descriptive labels', () => {
+			render(<AccountSettings handleLogOut={vi.fn()} />)
+
+			expect(screen.getByText('Session')).toBeInTheDocument()
+			expect(screen.getByText('Password')).toBeInTheDocument()
+			expect(screen.getByText('Account deletion')).toBeInTheDocument()
+			expect(screen.getByText('Update your account password.')).toBeInTheDocument()
+		})
+
+		it('shows a secondary change password button without wiring behavior', async () => {
+			const handleLogOut = vi.fn()
+
+			render(<AccountSettings handleLogOut={handleLogOut} />)
+
+			const changePasswordButton = screen.getByRole('button', { name: 'Change password' })
+			expect(changePasswordButton).toBeInTheDocument()
+			expect(changePasswordButton).toHaveAttribute('type', 'button')
+			expect(changePasswordButton).toHaveAttribute('data-variant', 'secondary')
+			expect(changePasswordButton).not.toBeDisabled()
+		})
+
+		it('shows password requirements and updates confirmation matching as inputs change', async () => {
+			const user = userEvent.setup()
+			render(<AccountSettings handleLogOut={vi.fn()} />)
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+
+			expect(screen.getByText('New password must be at least 10 characters long.')).toBeInTheDocument()
+			expect(screen.getByText((_, element) => element?.textContent === 'Re-enter your new password to confirm it.'))
+				.toBeInTheDocument()
+			expect(screen.getByRole('button', { name: 'Change password' })).toBeEnabled()
+
+			await user.type(screen.getByLabelText('Current password'), 'CurrentPassword123')
+			await user.type(screen.getByLabelText('New password'), 'NewPassword123')
+			expect(screen.getByText('New password must be at least 10 characters long.')
+				.closest('p')?.querySelector('svg')).toHaveClass('text-foreground')
+			await user.type(screen.getByLabelText('Confirm new password'), 'NewPassword12')
+			expect(screen.getByText((_, element) => element?.textContent === 'Passwords do not match.'))
+				.toBeInTheDocument()
+			expect(screen.getByRole('button', { name: 'Change password' })).toBeEnabled()
+			expect(screen.getByText((_, element) => element?.textContent === 'Passwords do not match.')
+				.closest('p')?.querySelector('svg')).toHaveClass('text-dangerous')
+			expect(screen.getByText((_, element) => element?.textContent === 'Passwords do not match.')
+				.closest('p')).toHaveClass('text-muted-foreground')
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+			expect(mockChangePassword).not.toHaveBeenCalled()
+
+			await user.type(screen.getByLabelText('Confirm new password'), '3')
+			expect(screen.getByText((_, element) => element?.textContent === 'Passwords match.'))
+				.toBeInTheDocument()
+			expect(screen.getByText((_, element) => element?.textContent === 'Passwords match.')
+				.closest('p')?.querySelector('svg')).toHaveClass('text-foreground')
+			expect(screen.getByText((_, element) => element?.textContent === 'Passwords match.')
+				.closest('p')).toHaveClass('text-muted-foreground')
+		})
+
+		it('sends matching current and new passwords to the backend for validation', async () => {
+			const user = userEvent.setup()
+			mockChangePassword.mockResolvedValue()
+			render(<AccountSettings handleLogOut={vi.fn()} />)
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+			await user.type(screen.getByLabelText('Current password'), 'CurrentPassword123')
+			await user.type(screen.getByLabelText('New password'), 'CurrentPassword123')
+			await user.type(screen.getByLabelText('Confirm new password'), 'CurrentPassword123')
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+
+			await waitFor(() => {
+				expect(mockChangePassword).toHaveBeenCalledWith({
+					currentPassword: 'CurrentPassword123',
+					newPassword: 'CurrentPassword123'
+				})
+				expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+			})
+		})
+
+		it('submits a matching password change and closes the dialog', async () => {
+			const user = userEvent.setup()
+			mockChangePassword.mockResolvedValue()
+			render(<AccountSettings handleLogOut={vi.fn()} />)
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+
+			await user.type(screen.getByLabelText('Current password'), 'CurrentPassword123')
+			await user.type(screen.getByLabelText('New password'), 'NewPassword123')
+			await user.type(screen.getByLabelText('Confirm new password'), 'NewPassword123')
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+
+			await waitFor(() => {
+				expect(mockChangePassword).toHaveBeenCalledWith({
+					currentPassword: 'CurrentPassword123',
+					newPassword: 'NewPassword123'
+				})
+				expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+			})
+			expect(await screen.findByText('Password changed successfully.')).toBeInTheDocument()
+		})
+
+		it('styles delete account as destructive', () => {
+			render(<AccountSettings handleLogOut={vi.fn()} />)
+
+			expect(screen.getByRole('button', { name: 'Delete Account' }))
+				.toHaveAttribute('data-variant', 'destructive')
+			expect(screen.getByRole('button', { name: 'Delete Account' }))
+				.toHaveAttribute('data-continue-variant', 'destructive')
 		})
 	})
 

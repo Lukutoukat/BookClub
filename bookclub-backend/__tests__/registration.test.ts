@@ -6,6 +6,7 @@ jest.mock('../services/userService.ts', () => ({
     ...jest.requireActual('../services/userService.ts'),
     isExistingUser: jest.fn(),
     registerUser: jest.fn(),
+    changePassword: jest.fn(),
 }))
 
 import { app } from '../index.ts'
