@@ -48,9 +48,7 @@ export default defineConfig({
   },
 
   /* Configure projects for major browsers */
-  projects: process.env.PLAYWRIGHT_PROJECTS === 'chromium'
-    ? [chromium]
-    : [chromium, firefox, webkit],
+  projects: [chromium, firefox, webkit],
 
   /* Run your local dev server before starting the tests */
   // webServer: {

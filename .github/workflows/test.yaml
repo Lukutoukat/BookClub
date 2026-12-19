@@ -108,15 +108,13 @@ jobs:
         if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'dev' || github.event.pull_request.base.ref == 'main'))
         env:
           NPM_CONFIG_CACHE: ${{ github.workspace }}/.npm-cache
-          PLAYWRIGHT_PROJECTS: all
         run: npm run e2e
 
       - name: Run Chromium e2e tests on other branches
         if: github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main' && (github.event_name != 'pull_request' || (github.event.pull_request.base.ref != 'dev' && github.event.pull_request.base.ref != 'main'))
         env:
           NPM_CONFIG_CACHE: ${{ github.workspace }}/.npm-cache
-          PLAYWRIGHT_PROJECTS: chromium
-        run: npm run e2e
+        run: npm run e2e:chromium
 
       - name: Show Docker logs on failure
         if: failure()
