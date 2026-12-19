@@ -8,7 +8,6 @@ BookClubApp is developed for all readers, who are looking for a way to manage th
 <br>
 <br>
 
-
 ### Technologies
 
 #### Backend
