@@ -22,6 +22,7 @@
         "api": {
             "registration": {
                 "failed": "Registreringen misslyckades.",
+                "autoLoginFailed": "Ditt konto skapades, men den automatiska inloggningen misslyckades. Logga in från inloggningssidan.",
                 "invalid_email": "Ogiltig e-postadress",
                 "password_too_short": "Lösenordet är för kort (10 tecken krävs).",
                 "existing_user": "En användare med denna e-postadress eller detta namn finns redan."

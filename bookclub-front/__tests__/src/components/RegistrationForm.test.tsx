@@ -4,13 +4,21 @@ import RegistrationForm from '@/components/RegistrationForm'
 import userService from '@/services/users'
 import { test, expect, describe, vi, beforeEach } from 'vitest'
 import { AxiosError } from 'axios'
-import { BrowserRouter } from 'react-router-dom'
 
 vi.mock('../../../src/services/users')
+
+const { mockLogin } = vi.hoisted(() => ({
+	mockLogin: vi.fn()
+}))
+
+vi.mock('@/hooks/useLogin', () => ({
+	useLogin: () => ({ login: mockLogin })
+}))
 
 describe('RegistrationForm', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
+		mockLogin.mockResolvedValue(true)
 	})
 
 	describe('rendering', () => {
@@ -86,7 +94,7 @@ describe('RegistrationForm', () => {
 	})
 
 	describe('form submission', () => {
-		test('handles form submission successfully', async () => {
+		test('registers the user and automatically logs them in', async () => {
 			vi.mocked(userService.create).mockResolvedValue({} as any)
 
 			const userInstance = user.setup()
@@ -99,9 +107,34 @@ describe('RegistrationForm', () => {
 
 			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
 
+			await waitFor(() => expect(userService.create).toHaveBeenCalledWith({
+				email: 'test@example.com',
+				name: 'testuser',
+				password: 'TestPass123'
+			}))
+			expect(mockLogin).toHaveBeenCalledWith('testuser', 'TestPass123')
+		})
+
+		test('explains that the account was created if automatic login fails', async () => {
+			vi.mocked(userService.create).mockResolvedValue({} as any)
+			mockLogin.mockResolvedValue(false)
+
+			const userInstance = user.setup()
+			render(<RegistrationForm />)
+
+			await userInstance.type(screen.getByLabelText('Email address'), 'test@example.com')
+			await userInstance.type(screen.getByLabelText('Username'), 'testuser')
+			await userInstance.type(screen.getByLabelText('Password'), 'TestPass123')
+			await userInstance.type(screen.getByLabelText('Confirm password'), 'TestPass123')
+			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
+
 			await waitFor(() => {
-				expect(screen.getByText('Registration saved.')).toBeDefined()
+				expect(screen.getByText(
+					'Your account was created, but automatic sign-in failed. Please sign in from the login page.'
+				)).toBeDefined()
 			})
+			expect(userService.create).toHaveBeenCalledTimes(1)
+			expect(mockLogin).toHaveBeenCalledWith('testuser', 'TestPass123')
 		})
 
 		test('shows error when passwords do not match', async () => {
@@ -122,7 +155,7 @@ describe('RegistrationForm', () => {
 			})
 		})
 
-		test('shows error when invalid password is provided', async () => {
+		test('does not submit a password shorter than the backend minimum', async () => {
 			const userInstance = user.setup()
 			render(<RegistrationForm />)
 

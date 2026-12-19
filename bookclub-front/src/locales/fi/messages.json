@@ -22,6 +22,7 @@
         "api": {
             "registration": {
                 "failed": "Rekisteröinti epäonnistui.",
+                "autoLoginFailed": "Tilisi luotiin, mutta automaattinen kirjautuminen epäonnistui. Kirjaudu sisään kirjautumissivulta.",
                 "invalid_email": "Virheellinen sähköpostiosoite",
                 "password_too_short": "Salasana on liian lyhyt (vähintään 10 merkkiä).",
                 "existing_user": "Käyttäjä tällä osoitteella tai nimellä on jo olemassa."
