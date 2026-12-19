@@ -1,6 +1,7 @@
 import {Button} from '@/components/ui/button'
 import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from '@/components/ui/command'
 import {useTranslation} from 'react-i18next'
+import {ArrowLeftRight} from 'lucide-react'
 
 import bookService from '@/services/books'
 import {type SavedBook} from "@/types.ts"
@@ -146,12 +147,12 @@ const BookSelector = ({ onBookAdded, bookclubId }: bookSelectorProps) => {
 			<Command
 				ref={containerRef}
 				shouldFilter={true}
-				// Added [&_[cmdk-input-wrapper]]:border-none to remove standard shadcn bottom border
-				className="relative h-fit overflow-visible rounded-2xl border border-border/60 bg-background/80 shadow-sm [&_[cmdk-input-wrapper]]:border-none"
+				className="relative h-fit overflow-visible rounded-none border-0 bg-transparent p-0 shadow-none"
 			>
-				{/* The Search Input replaces the Button entirely */}
-				<div className="flex w-full min-w-0 items-center gap-2 [&_[data-slot=command-input-wrapper]]:flex-1 [&_[data-slot=command-input-wrapper]]:p-0">
+				<div className="flex w-full min-w-0 items-center gap-1">
 					<CommandInput
+						wrapperClassName="flex-1 p-0"
+						inputGroupClassName="rounded-xl rounded-l-4xl border border-border bg-input/50"
 						placeholder={selectedDisplay === 'proposedBooks' ? t('club.cycle.bookSelector.searchSuggested') : t('club.cycle.bookSelector.searchSaved')}
 						value={inputValue}
 						onValueChange={(search: string) => {
@@ -162,28 +163,30 @@ const BookSelector = ({ onBookAdded, bookclubId }: bookSelectorProps) => {
 						onFocus={() => setOpen(true)}
 					/>
 					<Button
-						className="px-1 text-xs md:text-sm shrink-0"
+						type="button"
+						className="h-9 shrink-0 rounded-xl rounded-r-4xl border border-border px-3 text-xs md:text-sm"
 						onClick={swapDisplay}
-						variant="secondary"
+						variant="outline"
 					>
 						{t('actions.switch', { ns: 'common' })}
+						<ArrowLeftRight className="size-4" aria-hidden="true" />
 					</Button>
 				</div>
 				{/* The Dropdown list (absolutely positioned below the input) */}
 				{open && (
-					<CommandList className="absolute top-full left-0 z-50 mt-1 w-full rounded-xl border border-border bg-background shadow-md mx-0 px-0">
+					<CommandList className="absolute top-full left-0 z-50 mt-1 w-full rounded-xl border border-border bg-background p-3 shadow-md mx-0">
 						{isLoading ? (
 							<CommandEmpty>{t('neutral.loadingBooks', { ns: 'messages' })}</CommandEmpty>
 						) : (
 							<>
 								<CommandEmpty>{t('club.cycle.bookSelector.empty')}</CommandEmpty>
-								<CommandGroup className="mx-0 px-0 w-full">
+								<CommandGroup className="mx-0 flex w-full flex-col gap-3 p-0">
 									{books.map((book) => (
 										<CommandItem
 											key={book.id}
 											value={`${book.name} ${book.author}`}
 											onSelect={() => handleSelect(book.id)}
-											className="px-0 pl-4 pr-0 mx-0 w-full"
+											className="mx-0 mb-3 w-full rounded-xl border border-border bg-card px-4 py-4 last:mb-0"
 										>
 											<div className="flex flex-1 flex-col w-full min-w-0 gap-0.5 px-0 mx-0">
 												<span className="line-clamp-2 whitespace-normal break-words font-medium text-sm leading-tight px-0 mx-0 w-full">
