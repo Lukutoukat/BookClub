@@ -85,6 +85,25 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-npm-
 
+      - name: Cache Playwright Docker image
+        id: playwright-image-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/playwright-v1.64.0-noble.tar
+          key: ${{ runner.os }}-docker-playwright-v1.64.0-noble
+
+      - name: Load cached Playwright image
+        if: steps.playwright-image-cache.outputs.cache-hit == 'true'
+        run: docker load --input "${{ runner.temp }}/playwright-v1.64.0-noble.tar"
+
+      - name: Pull Playwright image on cache miss
+        if: steps.playwright-image-cache.outputs.cache-hit != 'true'
+        run: docker pull mcr.microsoft.com/playwright:v1.64.0-noble
+
+      - name: Save Playwright image for future runs
+        if: steps.playwright-image-cache.outputs.cache-hit != 'true'
+        run: docker save --output "${{ runner.temp }}/playwright-v1.64.0-noble.tar" mcr.microsoft.com/playwright:v1.64.0-noble
+
       - name: Run e2e tests
         env:
           NPM_CONFIG_CACHE: ${{ github.workspace }}/.npm-cache
