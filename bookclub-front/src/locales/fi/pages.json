@@ -222,6 +222,9 @@
                 "success": "Tapahtuma luotu onnistuneesti!",
                 "invalidPollDates": "Äänestyksen päättymispäivämäärän on oltava ennen kaikkia vaihtoehtoisia päivämääriä.",
                 "pollEndInPast": "Äänestyksen päättymispäivämäärän on oltava tulevaisuudessa.",
+                "meetingDateInPast": "Tapaamisen ajankohdan on oltava tulevaisuudessa.",
+                "pollOptionRequired": "Valitse tälle äänestysvaihtoehdolle päivämäärä ja aika.",
+                "pollEndRequired": "Valitse, milloin äänestys päättyy.",
                 "dialogDescription": "Luo uusi tapahtuma kirjakerhoon."
             },
             "list": {

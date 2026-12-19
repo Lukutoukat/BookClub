@@ -222,6 +222,9 @@
                 "success": "Event created successfully!",
                 "invalidPollDates": "Poll options must be after the poll end date.",
                 "pollEndInPast": "Poll end date must be in the future.",
+                "meetingDateInPast": "Meeting date must be in the future.",
+                "pollOptionRequired": "Select a date and time for this poll option.",
+                "pollEndRequired": "Select when the poll should end.",
                 "dialogDescription": "Create a new event for the book club."
             },
             "list": {

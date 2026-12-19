@@ -9,6 +9,12 @@ import { useNotification } from '@/context/NotificationContext'
 import { getErrorMessage } from '@/lib/errorMessage'
 import eventService, { type Event } from '@/services/events'
 import { useTranslation } from 'react-i18next'
+import {
+    DateTimePicker,
+    formatDateTimeLocal,
+    getDateTimeLocalTime,
+    updateDateTimeLocal
+} from '@/components/DateTimePicker'
 
 interface EditEventProps {
     event: Event
@@ -21,14 +27,9 @@ interface PollOptionInput {
     originalDateTime?: string
 }
 
-const toDateTimeLocal = (date: string) =>
-    new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60_000)
-        .toISOString()
-        .slice(0, 16)
-
 const toPollOptionInput = (option: { id: string; date: string }): PollOptionInput => ({
     id: option.id,
-    date: toDateTimeLocal(option.date),
+    date: formatDateTimeLocal(new Date(option.date)),
     originalDateTime: option.date
 })
 
@@ -36,18 +37,21 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
     const { t } = useTranslation('pages')
     const { t: tc } = useTranslation('common')
     const { showError, showSuccess } = useNotification()
+    const requiredLabelClass = "after:ml-0.5 after:text-dangerous after:content-['*']"
     const [open, setOpen] = useState(false)
     const [title, setTitle] = useState(event.title)
     const [description, setDescription] = useState(event.description ?? '')
     const [meetingDate, setMeetingDate] = useState(
-        event.meetingDate ? toDateTimeLocal(event.meetingDate) : ''
+        event.meetingDate ? formatDateTimeLocal(new Date(event.meetingDate)) : ''
     )
     const [pollEndsAt, setPollEndsAt] = useState(
-        event.poll ? toDateTimeLocal(event.poll.endsAt) : ''
+        event.poll ? formatDateTimeLocal(new Date(event.poll.endsAt)) : ''
     )
     const [pollOptions, setPollOptions] = useState<PollOptionInput[]>(
         event.poll?.options.map(toPollOptionInput) ?? []
     )
+    const pollTimeLabel = t('newCycleSettings.date.phaseEndTime')
+    const pollSaveLabel = tc('actions.save', { defaultValue: 'Save' })
 
     const canEditPoll = Boolean(
         event.poll &&
@@ -68,8 +72,8 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
 
         setTitle(event.title)
         setDescription(event.description ?? '')
-        setMeetingDate(event.meetingDate ? toDateTimeLocal(event.meetingDate) : '')
-        setPollEndsAt(event.poll ? toDateTimeLocal(event.poll.endsAt) : '')
+        setMeetingDate(event.meetingDate ? formatDateTimeLocal(new Date(event.meetingDate)) : '')
+        setPollEndsAt(event.poll ? formatDateTimeLocal(new Date(event.poll.endsAt)) : '')
         setPollOptions(event.poll?.options.map(toPollOptionInput) ?? [])
     }, [event, open])
 
@@ -82,13 +86,13 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
                     ? canEditPoll
                         ? {
                             poll: {
-                                endsAt: pollEndsAt === toDateTimeLocal(event.poll.endsAt)
+                                endsAt: pollEndsAt === formatDateTimeLocal(new Date(event.poll.endsAt))
                                     ? event.poll.endsAt
                                     : new Date(pollEndsAt).toISOString(),
                                 options: pollOptions.map(option => ({
                                     ...(option.id ? { id: option.id } : {}),
                                     date: option.originalDateTime &&
-                                        option.date === toDateTimeLocal(option.originalDateTime)
+                                        option.date === formatDateTimeLocal(new Date(option.originalDateTime))
                                         ? option.originalDateTime
                                         : new Date(option.date).toISOString()
                                 }))
@@ -129,7 +133,9 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
                 </DialogHeader>
                 <div className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor={`event-title-${event.id}`}>{t('club.events.create.name')}</Label>
+                        <Label htmlFor={`event-title-${event.id}`} className={requiredLabelClass}>
+                            {t('club.events.create.name')}
+                        </Label>
                         <Input
                             id={`event-title-${event.id}`}
                             value={title}
@@ -146,12 +152,23 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
                     </div>
                     {event.poll === null && (
                         <div className="space-y-2">
-                            <Label htmlFor={`event-date-${event.id}`}>{t('club.events.create.meetingDate')}</Label>
-                            <Input
+                            <Label htmlFor={`event-date-${event.id}`} className={requiredLabelClass}>
+                                {t('club.events.create.meetingDate')}
+                            </Label>
+                            <DateTimePicker
                                 id={`event-date-${event.id}`}
-                                type="datetime-local"
-                                value={meetingDate}
-                                onChange={e => setMeetingDate(e.target.value)}
+                                title={t('club.events.create.meetingDate')}
+                                selectedDate={meetingDate ? new Date(meetingDate) : undefined}
+                                timeValue={getDateTimeLocalTime(meetingDate)}
+                                timeId={`event-date-time-${event.id}`}
+                                timeLabel={pollTimeLabel}
+                                saveLabel={pollSaveLabel}
+                                onDateSelect={date => setMeetingDate(updateDateTimeLocal(meetingDate, date))}
+                                onTimeChange={time => setMeetingDate(updateDateTimeLocal(
+                                    meetingDate,
+                                    meetingDate ? new Date(meetingDate) : undefined,
+                                    time
+                                ))}
                             />
                         </div>
                     )}
@@ -159,16 +176,40 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
                         <div className="space-y-4">
                             {pollOptions.map((option, index) => (
                                 <div key={option.id ?? index} className="space-y-2">
-                                    <Label htmlFor={`event-option-${event.id}-${index}`}>
+                                    <Label
+                                        htmlFor={`event-option-${event.id}-${index}`}
+                                        className={requiredLabelClass}
+                                    >
                                         {t('club.events.create.option', { number: index + 1 })}
                                     </Label>
                                     <div className="flex items-center gap-2">
-                                        <Input
+                                        <DateTimePicker
                                             id={`event-option-${event.id}-${index}`}
-                                            type="datetime-local"
-                                            value={option.date}
-                                            onChange={e => setPollOptions(pollOptions.map((current, optionIndex) =>
-                                                optionIndex === index ? { ...current, date: e.target.value } : current
+                                            title={t('club.events.create.option', { number: index + 1 })}
+                                            selectedDate={option.date ? new Date(option.date) : undefined}
+                                            defaultMonth={option.date
+                                                ? new Date(option.date)
+                                                : pollEndsAt ? new Date(pollEndsAt) : undefined}
+                                            timeValue={getDateTimeLocalTime(option.date)}
+                                            timeId={`event-option-time-${event.id}-${index}`}
+                                            timeLabel={pollTimeLabel}
+                                            saveLabel={pollSaveLabel}
+                                            onDateSelect={date => setPollOptions(pollOptions.map((current, optionIndex) =>
+                                                optionIndex === index
+                                                    ? { ...current, date: updateDateTimeLocal(current.date, date) }
+                                                    : current
+                                            ))}
+                                            onTimeChange={time => setPollOptions(pollOptions.map((current, optionIndex) =>
+                                                optionIndex === index
+                                                    ? {
+                                                        ...current,
+                                                        date: updateDateTimeLocal(
+                                                            current.date,
+                                                            current.date ? new Date(current.date) : undefined,
+                                                            time
+                                                        )
+                                                    }
+                                                    : current
                                             ))}
                                         />
                                         {pollOptions.length > 2 && (
@@ -183,23 +224,47 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
                                             </Button>
                                         )}
                                     </div>
+                                    {!option.date && (
+                                        <p className="text-sm text-dangerous" role="alert">
+                                            {t('club.events.create.pollOptionRequired')}
+                                        </p>
+                                    )}
                                 </div>
                             ))}
                             <div className="space-y-2">
-                                <Label htmlFor={`poll-ends-at-${event.id}`}>{t('club.events.create.pollEndsAt')}</Label>
-                                <Input
+                                <Label
+                                    htmlFor={`poll-ends-at-${event.id}`}
+                                    className={requiredLabelClass}
+                                >
+                                    {t('club.events.create.pollEndsAt')}
+                                </Label>
+                                <DateTimePicker
                                     id={`poll-ends-at-${event.id}`}
-                                    type="datetime-local"
-                                    value={pollEndsAt}
-                                    onChange={e => setPollEndsAt(e.target.value)}
+                                    title={t('club.events.create.pollEndsAt')}
+                                    selectedDate={pollEndsAt ? new Date(pollEndsAt) : undefined}
+                                    timeValue={getDateTimeLocalTime(pollEndsAt)}
+                                    timeId={`poll-ends-at-time-${event.id}`}
+                                    timeLabel={pollTimeLabel}
+                                    saveLabel={pollSaveLabel}
+                                    onDateSelect={date => setPollEndsAt(updateDateTimeLocal(pollEndsAt, date))}
+                                    onTimeChange={time => setPollEndsAt(updateDateTimeLocal(
+                                        pollEndsAt,
+                                        pollEndsAt ? new Date(pollEndsAt) : undefined,
+                                        time
+                                    ))}
                                 />
-                                {!pollEndIsValid && (
-                                    <p className="text-sm text-destructive" role="alert">
+                                {!pollEndsAt && (
+                                    <p className="text-sm text-dangerous" role="alert">
+                                        {t('club.events.create.pollEndRequired')}
+                                    </p>
+                                )}
+                                {pollEndsAt !== '' && !pollEndIsValid && (
+                                    <p className="text-sm text-dangerous" role="alert">
                                         {t('club.events.create.pollEndInPast')}
                                     </p>
                                 )}
                                 {pollEndIsValid && !pollOptionsAreValid && (
-                                    <p className="text-sm text-destructive" role="alert">
+                                    <p className="text-sm text-dangerous" role="alert">
                                         {t('club.events.create.invalidPollDates')}
                                     </p>
                                 )}

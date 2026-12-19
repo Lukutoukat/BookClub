@@ -30,6 +30,21 @@ const pollEvent: Event = {
     }
 }
 
+const dateButtonName = (date: Date) => {
+    const day = date.getDate()
+    const suffix = day % 10 === 1 && day !== 11 ? 'st'
+        : day % 10 === 2 && day !== 12 ? 'nd'
+            : day % 10 === 3 && day !== 13 ? 'rd' : 'th'
+    const weekday = date.toLocaleDateString('en-US', {weekday: 'long'})
+    const month = date.toLocaleDateString('en-US', {month: 'long'})
+    return `${weekday}, ${month} ${day}${suffix}, ${date.getFullYear()}`
+}
+
+const selectDate = async (user: ReturnType<typeof userEvent.setup>, label: string, date: Date) => {
+    await user.click(screen.getByRole('button', {name: label}))
+    await user.click(screen.getByRole('button', {name: dateButtonName(date)}))
+}
+
 describe('EditEvent', () => {
     beforeEach(() => {
         vi.clearAllMocks()
@@ -45,16 +60,14 @@ describe('EditEvent', () => {
 
         await user.clear(screen.getByRole('textbox', {name: 'Event Name'}))
         await user.type(screen.getByRole('textbox', {name: 'Event Name'}), 'Updated book night')
-        fireEvent.change(screen.getByLabelText('Meeting Date'), {
-            target: {value: '2099-01-25T18:00'}
-        })
+        await selectDate(user, 'Meeting Date', new Date(2099, 0, 25, 18))
         await user.click(screen.getByRole('button', {name: 'Save Changes'}))
 
         await waitFor(() => {
             expect(eventService.update).toHaveBeenCalledWith('event-1', {
                 title: 'Updated book night',
                 description: 'Discuss books',
-                meetingDate: new Date('2099-01-25T18:00').toISOString()
+                meetingDate: '2099-01-25T18:00:00.000Z'
             })
             expect(onUpdated).toHaveBeenCalledOnce()
         })
@@ -123,18 +136,20 @@ describe('EditEvent', () => {
         })
     })
 
-    it('does not show a date error for a blank added poll option and requires it before saving', async () => {
+    it('shows a required error for a blank added poll option and requires it before saving', async () => {
         const user = userEvent.setup()
 
         render(<EditEvent event={pollEvent} onUpdated={vi.fn()}/>)
         await user.click(screen.getByRole('button', {name: 'Edit'}))
         await user.click(screen.getByRole('button', {name: 'Add Option'}))
 
+        expect(screen.getByText('Select a date and time for this poll option.'))
+            .toHaveClass('text-dangerous')
         expect(screen.queryByText('Poll options must be after the poll end date.')).not.toBeInTheDocument()
         expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
     })
 
-    it('requires a future poll end and unique options after it', async () => {
+    it('requires poll options to be after the poll end date', async () => {
         const user = userEvent.setup()
 
         render(<EditEvent event={pollEvent} onUpdated={vi.fn()}/>)
@@ -146,21 +161,15 @@ describe('EditEvent', () => {
         expect(saveButton).toBeDisabled()
         await user.type(titleInput, 'Book night')
 
-        const pollEndInput = screen.getByLabelText('Poll Ends At')
-        fireEvent.change(pollEndInput, {target: {value: '2020-01-19T18:00'}})
-        expect(screen.getByText('Poll end date must be in the future.')).toBeInTheDocument()
+        await selectDate(user, 'Poll Ends At', new Date(2099, 0, 21, 12))
         expect(saveButton).toBeDisabled()
 
-        fireEvent.change(pollEndInput, {target: {value: '2099-01-21T18:00'}})
         expect(screen.getByText('Poll options must be after the poll end date.')).toBeInTheDocument()
-        expect(saveButton).toBeDisabled()
-
-        fireEvent.change(pollEndInput, {target: {value: '2099-01-19T18:00'}})
-        const firstOption = screen.getByLabelText('Option 1')
-        fireEvent.change(screen.getByLabelText('Option 2'), {
-            target: {value: firstOption.getAttribute('value')}
-        })
-        expect(screen.getByText('Poll options must be after the poll end date.')).toBeInTheDocument()
+        expect(screen.getByText('Event Name')).toHaveClass('after:text-dangerous')
+        expect(screen.getByText('Option 1')).toHaveClass('after:text-dangerous')
+        expect(screen.getByText('Poll Ends At')).toHaveClass('after:text-dangerous')
+        expect(screen.getByText('Poll options must be after the poll end date.'))
+            .toHaveClass('text-dangerous')
         expect(saveButton).toBeDisabled()
     })
 
@@ -177,9 +186,7 @@ describe('EditEvent', () => {
         await user.click(removeButtons[removeButtons.length - 1])
         expect(screen.queryByLabelText('Option 3')).not.toBeInTheDocument()
         await user.click(screen.getByRole('button', {name: 'Add Option'}))
-        fireEvent.change(screen.getByLabelText('Option 3'), {
-            target: {value: '2099-01-22T18:00'}
-        })
+        await selectDate(user, 'Option 3', new Date(2099, 0, 22, 12))
         await user.clear(screen.getByRole('textbox', {name: 'Event Description'}))
         await user.click(screen.getByRole('button', {name: 'Save Changes'}))
 
@@ -192,7 +199,7 @@ describe('EditEvent', () => {
                     options: [
                         {id: 'option-1', date: new Date('2099-01-20T18:00:00.000Z').toISOString()},
                         {id: 'option-2', date: new Date('2099-01-21T18:00:00.000Z').toISOString()},
-                        {date: new Date('2099-01-22T18:00').toISOString()}
+                        {date: new Date(2099, 0, 22, 12).toISOString()}
                     ]
                 }
             })

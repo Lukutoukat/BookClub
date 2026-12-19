@@ -222,6 +222,9 @@
                 "success": "Evenemang skapat framgångsrikt!",
                 "invalidPollDates": "Alla alternativ måste vara efter omröstningens slutdatum.",
                 "pollEndInPast": "Omröstningens slutdatum måste vara i framtiden.",
+                "meetingDateInPast": "Mötesdatumet måste vara i framtiden.",
+                "pollOptionRequired": "Välj datum och tid för det här omröstningsalternativet.",
+                "pollEndRequired": "Välj när omröstningen ska avslutas.",
                 "dialogDescription": "Skapa ett nytt evenemang för bokklubben."
             },
             "list": {
