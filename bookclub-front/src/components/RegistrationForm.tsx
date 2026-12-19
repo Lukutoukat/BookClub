@@ -5,7 +5,7 @@ import userService, { type CreateUser } from '@/services/users'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Field, FieldLabel, FieldContent } from '@/components/ui/field'
+import { Field, FieldLabel, FieldContent, FieldDescription } from '@/components/ui/field'
 import { useNavigate } from 'react-router-dom'
 import { useNotification } from '@/context/NotificationContext'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +16,12 @@ const emptyUser: CreateUser = {
 	password: ''
 }
 
+const passwordLength = 10
+
+const isValidPassword = (password: string) => {
+	return password.length >= passwordLength
+}
+
 const RegistrationForm = () => {
 	const { t, i18n } = useTranslation('pages')
 	const [newUser, setNewUser] = useState<CreateUser>(emptyUser)
@@ -24,8 +30,25 @@ const RegistrationForm = () => {
 	const navigate = useNavigate()
 	const { showSuccess } = useNotification()
 
+	const messages = {
+		passwordHint: t('user.passwordHint'),
+		passwordMismatch: t('error.validation.passwordMismatch', {ns: 'messages'}),
+		registrationFailed: t('error.api.registrationFailed', {ns: 'messages'}),
+		unexpected: t('error.generic.unexpected', {ns: 'messages'})
+	}
+
 	const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		const { name, value } = event.target
+
+		if (name === 'confirmPassword') {
+			setConfirmPassword(value)
+			return
+		}
+
+		// Reset error once password becomes valid
+		if (name === 'password' && isValidPassword(value)) {
+			setMessage(null)
+		}
 
 		setNewUser((currentUser) => ({
 			...currentUser,
@@ -33,24 +56,42 @@ const RegistrationForm = () => {
 		}))
 	}
 
-	const handleConfirmPasswordChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-		setConfirmPassword(event.target.value)
+	const handlePasswordBlur = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+		const {name, value} = event.target
+
+		if (name === 'password') {
+			setMessage(isValidPassword(value) ? null : messages.passwordHint)
+		}
+
+		if (name === 'confirmPassword' && newUser.password !== value) {
+			setMessage(messages.passwordMismatch)
+		}
 	}
 
-	const isValidPassword = (password: string) => {
-		return password.length >= 6
+	const getValidationError = (): string | null => {
+		if (!isValidPassword(newUser.password)) return messages.passwordHint
+		if (newUser.password !== confirmPassword) return messages.passwordMismatch
+		return null
+	}
+
+	const getApiErrorMessage = (err: unknown): string => {
+		if (!(err instanceof AxiosError)) return messages.unexpected
+
+		const error = (err.response?.data as Record<string, unknown> | undefined)?.error
+		if (typeof error !== 'string') return messages.registrationFailed
+
+		const key = `error.api.registration.${error}`
+		return i18n.exists(key, {ns: 'messages'})
+			? t(key, {ns: 'messages'})
+			: t('error.api.registration.failed', {ns: 'messages'})
 	}
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {
 		event.preventDefault()
 
-		if (newUser.password !== confirmPassword) {
-			setMessage(t('error.validation.passwordMismatch', { ns: 'messages' }))
-			return
-		}
-
-		if (!isValidPassword(newUser.password)) {
-            setMessage(t('user.passwordHint'))
+		const validationError = getValidationError()
+		if (validationError) {
+			setMessage(validationError)
 			return
 		}
 
@@ -60,24 +101,8 @@ const RegistrationForm = () => {
 			setConfirmPassword('')
 			showSuccess(t('success.register', { ns: 'messages' }))
 			await navigate('/login')
-		} catch (err: unknown) {
-			if (err instanceof AxiosError && err.response?.data) {
-				const errorData = err.response.data as Record<string, unknown>
-				if (errorData.error && typeof errorData.error === 'string') {
-					const errorMessage = errorData.error
-					const translationKey = `error.api.registration.${errorMessage}`
-					const translatedMessage = i18n.exists(translationKey, {ns: 'messages'})
-						? t(translationKey, {ns: 'messages'})
-						: t(`error.api.registration.failed`, {ns: 'messages'})
-					setMessage(translatedMessage)
-				} else {
-					setMessage(t('error.api.registrationFailed', { ns: 'messages' }))
-				}
-			} else if (err instanceof AxiosError) {
-				setMessage(t('error.api.registrationFailed', { ns: 'messages' }))
-			} else {
-				setMessage(t('error.generic.unexpected', { ns: 'messages' }))
-			}
+		} catch (error: unknown) {
+			setMessage(getApiErrorMessage(error))
 		}
 	}
 
@@ -90,51 +115,50 @@ const RegistrationForm = () => {
 
 			<CardContent className="card-content pt-4">
 				<form onSubmit={addUser} className="card-form">
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 [&_[data-slot=field]]:gap-2">
-						<div className="sm:col-span-2">
-							<Field>
-								<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
-								<FieldContent>
-									<Input
-										id="email"
-										name="email"
-										type="email"
-										value={newUser.email}
-										onChange={handleChange}
-										autoComplete="email"
-										placeholder="you@example.com"
-										required
-									/>
-								</FieldContent>
-							</Field>
-						</div>
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 **:data-[slot=field]:gap-2">
+						<Field className="sm:col-span-2">
+							<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
+							<FieldContent>
+								<Input
+									id="email"
+									name="email"
+									type="email"
+									value={newUser.email}
+									onChange={handleChange}
+									autoComplete="email"
+									placeholder="you@example.com"
+									required
+								/>
+							</FieldContent>
+						</Field>
 
-						<div className="sm:col-span-2">
-							<Field>
-								<FieldLabel htmlFor="name">{t('user.username')}</FieldLabel>
-								<FieldContent>
-									<Input
-										id="name"
-										name="name"
-										value={newUser.name}
-										onChange={handleChange}
-										autoComplete="name"
-										placeholder={t('user.username')}
-										required
-									/>
-								</FieldContent>
-							</Field>
-						</div>
+						<Field className="sm:col-span-2">
+							<FieldLabel htmlFor="name">{t('user.username')}</FieldLabel>
+							<FieldContent>
+								<Input
+									id="name"
+									name="name"
+									value={newUser.name}
+									onChange={handleChange}
+									autoComplete="name"
+									placeholder={t('user.username')}
+									required
+								/>
+							</FieldContent>
+						</Field>
 
 						<Field>
 							<FieldLabel htmlFor="password">{t('user.password')}</FieldLabel>
-							<FieldContent>
+							<FieldDescription>{t('user.passwordHint')}</FieldDescription>
+							<FieldContent className="mt-auto">
 								<Input
 									id="password"
 									type="password"
 									name="password"
+									className="mt-auto"
 									value={newUser.password}
 									onChange={handleChange}
+									onBlur={handlePasswordBlur}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.password', { ns: 'common' })}
 									required
@@ -145,13 +169,15 @@ const RegistrationForm = () => {
 
 						<Field>
 							<FieldLabel htmlFor="confirmPassword">{t('user.confirmPassword')}</FieldLabel>
-							<FieldContent>
+							<FieldContent className="mt-auto">
 								<Input
 									id="confirmPassword"
 									type="password"
 									name="confirmPassword"
+									className="mt-auto"
 									value={confirmPassword}
-									onChange={handleConfirmPasswordChange}
+									onChange={handleChange}
+									onBlur={handlePasswordBlur}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.confirmPassword', { ns: 'common' })}
 									required
@@ -159,6 +185,7 @@ const RegistrationForm = () => {
 							</FieldContent>
 						</Field>
 					</div>
+
 					{message && (
 						<div className="rounded-2xl form-error">
 							{message}

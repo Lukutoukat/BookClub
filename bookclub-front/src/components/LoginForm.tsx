@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-//import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 type LoginFormProps = {
@@ -22,7 +21,6 @@ const LoginForm = ({
 	message
 }: LoginFormProps) => {
 	const { t } = useTranslation('pages')
-	//const navigate = useNavigate()
 
 	return (
 		<>
@@ -73,13 +71,6 @@ const LoginForm = ({
 					</Button>
 				</div>
 			</form>
-			{/* There is no functionality for "Forgot password yet". The button leads to an empty page.
-      <div className="flex flex-col gap-3 border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-5">
-        <Button type="button" onClick={() => navigate('/passwordreset')}>
-          Forgot password?
-        </Button>
-      </div>
-      */}
 		</>
 	)
 }
