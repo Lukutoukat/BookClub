@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from '@/utils/test-utils'
+import { fireEvent, render, screen, waitFor } from '@/utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { AxiosError } from 'axios'
 import userService from '@/services/users'
 
 import AccountSettings from '@/components/AccountSettings'
@@ -27,6 +28,12 @@ vi.mock('@/components/ButtonDialog.tsx', () => ({
 
 const mockRequestDeletion = vi.mocked(userService.requestDeletion)
 const mockChangePassword = vi.mocked(userService.changePassword)
+
+const createPasswordChangeError = (errorCode: string) => {
+	const error = new AxiosError('Password change failed')
+	Object.defineProperty(error, 'response', { value: { data: { error: errorCode } } })
+	return error
+}
 
 describe('AccountSettings', () => {
 	describe('logging out', () => {
@@ -74,11 +81,11 @@ describe('AccountSettings', () => {
 				.toBeInTheDocument()
 			expect(screen.getByRole('button', { name: 'Change password' })).toBeEnabled()
 
-			await user.type(screen.getByLabelText('Current password'), 'CurrentPassword123')
-			await user.type(screen.getByLabelText('New password'), 'NewPassword123')
+			fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'CurrentPassword123' } })
+			fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'NewPassword123' } })
 			expect(screen.getByText('New password must be at least 10 characters long.')
 				.closest('p')?.querySelector('svg')).toHaveClass('text-foreground')
-			await user.type(screen.getByLabelText('Confirm new password'), 'NewPassword12')
+			fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'NewPassword12' } })
 			expect(screen.getByText((_, element) => element?.textContent === 'Passwords do not match.'))
 				.toBeInTheDocument()
 			expect(screen.getByRole('button', { name: 'Change password' })).toBeEnabled()
@@ -89,7 +96,7 @@ describe('AccountSettings', () => {
 			await user.click(screen.getByRole('button', { name: 'Change password' }))
 			expect(mockChangePassword).not.toHaveBeenCalled()
 
-			await user.type(screen.getByLabelText('Confirm new password'), '3')
+			fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'NewPassword123' } })
 			expect(screen.getByText((_, element) => element?.textContent === 'Passwords match.'))
 				.toBeInTheDocument()
 			expect(screen.getByText((_, element) => element?.textContent === 'Passwords match.')
@@ -103,9 +110,9 @@ describe('AccountSettings', () => {
 			mockChangePassword.mockResolvedValue()
 			render(<AccountSettings handleLogOut={vi.fn()} />)
 			await user.click(screen.getByRole('button', { name: 'Change password' }))
-			await user.type(screen.getByLabelText('Current password'), 'CurrentPassword123')
-			await user.type(screen.getByLabelText('New password'), 'CurrentPassword123')
-			await user.type(screen.getByLabelText('Confirm new password'), 'CurrentPassword123')
+			fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'CurrentPassword123' } })
+			fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'CurrentPassword123' } })
+			fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'CurrentPassword123' } })
 			await user.click(screen.getByRole('button', { name: 'Change password' }))
 
 			await waitFor(() => {
@@ -123,9 +130,9 @@ describe('AccountSettings', () => {
 			render(<AccountSettings handleLogOut={vi.fn()} />)
 			await user.click(screen.getByRole('button', { name: 'Change password' }))
 
-			await user.type(screen.getByLabelText('Current password'), 'CurrentPassword123')
-			await user.type(screen.getByLabelText('New password'), 'NewPassword123')
-			await user.type(screen.getByLabelText('Confirm new password'), 'NewPassword123')
+			fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'CurrentPassword123' } })
+			fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'NewPassword123' } })
+			fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'NewPassword123' } })
 			await user.click(screen.getByRole('button', { name: 'Change password' }))
 
 			await waitFor(() => {
@@ -136,6 +143,37 @@ describe('AccountSettings', () => {
 				expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 			})
 			expect(await screen.findByText('Password changed successfully.')).toBeInTheDocument()
+		})
+
+		it.each([
+			['invalid_current_password', 'Current password is incorrect.'],
+			['password_too_short', 'New password must be at least 10 characters long.'],
+			['same_password', 'New password must be different from your current password.'],
+			['unknown_error', 'Could not change password. Please try again.']
+		])('displays the server error for %s', async (errorCode, message) => {
+			const user = userEvent.setup()
+			mockChangePassword.mockRejectedValue(createPasswordChangeError(errorCode))
+			render(<AccountSettings handleLogOut={vi.fn()} />)
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+			fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'CurrentPassword123' } })
+			fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'NewPassword123' } })
+			fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'NewPassword123' } })
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+
+			expect(await screen.findByRole('alert')).toHaveTextContent(message)
+		})
+
+		it('shows a generic error for non-Axios failures', async () => {
+			const user = userEvent.setup()
+			mockChangePassword.mockRejectedValue(new Error('Network failure'))
+			render(<AccountSettings handleLogOut={vi.fn()} />)
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+			fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'CurrentPassword123' } })
+			fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'NewPassword123' } })
+			fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'NewPassword123' } })
+			await user.click(screen.getByRole('button', { name: 'Change password' }))
+
+			expect(await screen.findByRole('alert')).toHaveTextContent('Could not change password. Please try again.')
 		})
 
 		it('styles delete account as destructive', () => {

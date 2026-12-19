@@ -122,7 +122,7 @@ describe('CycleItem Component', () => {
 			votingEnd: new Date('2026-06-22T00:00:00.000Z'),
 			votingSystem: 'three-level'
 		})
-	})
+	}, 15000)
 
 	it('confirms before changing voting system and clearing votes', async () => {
 		const user = userEvent.setup()

@@ -72,9 +72,11 @@ const AccountSettings = ({ handleLogOut }: AccountSettingsProps) => {
 			handlePasswordDialogOpenChange(false)
 			showSuccess(t('settings.account.passwordChangeSuccess'))
 		} catch (error: unknown) {
-			if (error instanceof AxiosError && error.response?.data &&
-				typeof error.response.data === 'object' && 'error' in error.response.data) {
-				const errorCode = error.response.data.error
+			const responseData: unknown = error instanceof AxiosError
+				? error.response?.data
+				: undefined
+			if (responseData && typeof responseData === 'object' && 'error' in responseData) {
+				const errorCode = responseData.error
 				if (errorCode === 'invalid_current_password') {
 					setPasswordError(t('settings.account.invalidCurrentPassword'))
 				} else if (errorCode === 'password_too_short') {
