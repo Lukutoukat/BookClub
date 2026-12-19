@@ -76,10 +76,18 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: '26'
-          cache: "npm"
-          cache-dependency-path: ./package-lock.json
+
+      - name: Cache npm packages
+        uses: actions/cache@v4
+        with:
+          path: .npm-cache
+          key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json', 'bookclub-backend/package-lock.json', 'bookclub-front/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
       - name: Run e2e tests
+        env:
+          NPM_CONFIG_CACHE: ${{ github.workspace }}/.npm-cache
         run: npm run e2e
 
       - name: Show Docker logs on failure
