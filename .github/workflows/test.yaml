@@ -67,6 +67,8 @@ jobs:
 
   test-e2e:
     runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_PROJECTS: ${{ ((github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'dev' || github.event.pull_request.base.ref == 'main')) || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && 'all' || 'chromium' }}
 
     steps:
       - name: Checkout code

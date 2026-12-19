@@ -84,6 +84,7 @@ services:
       - PLAYWRIGHT_BASE_URL=http://frontend:5173
       - CI=${CI:-}
       - NPM_CONFIG_CACHE=/npm-cache
+      - PLAYWRIGHT_PROJECTS=${PLAYWRIGHT_PROJECTS:-all}
     volumes:
       - ./:/app
       - ./playwright-report:/app/playwright-report
