@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules/
 **/node_modules/
+.npm-cache/
 dist
 dist-ssr
 coverage
