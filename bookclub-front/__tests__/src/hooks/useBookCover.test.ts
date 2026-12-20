@@ -40,13 +40,13 @@ describe('useBookCover', () => {
         expect(result.current.coverUrl).toBeUndefined()
     })
 
-    test('does not resolve a cover when helmet_id is missing', () => {
+    test('does not resolve a cover when helmet_id is missing', async () => {
         const {result} = renderHook(() => useBookCover(makeBook()))
         await waitFor(() => expect(result.current.loading).toBe(true))
         expect(result.current.coverUrl).toBeUndefined()
     })
 
-    test('does not resolve a cover when helmet_id is an empty string', () => {
+    test('does not resolve a cover when helmet_id is an empty string', async () => {
         const {result} = renderHook(() => useBookCover(makeBook('')))
         await waitFor(() => expect(result.current.loading).toBe(true))
         expect(result.current.coverUrl).toBeUndefined()
