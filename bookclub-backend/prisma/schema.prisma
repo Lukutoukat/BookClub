@@ -101,6 +101,7 @@ model User {
   email           String            @unique
   name            String            @unique
   password_hash   String
+  session_version Int               @default(0)
   BookClub        BookClub[]
   BookClubMembers BookClubMembers[]
   BookSaved       BookSaved[]

@@ -8,14 +8,14 @@ import {
     changePassword
 } from '../../services/userService.ts'
 
-jest.mock('../../db.ts', () => ({prisma: {user: {findFirst: jest.fn(), findUnique: jest.fn(), create: jest.fn(), update: jest.fn()}}}))
+jest.mock('../../db.ts', () => ({prisma: {user: {findFirst: jest.fn(), findUnique: jest.fn(), create: jest.fn(), updateMany: jest.fn()}}}))
 jest.mock('bcrypt')
 
 const user = {email: 'a@b.com', name: 'Alice', password: 'secretsecret'}
 const findFirst = prisma.user.findFirst as jest.Mock
 const findUnique = prisma.user.findUnique as jest.Mock
 const create = prisma.user.create as jest.Mock
-const update = prisma.user.update as jest.Mock
+const update = prisma.user.updateMany as jest.Mock
 
 describe('userService', () => {
     beforeEach(() => jest.clearAllMocks())
@@ -105,23 +105,32 @@ describe('userService', () => {
     })
 
     test('changePassword hashes and stores the new password after verification', async () => {
-        findUnique.mockResolvedValue({password_hash: 'OLD_HASH'})
+        findUnique.mockResolvedValue({password_hash: 'OLD_HASH', session_version: 3})
         ;(bcrypt.compare as jest.Mock)
             .mockResolvedValueOnce(true)
             .mockResolvedValueOnce(false)
         ;(bcrypt.hash as jest.Mock).mockResolvedValue('NEW_HASH')
-        update.mockResolvedValue({})
+        update.mockResolvedValue({count: 1})
 
         const result = await changePassword('user-1', 'old-password', 'new-password')
 
-        expect(result).toBe('updated')
+        expect(result).toEqual({sessionVersion: 4})
         expect(bcrypt.compare).toHaveBeenNthCalledWith(1, 'old-password', 'OLD_HASH')
         expect(bcrypt.compare).toHaveBeenNthCalledWith(2, 'new-password', 'OLD_HASH')
         expect(bcrypt.hash).toHaveBeenCalledWith('new-password', 10)
         expect(update).toHaveBeenCalledWith({
-            where: {id: 'user-1'},
-            data: {password_hash: 'NEW_HASH'}
+            where: {id: 'user-1', password_hash: 'OLD_HASH', session_version: 3},
+            data: {password_hash: 'NEW_HASH', session_version: {increment: 1}}
         })
+    })
+
+    test('changePassword rejects a concurrent password change', async () => {
+        findUnique.mockResolvedValue({password_hash: 'OLD_HASH', session_version: 3})
+        ;(bcrypt.compare as jest.Mock).mockResolvedValueOnce(true).mockResolvedValueOnce(false)
+        ;(bcrypt.hash as jest.Mock).mockResolvedValue('NEW_HASH')
+        update.mockResolvedValue({count: 0})
+
+        expect(await changePassword('user-1', 'old-password', 'new-password')).toBe('invalid_current_password')
     })
 
     test('changePassword reports a missing user', async () => {

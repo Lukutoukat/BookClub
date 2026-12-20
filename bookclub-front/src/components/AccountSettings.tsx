@@ -130,13 +130,20 @@ const AccountSettings = ({ handleLogOut }: AccountSettingsProps) => {
 				<div className="space-y-3">
 					<Label>{t('settings.account.passwordLabel')}</Label>
 					<p className="text-sm text-muted-foreground">{t('settings.account.passwordDescription')}</p>
-					<Dialog open={passwordDialogOpen} onOpenChange={handlePasswordDialogOpenChange}>
+					<Dialog
+						open={passwordDialogOpen}
+						onOpenChange={(open) => {
+							if (!changingPassword) {
+								handlePasswordDialogOpenChange(open)
+							}
+						}}
+					>
 						<DialogTrigger asChild>
 							<Button type="button" variant="secondary">
 								{t('settings.account.changePassword')}
 							</Button>
 						</DialogTrigger>
-						<DialogContent>
+						<DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
 							<DialogHeader>
 								<DialogTitle>{t('settings.account.changePassword')}</DialogTitle>
 								<DialogDescription>{t('settings.account.passwordDialogDescription')}</DialogDescription>

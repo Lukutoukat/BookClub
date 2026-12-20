@@ -31,11 +31,12 @@ describe('/api/users', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
-    mockChangePassword.mockResolvedValue('updated')
+    mockChangePassword.mockResolvedValue({ sessionVersion: 1 })
     ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
       id: '1',
       email: 'matti@test.com',
-      name: 'matti'
+      name: 'matti',
+      session_version: 0
     })
   })
 
@@ -67,7 +68,8 @@ describe('/api/users', () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: '1',
         email: 'matti@test.com',
-        name: 'matti'
+        name: 'matti',
+        session_version: 0
       })
 
       const response = await request(app)
@@ -75,7 +77,8 @@ describe('/api/users', () => {
         .set(authHeaders())
         .send(passwordChange)
 
-      expect(response.status).toBe(204)
+      expect(response.status).toBe(200)
+      expect(jwt.verify(response.body.token, 'testsecret')).toMatchObject({ id: '1', sessionVersion: 1 })
       expect(mockChangePassword).toHaveBeenCalledWith(
         '1',
         passwordChange.currentPassword,
@@ -87,7 +90,8 @@ describe('/api/users', () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: '1',
         email: 'matti@test.com',
-        name: 'matti'
+        name: 'matti',
+        session_version: 0
       })
       mockChangePassword.mockResolvedValue('invalid_current_password')
 
@@ -139,7 +143,8 @@ describe('/api/users', () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: '1',
         email: 'matti@test.com',
-        name: 'matti'
+        name: 'matti',
+        session_version: 0
       });
 
       // Return deleted user
@@ -147,7 +152,8 @@ describe('/api/users', () => {
       deletionMock.mockResolvedValue({
           id: '1',
           email: 'matti@test.com',
-          name: 'matti'
+          name: 'matti',
+          session_version: 0
         })
 
       const response = await request(app).delete('/api/users').set(authHeaders()).send()
@@ -161,7 +167,8 @@ describe('/api/users', () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: '1',
         email: 'matti@test.com',
-        name: 'matti'
+        name: 'matti',
+        session_version: 0
       });
 
       (prisma.user.delete as jest.Mock).mockResolvedValue(null)
@@ -177,7 +184,8 @@ describe('/api/users', () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: '1',
         email: 'matti@test.com',
-        name: 'matti'
+        name: 'matti',
+        session_version: 0
       });
 
       (prisma.user.delete as jest.Mock).mockRejectedValue(new Error('DB error'))

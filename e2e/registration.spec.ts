@@ -110,5 +110,5 @@ test('explains that the account exists if automatic sign-in fails', async ({ pag
     const login = await page.request.post('/api/login', {
         data: { username, password }
     })
-    expect(login).toBeOK()
+    await expect(login).toBeOK()
 })

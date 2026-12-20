@@ -14,6 +14,7 @@ export type UserCreationRequest = z.infer<typeof userCreationRequestSchema>
 export const passwordChangeRequestSchema = z.object({
     currentPassword: z.string("invalid_current_password").min(1, "invalid_current_password"),
     newPassword: z.string("invalid_password").min(10, "password_too_short")
+        .refine((password) => Buffer.byteLength(password, 'utf8') <= 72, "password_too_long")
 }, "invalid_request")
 
 export type PasswordChangeRequest = z.infer<typeof passwordChangeRequestSchema>
@@ -55,10 +56,10 @@ export async function changePassword(
     userId: string,
     currentPassword: string,
     newPassword: string
-): Promise<'updated' | 'invalid_current_password' | 'same_password' | 'user_not_found'> {
+): Promise<{ sessionVersion: number } | 'invalid_current_password' | 'same_password' | 'user_not_found'> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: { password_hash: true }
+        select: { password_hash: true, session_version: true }
     })
 
     if (!user) {
@@ -76,10 +77,13 @@ export async function changePassword(
     }
 
     const password_hash = await bcrypt.hash(newPassword, 10)
-    await prisma.user.update({
-        where: { id: userId },
-        data: { password_hash }
+    const { count } = await prisma.user.updateMany({
+        where: { id: userId, password_hash: user.password_hash, session_version: user.session_version },
+        data: { password_hash, session_version: { increment: 1 } }
     })
+    if (count === 0) {
+        return 'invalid_current_password'
+    }
 
-    return 'updated'
+    return { sessionVersion: user.session_version + 1 }
 }

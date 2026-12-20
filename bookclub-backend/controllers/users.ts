@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import { authLimiter } from '../middleware/rateLimiter.ts'
 import {
   changePassword, isExistingUser, registerUser,
   type PasswordChangeRequest,
@@ -9,6 +10,7 @@ import {
   userCreationRequestSchema,
 } from "../services/userService.ts";
 import validateBody from "../middleware/bodyValidator.ts";
+import { createSessionToken } from '../services/loginService.ts'
 
 const userRouter = express.Router()
 
@@ -29,6 +31,7 @@ userRouter.post('/',
 userRouter.patch(
   '/password',
   userExtractor,
+  authLimiter,
   validateBody(passwordChangeRequestSchema),
   async (req: Request<unknown, unknown, PasswordChangeRequest>, res: Response) => {
     if (!req.user) {
@@ -48,7 +51,8 @@ userRouter.patch(
       return res.status(404).json({ error: 'user not found' })
     }
 
-    return res.status(204).end()
+    const token = createSessionToken({ ...req.user, session_version: result.sessionVersion })
+    return res.status(200).json({ token })
   }
 )
 
