@@ -55,10 +55,10 @@ export async function changePassword(
     userId: string,
     currentPassword: string,
     newPassword: string
-): Promise<'updated' | 'invalid_current_password' | 'same_password' | 'user_not_found'> {
+): Promise<{ sessionVersion: number } | 'invalid_current_password' | 'same_password' | 'user_not_found'> {
     const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: { password_hash: true }
+        select: { password_hash: true, session_version: true }
     })
 
     if (!user) {
@@ -77,12 +77,12 @@ export async function changePassword(
 
     const password_hash = await bcrypt.hash(newPassword, 10)
     const { count } = await prisma.user.updateMany({
-        where: { id: userId, password_hash: user.password_hash },
-        data: { password_hash }
+        where: { id: userId, password_hash: user.password_hash, session_version: user.session_version },
+        data: { password_hash, session_version: { increment: 1 } }
     })
     if (count === 0) {
         return 'invalid_current_password'
     }
 
-    return 'updated'
+    return { sessionVersion: user.session_version + 1 }
 }

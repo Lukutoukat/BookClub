@@ -10,6 +10,7 @@ import {
   userCreationRequestSchema,
 } from "../services/userService.ts";
 import validateBody from "../middleware/bodyValidator.ts";
+import { createSessionToken } from '../services/loginService.ts'
 
 const userRouter = express.Router()
 
@@ -50,7 +51,8 @@ userRouter.patch(
       return res.status(404).json({ error: 'user not found' })
     }
 
-    return res.status(204).end()
+    const token = createSessionToken({ ...req.user, session_version: result.sessionVersion })
+    return res.status(200).json({ token })
   }
 )
 
