@@ -8,6 +8,7 @@
     "success": {
         "bookCreated": "Kirja luotu onnistuneesti!",
         "bookDeleted": "Kirja poistettu onnistuneesti!",
+        "bookEdited": "Kirja muokattu onnistuneesti!",
         "bookProposed": "Kirja ehdotettu onnistuneesti!",
         "register": "Rekisteröityminen tallennettu.",
         "memberRemoved": "Kerhon jäsen poistettu onnistuneesti.",
@@ -21,8 +22,10 @@
         "api": {
             "registration": {
                 "failed": "Rekisteröinti epäonnistui.",
+                "autoLoginFailed": "Tilisi luotiin, mutta automaattinen kirjautuminen epäonnistui. Kirjaudu sisään kirjautumissivulta.",
                 "invalid_email": "Virheellinen sähköpostiosoite",
                 "password_too_short": "Salasana on liian lyhyt (vähintään 10 merkkiä).",
+                "password_too_long": "Salasana saa olla enintään 72 tavua pitkä.",
                 "existing_user": "Käyttäjä tällä osoitteella tai nimellä on jo olemassa."
             },
             "registrationFailed": "Rekisteröinti epäonnistui.",
@@ -35,6 +38,7 @@
             "deleteClub": "Kerhon poistaminen epäonnistui.",
             "deleteMember": "Jäsenen poistaminen epäonnistui.",
             "deleteBook": "Kirjan poistaminen epäonnistui.",
+            "editBook": "Kirjan muokkaaminen epäonnistui.",
             "createCycle": "Syklin luominen epäonnistui.",
             "helmetLoadLanguages": "Kielten lataaminen epäonnistui.",
             "helmetNoBooks": "Kirjoja ei löytynyt.",

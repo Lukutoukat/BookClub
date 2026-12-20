@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { AxiosError } from 'axios'
 import userService, { type CreateUser } from '@/services/users'
-import { SectionHeader } from './SectionHeader'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldLabel, FieldContent } from '@/components/ui/field'
-import { useNavigate } from 'react-router-dom'
-import { useNotification } from '@/context/NotificationContext'
+import { useLogin } from '@/hooks/useLogin'
 import { useTranslation } from 'react-i18next'
 
 const emptyUser: CreateUser = {
@@ -22,8 +20,7 @@ const RegistrationForm = () => {
 	const [newUser, setNewUser] = useState<CreateUser>(emptyUser)
 	const [confirmPassword, setConfirmPassword] = useState('')
 	const [message, setMessage] = useState<string | null>(null)
-	const navigate = useNavigate()
-	const { showSuccess } = useNotification()
+	const { login } = useLogin()
 
 	const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		const { name, value } = event.target
@@ -39,7 +36,7 @@ const RegistrationForm = () => {
 	}
 
 	const isValidPassword = (password: string) => {
-		return password.length >= 6
+		return password.length >= 10 && new TextEncoder().encode(password).length <= 72
 	}
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {
@@ -59,8 +56,10 @@ const RegistrationForm = () => {
 			await userService.create(newUser)
 			setNewUser(emptyUser)
 			setConfirmPassword('')
-			showSuccess(t('success.register', { ns: 'messages' }))
-			await navigate('/login')
+			const loggedIn = await login(newUser.name, newUser.password)
+			if (!loggedIn) {
+				setMessage(t('error.api.registration.autoLoginFailed', { ns: 'messages' }))
+			}
 		} catch (err: unknown) {
 			if (err instanceof AxiosError && err.response?.data) {
 				const errorData = err.response.data as Record<string, unknown>
@@ -84,14 +83,14 @@ const RegistrationForm = () => {
 
 	return (
 		<Card className="card-base">
-			<SectionHeader
-				title={t('user.registerTitle')}
-				description={t('user.registerDescription')}
-			/>
+			<CardHeader className='card-header'>
+				<CardTitle className='text-xl sm:text-2xl'>{t('user.registerTitle')}</CardTitle>
+				<CardDescription className='text-sm sm:text-base'>{t('user.registerDescription')}</CardDescription>
+			</CardHeader>
 
-			<CardContent className="card-content">
+			<CardContent className="card-content pt-4">
 				<form onSubmit={addUser} className="card-form">
-					<div className="form-grid">
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 [&_[data-slot=field]]:gap-2">
 						<div className="sm:col-span-2">
 							<Field>
 								<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
@@ -121,8 +120,13 @@ const RegistrationForm = () => {
 										onChange={handleChange}
 										autoComplete="name"
 										placeholder={t('user.username')}
+										minLength={1}
+										aria-describedby="username-hint"
 										required
 									/>
+									<p id="username-hint" className="text-xs text-muted-foreground">
+										{t('user.usernameHint')}
+									</p>
 								</FieldContent>
 							</Field>
 						</div>
@@ -139,6 +143,8 @@ const RegistrationForm = () => {
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.password', { ns: 'common' })}
 									required
+									minLength={10}
+									maxLength={72}
 									title={t('user.passwordHint')}
 								/>
 							</FieldContent>
@@ -156,17 +162,18 @@ const RegistrationForm = () => {
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.confirmPassword', { ns: 'common' })}
 									required
+									maxLength={72}
 								/>
 							</FieldContent>
 						</Field>
 					</div>
 					{message && (
-						<div className="mt-4 p-3 bg-primary/10 border border-primary/30 rounded text-primary text-sm">
+						<div className="rounded-2xl form-error">
 							{message}
 						</div>
 					)}
 
-					<div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-4">
+					<div className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between sm:pt-5">
 						<p className="max-w-md text-xs text-muted-foreground">
 							{t('user.registerHint')}
 						</p>

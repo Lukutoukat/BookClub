@@ -16,7 +16,7 @@ const createCycle = async (page: Page) => {
 
 const endCurrentPhase = async (page: Page) => {
     await gotoCycleHistory(page)
-    await page.getByRole('button', { name: 'End Phase' }).first().click({ force: true })
+    await page.getByRole('button', { name: 'End Phase' }).click()
     const confirmation = page.getByRole('alertdialog')
     await expect(confirmation).toBeVisible()
     await confirmation.getByRole('button', { name: 'End Phase' }).click({ force: true })

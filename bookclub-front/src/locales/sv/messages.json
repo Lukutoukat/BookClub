@@ -8,6 +8,7 @@
     "success": {
         "bookCreated": "Boken har skapats!",
         "bookDeleted": "Boken har tagits bort!",
+        "bookEdited": "Boken har redigerats!",
         "bookProposed": "Boken har föreslagits!",
         "register": "Registreringen har sparats.",
         "memberRemoved": "Klubbmedlemmen har tagits bort.",
@@ -21,8 +22,10 @@
         "api": {
             "registration": {
                 "failed": "Registreringen misslyckades.",
+                "autoLoginFailed": "Ditt konto skapades, men den automatiska inloggningen misslyckades. Logga in från inloggningssidan.",
                 "invalid_email": "Ogiltig e-postadress",
                 "password_too_short": "Lösenordet är för kort (10 tecken krävs).",
+                "password_too_long": "Lösenordet får vara högst 72 byte långt.",
                 "existing_user": "En användare med denna e-postadress eller detta namn finns redan."
             },
             "registrationFailed": "Registreringen misslyckades.",
@@ -35,6 +38,7 @@
             "deleteClub": "Det gick inte att ta bort klubben.",
             "deleteMember": "Det gick inte att ta bort medlemmen.",
             "deleteBook": "Det gick inte att ta bort boken.",
+            "editBook": "Det gick inte att redigera boken.",
             "createCycle": "Det gick inte att skapa cykeln.",
             "helmetLoadLanguages": "Det gick inte att ladda språken.",
             "helmetNoBooks": "Inga böcker hittades.",

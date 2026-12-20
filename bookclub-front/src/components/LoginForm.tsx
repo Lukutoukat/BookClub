@@ -26,8 +26,8 @@ const LoginForm = ({
 
 	return (
 		<>
-			<form onSubmit={handleLogin} className="space-y-4 sm:space-y-6">
-				<div className="grid gap-4 rounded-3xl border border-border/70 bg-muted/20 p-4 shadow-sm sm:gap-5 sm:p-6">
+			<form onSubmit={handleLogin} className="card-form">
+				<div className="grid gap-4 sm:gap-5">
 					<div className="space-y-2">
 						<Label htmlFor="username" className="text-sm text-foreground">
 							{t('user.username')}
@@ -63,7 +63,7 @@ const LoginForm = ({
 					</div>
 				</div>
 				{message ? (
-					<p className="mt-4 p-3 bg-primary/10 border border-primary/30 rounded text-primary text-sm">
+					<p className="rounded-2xl form-error">
 						{message}
 					</p>
 				) : null}

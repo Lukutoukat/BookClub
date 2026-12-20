@@ -53,7 +53,8 @@ describe('/api/propose', () => {
     ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
       id: '1',
       email: 'matti@test.com',
-      name: 'matti'
+      name: 'matti',
+      session_version: 0
     })
     ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: null })
   })

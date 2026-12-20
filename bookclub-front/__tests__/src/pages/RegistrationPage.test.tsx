@@ -1,15 +1,25 @@
 import { render, screen, waitFor, within } from '@/utils/test-utils'
 import user from '@testing-library/user-event'
 import { BrowserRouter } from 'react-router-dom'
+import { AxiosError } from "axios";
 import RegistrationPage from '@/pages/RegistrationPage'
 import userService from '@/services/users'
 import { test, expect, describe, vi, beforeEach } from 'vitest'
 
 vi.mock('../../../src/services/users')
 
+const { mockLogin } = vi.hoisted(() => ({
+	mockLogin: vi.fn()
+}))
+
+vi.mock('@/hooks/useLogin', () => ({
+	useLogin: () => ({ login: mockLogin })
+}))
+
 describe('RegistrationPage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
+		mockLogin.mockResolvedValue(true)
 	})
 
 	describe('page structure and content', () => {
@@ -51,7 +61,7 @@ describe('RegistrationPage', () => {
 	})
 
 	describe('form submission', () => {
-		test('handles form submission successfully', async () => {
+		test('registers the user and automatically logs them in', async () => {
 			vi.mocked(userService.create).mockResolvedValue({} as any)
 
 			const userInstance = user.setup()
@@ -64,9 +74,46 @@ describe('RegistrationPage', () => {
 
 			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
 
-			await waitFor(() => {
-				expect(screen.getByText('Registration saved.')).toBeDefined()
-			})
+			await waitFor(() => expect(userService.create).toHaveBeenCalledWith({
+				email: 'test@example.com',
+				name: 'testuser',
+				password: 'TestPass123'
+			}))
+			expect(mockLogin).toHaveBeenCalledWith('testuser', 'TestPass123')
+		})
+
+		test('shows error message on axios exception', async () => {
+			vi.mocked(userService.create).mockRejectedValue(new AxiosError('Request failed'))
+
+			const userInstance = user.setup()
+			render(<RegistrationPage />)
+
+			await userInstance.type(screen.getByLabelText('Email address'), 'test@test')
+			await userInstance.type(screen.getByLabelText('Username'), 'testuser')
+			await userInstance.type(screen.getByLabelText('Password'), 'TestPass123')
+			await userInstance.type(screen.getByLabelText('Confirm password'), 'TestPass123')
+
+			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
+
+			const errorMessage = await screen.findByText('Registration failed.')
+			expect(errorMessage).toBeInTheDocument()
+		})
+
+		test('shows unexpected error message if something goes wrong', async () => {
+			vi.mocked(userService.create).mockRejectedValue(new Error('Request failed'))
+
+			const userInstance = user.setup()
+			render(<RegistrationPage />)
+
+			await userInstance.type(screen.getByLabelText('Email address'), 'test@test')
+			await userInstance.type(screen.getByLabelText('Username'), 'testuser')
+			await userInstance.type(screen.getByLabelText('Password'), 'TestPass123')
+			await userInstance.type(screen.getByLabelText('Confirm password'), 'TestPass123')
+
+			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
+
+			const errorMessage = await screen.findByText('Unexpected error occurred.')
+			expect(errorMessage).toBeInTheDocument()
 		})
 	})
 })

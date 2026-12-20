@@ -34,14 +34,14 @@ const LanguageSelector = () => {
                     }}
                 >
                     <SelectTrigger
-                        className='w-full min-w-0'
+                        className='w-full min-w-0 bg-select'
                         aria-label={t('settings.language.title')}
                     >
                         <SelectValue>
                             {displayName(currentLanguage)}
                         </SelectValue>
                     </SelectTrigger>
-                    <SelectContent position='popper' className='w-(--radix-select-trigger-width) min-w-0'>
+                    <SelectContent position='popper' className='w-(--radix-select-trigger-width) min-w-0 bg-select before:backdrop-blur-0 before:backdrop-saturate-100'>
                         <SelectGroup className='py-4 sm:py-4'>
                             {availableLanguages.map((lng, index) => (
                                 <div key={lng}>

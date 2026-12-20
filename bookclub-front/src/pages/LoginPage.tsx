@@ -38,11 +38,10 @@ const LoginPage = () => {
 				<Card className="card-base">
 					<CardHeader className="card-header">
 						<CardTitle className="text-xl sm:text-2xl">{t('user.loginTitle', { ns: 'pages' })}</CardTitle>
-
 						<CardDescription className="text-sm sm:text-base">{t('user.loginDescription', { ns: 'pages' })}</CardDescription>
 					</CardHeader>
 
-					<CardContent className="pt-4 sm:pt-6">
+					<CardContent className="card-content pt-4">
 						<LoginForm
 							username={username}
 							password={password}

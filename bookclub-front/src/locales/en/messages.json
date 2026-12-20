@@ -8,6 +8,7 @@
     "success": {
         "bookCreated": "Book created successfully!",
         "bookDeleted": "Book deleted successfully!",
+        "bookEdited": "Book edited successfully!",
         "bookProposed": "Book proposed successfully!",
         "register": "Registration saved.",
         "memberRemoved": "Club member removed successfully.",
@@ -21,8 +22,10 @@
         "api": {
             "registration": {
                 "failed": "Registration failed.",
+                "autoLoginFailed": "Your account was created, but automatic sign-in failed. Please sign in from the login page.",
                 "invalid_email": "Invalid email",
                 "password_too_short": "Password is too short (10 characters required).",
+                "password_too_long": "Password must be no more than 72 bytes long.",
                 "existing_user": "A user with this email or name already exists."
             },
             "registrationFailed": "Registration failed.",
@@ -35,6 +38,7 @@
             "deleteClub": "Failed to delete club.",
             "deleteMember": "Failed to delete member.",
             "deleteBook": "Failed to delete book.",
+            "editBook": "Failed to edit book.",
             "createCycle": "Failed to create cycle.",
             "helmetLoadLanguages": "Failed to load languages.",
             "helmetNoBooks": "No books found.",

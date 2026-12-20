@@ -17,7 +17,7 @@ describe('userExtractor', () => {
   const status = jest.fn()
   const json = jest.fn()
   const response = { status, json } as unknown as Response
-  const user = { id: 'user-1', email: 'reader@example.com' }
+  const user = { id: 'user-1', email: 'reader@example.com', session_version: 0 }
 
   const makeRequest = (token?: string) =>
     ({ token } as unknown as Request)
@@ -83,6 +83,26 @@ describe('userExtractor', () => {
     await userExtractor(req, response, next)
 
     expect(req.user).toEqual(user)
+    expect(next).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects legacy and older session tokens after a password change', async () => {
+    ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({ ...user, session_version: 1 })
+
+    for (const payload of [{ id: user.id }, { id: user.id, sessionVersion: 0 }]) {
+      await userExtractor(makeRequest(jwt.sign(payload, 'test-secret')), response, next)
+      expect(status).toHaveBeenLastCalledWith(401)
+      expect(json).toHaveBeenLastCalledWith({ error: 'invalid token' })
+    }
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  it('accepts a token with the current session version', async () => {
+    ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({ ...user, session_version: 1 })
+    const req = makeRequest(jwt.sign({ id: user.id, sessionVersion: 1 }, 'test-secret'))
+
+    await userExtractor(req, response, next)
+
     expect(next).toHaveBeenCalledTimes(1)
   })
 

@@ -1,93 +1,48 @@
 import { render, screen } from '@/utils/test-utils'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { PageMenu } from '@/components/PageMenu'
-import { useIsMobile } from '@/hooks/use-mobile'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const mobileState = vi.hoisted(() => ({ isMobile: false as boolean | undefined }))
 
 vi.mock('@/hooks/use-mobile', () => ({
-	useIsMobile: vi.fn()
-}))
-
-vi.mock('@/components/AppNavbar', () => ({
-	AppNavbar: ({ children, menuItems }: any) => (
-		<div data-testid="app-navbar">
-			{menuItems.map((item: any) => (
-				<div key={item.to}>{item.label}</div>
-			))}
-			{children}
-		</div>
-	)
-}))
-
-vi.mock('@/components/AppSidebar', () => ({
-	AppSidebar: ({ children, menuItems }: any) => (
-		<div data-testid="app-sidebar">
-			{menuItems.map((item: any) => (
-				<div key={item.to}>{item.label}</div>
-			))}
-			{children}
-		</div>
-	)
+	useIsMobile: () => mobileState.isMobile
 }))
 
 describe('PageMenu', () => {
 	beforeEach(() => {
-		vi.clearAllMocks()
+		mobileState.isMobile = false
 	})
 
-	it('renders AppNavbar on mobile', () => {
-		vi.mocked(useIsMobile).mockReturnValue(true)
+	it('uses the desktop sidebar when not on mobile', () => {
+		render(<PageMenu><p>Page content</p></PageMenu>)
 
-		render(
-			<PageMenu>
-				<div>Page content</div>
-			</PageMenu>
-		)
-
-		expect(screen.getByTestId('app-navbar')).toBeInTheDocument()
-		expect(screen.queryByTestId('app-sidebar')).not.toBeInTheDocument()
+		expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument()
+		expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/home')
 		expect(screen.getByText('Page content')).toBeInTheDocument()
 	})
 
-	it('renders AppSidebar on desktop', () => {
-		vi.mocked(useIsMobile).mockReturnValue(false)
+	it('provides all four navigation items on desktop', () => {
+		render(<PageMenu><p>Page content</p></PageMenu>)
 
-		render(
-			<PageMenu>
-				<div>Page content</div>
-			</PageMenu>
-		)
+		expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/home')
+		expect(screen.getByRole('link', { name: 'Books' })).toHaveAttribute('href', '/books')
+		expect(screen.getByRole('link', { name: 'Create' })).toHaveAttribute('href', '/create')
+		expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
+	})
 
-		expect(screen.getByTestId('app-sidebar')).toBeInTheDocument()
-		expect(screen.queryByTestId('app-navbar')).not.toBeInTheDocument()
+	it('uses the mobile navbar on mobile', () => {
+		mobileState.isMobile = true
+		render(<PageMenu><p>Page content</p></PageMenu>)
+
+		expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/home')
+		expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
 		expect(screen.getByText('Page content')).toBeInTheDocument()
 	})
 
-	it('renders AppSidebar when mobile state is undefined', () => {
-		vi.mocked(useIsMobile).mockReturnValue(undefined)
+	it('uses the desktop sidebar while mobile state is undefined', () => {
+		mobileState.isMobile = undefined
+		render(<PageMenu><p>Page content</p></PageMenu>)
 
-		render(
-			<PageMenu>
-				<div>Page content</div>
-			</PageMenu>
-		)
-
-		expect(screen.getByTestId('app-sidebar')).toBeInTheDocument()
-		expect(screen.queryByTestId('app-navbar')).not.toBeInTheDocument()
-	})
-
-	it('provides all four navigation items', () => {
-		vi.mocked(useIsMobile).mockReturnValue(false)
-
-		render(
-			<PageMenu>
-				<div>Page content</div>
-			</PageMenu>
-		)
-
-		expect(screen.getByText('Home')).toBeInTheDocument()
-		expect(screen.getByText('Books')).toBeInTheDocument()
-		expect(screen.getByText('Create')).toBeInTheDocument()
-		expect(screen.getByText('Settings')).toBeInTheDocument()
+		expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument()
 	})
 })
-

@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { getAuthConfig } from '@/services/auth'
-import {type Book} from "@/types.ts"
+import {type ProposedBook} from "@/types.ts"
 
 const baseUrl = '/api/propose'
 
@@ -16,7 +16,7 @@ export type Propose = ProposeFields
 export type CreatePropose = Omit<ProposeFields, 'id'>
 
 const getProposedBooks = (cycleId: string) => {
-	return axios.get<Book[]>(`${baseUrl}/${cycleId}`, getAuthConfig()).then((res) => res.data)
+	return axios.get<ProposedBook[]>(`${baseUrl}/${cycleId}`, getAuthConfig()).then((res) => res.data)
 }
 
 const removeProposedBook = (cycle_id: string, book_id: string) => {
