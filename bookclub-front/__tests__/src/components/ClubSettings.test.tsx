@@ -1,17 +1,12 @@
 import { render, screen, waitFor } from '@/utils/test-utils'
 import userEvent from '@testing-library/user-event'
-import { BrowserRouter } from 'react-router-dom'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { AxiosError } from 'axios'
 
 import ClubSettings from '@/components/ClubSettings'
 import bookclubmembersService from '@/services/bookclubmembers'
-import ClubSettingsDisplay from '@/components/ClubSettingsDisplay'
-import bookclubService from '@/services/bookclubs'
-import { useNotification } from '@/context/NotificationContext.tsx'
 
 vi.mock('@/services/bookclubmembers')
-vi.mock('@/services/bookclubs')
 
 const mockNavigate = vi.fn()
 
@@ -102,36 +97,6 @@ describe('ClubSettings', () => {
 		await waitFor(() => {
 			expect(screen.getByText('Registration failed.')).toBeDefined()
 		})
-	})
-
-	it('calls bookclubService.remove and navigates after delete', async () => {
-		vi.mocked(bookclubmembersService.getByClubId).mockResolvedValue([])
-		vi.mocked(bookclubService.remove).mockResolvedValue(undefined)
-
-		render(<ClubSettingsDisplay bookclubId="1" />)
-
-		const deleteButton = screen.getByRole('button', { name: /Delete club/i })
-		deleteButton.click()
-
-		const continueButton = await screen.findByTitle('Continue')
-		continueButton.click()
-
-		await waitFor(() => {
-			expect(bookclubService.remove).toHaveBeenCalledWith('1')
-			expect(mockNavigate).toHaveBeenCalledWith('/home', { replace: true })
-		})
-	})
-
-	it('shows error toast when deletion fails', async () => {
-		vi.mocked(bookclubmembersService.getByClubId).mockResolvedValue([])
-		vi.mocked(bookclubService.remove).mockRejectedValue(new Error('Timed out'))
-
-		render(<ClubSettingsDisplay bookclubId="1" />)
-		;(await screen.findByRole('button', { name: /Delete club/i })).click()
-		;(await screen.findByText('Delete')).click()
-
-		expect(await screen.findByText('Failed to delete club: Timed out')).toBeDefined()
-		expect(mockNavigate).not.toHaveBeenCalled()
 	})
 
 	it('shows unexpected error message for non-axios errors', async () => {

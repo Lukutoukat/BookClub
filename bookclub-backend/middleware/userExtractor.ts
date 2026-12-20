@@ -4,6 +4,7 @@ import { prisma } from '../db.ts'
 
 interface TokenPayload extends JwtPayload {
   id: string
+  sessionVersion?: number
 }
 
 const userExtractor = async (req: Request, res: Response, next: NextFunction) => {
@@ -28,6 +29,10 @@ const userExtractor = async (req: Request, res: Response, next: NextFunction) =>
 
     if (!user) {
       return res.status(401).json({ error: 'user not found' })
+    }
+
+    if (((decoded as TokenPayload).sessionVersion ?? 0) !== user.session_version) {
+      return res.status(401).json({ error: 'invalid token' })
     }
 
     req.user = user

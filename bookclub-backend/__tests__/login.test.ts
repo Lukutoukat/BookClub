@@ -23,7 +23,8 @@ describe('/api/login', () => {
         id: 1,
         name: 'matti',
         email: 'matti@test.com',
-        password_hash: passwordHash
+        password_hash: passwordHash,
+        session_version: 2
       })
 
       const response = await request(app).post('/api/login').send({
@@ -33,6 +34,7 @@ describe('/api/login', () => {
 
       expect(response.status).toBe(200)
       expect(response.body.token).toBeDefined()
+      expect(jwt.verify(response.body.token, 'testsecret')).toMatchObject({ sessionVersion: 2 })
       expect(response.body.email).toBe('matti@test.com')
       expect(response.body.name).toBe('matti')
     })
@@ -77,7 +79,7 @@ describe('/api/login', () => {
   })
 
   describe('GET /me', () => {
-    const user = { id: 1, name: 'matti', email: 'matti@test.com' }
+    const user = { id: 1, name: 'matti', email: 'matti@test.com', session_version: 0 }
 
     beforeEach(() => {
       jest.clearAllMocks()
@@ -92,7 +94,7 @@ describe('/api/login', () => {
       const res = await request(app).get('/api/login/me').set('Authorization', `Bearer ${token}`)
 
       expect(res.status).toBe(200)
-      expect(res.body).toEqual(user)
+      expect(res.body).toEqual({ id: user.id, name: user.name, email: user.email })
     })
 
     test('401 without token', async () => {

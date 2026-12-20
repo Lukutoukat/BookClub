@@ -8,9 +8,18 @@ import { test, expect, describe, vi, beforeEach } from 'vitest'
 
 vi.mock('../../../src/services/users')
 
+const { mockLogin } = vi.hoisted(() => ({
+	mockLogin: vi.fn()
+}))
+
+vi.mock('@/hooks/useLogin', () => ({
+	useLogin: () => ({ login: mockLogin })
+}))
+
 describe('RegistrationPage', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
+		mockLogin.mockResolvedValue(true)
 	})
 
 	describe('page structure and content', () => {
@@ -52,7 +61,7 @@ describe('RegistrationPage', () => {
 	})
 
 	describe('form submission', () => {
-		test('handles form submission successfully', async () => {
+		test('registers the user and automatically logs them in', async () => {
 			vi.mocked(userService.create).mockResolvedValue({} as any)
 
 			const userInstance = user.setup()
@@ -65,9 +74,12 @@ describe('RegistrationPage', () => {
 
 			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
 
-			await waitFor(() => {
-				expect(screen.getByText('Registration saved.')).toBeDefined()
-			})
+			await waitFor(() => expect(userService.create).toHaveBeenCalledWith({
+				email: 'test@example.com',
+				name: 'testuser',
+				password: 'TestPass123'
+			}))
+			expect(mockLogin).toHaveBeenCalledWith('testuser', 'TestPass123')
 		})
 
 		test('shows error message on axios exception', async () => {

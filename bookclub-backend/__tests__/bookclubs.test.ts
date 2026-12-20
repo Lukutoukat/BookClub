@@ -8,7 +8,8 @@ jest.mock('../db.ts', () => ({
       findMany: jest.fn(),
       create: jest.fn(),
       delete: jest.fn(),
-      findUnique: jest.fn()
+      findUnique: jest.fn(),
+      update: jest.fn()
     },
     bookClubMembers: {
       create: jest.fn()
@@ -45,6 +46,13 @@ const mockBookClubOther = {
   name: 'Bookclub 2',
   invite_code: 'FGHIJ',
   owner_id: '2'
+}
+
+const mockProposalLimitClub = {
+  id: 'club-1',
+  name: 'Readers',
+  owner_id: 'owner-1',
+  proposalLimit: null
 }
 
 const mockUser = {
@@ -175,6 +183,152 @@ describe('/api/bookclubs', () => {
 
       expect(response.status).toBe(401)
       expect(response.body).toEqual({ error: 'Missing user' })
+    })
+  })
+
+  describe('PATCH /:id/proposal-limit', () => {
+    it('updates the proposal limit for a club admin', async () => {
+      const updated = { ...mockProposalLimitClub, proposalLimit: 5 }
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue(mockProposalLimitClub)
+      ;(isClubAdmin as jest.Mock).mockResolvedValue(true)
+      ;(prisma.bookClub.update as jest.Mock).mockResolvedValue(updated)
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: 5 })
+
+      expect(response.status).toBe(200)
+      expect(response.body.proposalLimit).toBe(5)
+      expect(isClubAdmin).toHaveBeenCalledWith('1', 'club-1')
+      expect(prisma.bookClub.update).toHaveBeenCalledWith({
+        where: { id: 'club-1' },
+        data: { proposalLimit: 5 }
+      })
+    })
+
+    it('allows an admin who is not the club owner to update the limit', async () => {
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue(mockProposalLimitClub)
+      ;(isClubAdmin as jest.Mock).mockResolvedValue(true)
+      ;(prisma.bookClub.update as jest.Mock).mockResolvedValue(mockProposalLimitClub)
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: 2 })
+
+      expect(response.status).toBe(200)
+      expect(prisma.bookClub.update).toHaveBeenCalled()
+    })
+
+    it('allows an admin to clear the limit', async () => {
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue(mockProposalLimitClub)
+      ;(isClubAdmin as jest.Mock).mockResolvedValue(true)
+      ;(prisma.bookClub.update as jest.Mock).mockResolvedValue(mockProposalLimitClub)
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: null })
+
+      expect(response.status).toBe(200)
+      expect(prisma.bookClub.update).toHaveBeenCalledWith({
+        where: { id: 'club-1' },
+        data: { proposalLimit: null }
+      })
+    })
+
+    it.each([0, -1, 1.5, '2', Number.MAX_SAFE_INTEGER + 1, 2_147_483_648])(
+      'rejects invalid proposal limit %p',
+      async (proposalLimit) => {
+        const response = await request(app)
+          .patch('/api/bookclubs/club-1/proposal-limit')
+          .send({ proposalLimit })
+
+        expect(response.status).toBe(400)
+        expect(prisma.bookClub.findUnique).not.toHaveBeenCalled()
+        expect(prisma.bookClub.update).not.toHaveBeenCalled()
+      }
+    )
+
+    it('rejects a request without a proposalLimit property', async () => {
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({})
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({
+        error: 'Proposal limit must be a positive whole number or null.'
+      })
+      expect(prisma.bookClub.findUnique).not.toHaveBeenCalled()
+    })
+
+    it('returns 401 if user is missing', async () => {
+      setNoUser()
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: 2 })
+
+      expect(response.status).toBe(401)
+    })
+
+    it('returns 403 if user is not a club admin', async () => {
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue(mockProposalLimitClub)
+      ;(isClubAdmin as jest.Mock).mockResolvedValue(false)
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: 2 })
+
+      expect(response.status).toBe(403)
+      expect(response.body).toEqual({
+        error: 'Must be an admin of the club to change the proposal limit'
+      })
+      expect(prisma.bookClub.update).not.toHaveBeenCalled()
+    })
+
+    it('returns 404 if the club does not exist', async () => {
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue(null)
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: 2 })
+
+      expect(response.status).toBe(404)
+      expect(isClubAdmin).not.toHaveBeenCalled()
+    })
+
+    it('returns 500 if loading the club fails', async () => {
+      ;(prisma.bookClub.findUnique as jest.Mock).mockRejectedValue(new Error('Database failed'))
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: 2 })
+
+      expect(response.status).toBe(500)
+      expect(response.body).toEqual({ error: 'database error' })
+    })
+
+    it('returns 500 if checking admin access fails', async () => {
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue(mockProposalLimitClub)
+      ;(isClubAdmin as jest.Mock).mockRejectedValue(new Error('Database failed'))
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: 2 })
+
+      expect(response.status).toBe(500)
+    })
+
+    it('returns 500 if updating the proposal limit fails', async () => {
+      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue(mockProposalLimitClub)
+      ;(isClubAdmin as jest.Mock).mockResolvedValue(true)
+      ;(prisma.bookClub.update as jest.Mock).mockRejectedValue(new Error('Database failed'))
+
+      const response = await request(app)
+        .patch('/api/bookclubs/club-1/proposal-limit')
+        .send({ proposalLimit: 2 })
+
+      expect(response.status).toBe(500)
+      expect(response.body).toEqual({ error: 'database error' })
     })
   })
 

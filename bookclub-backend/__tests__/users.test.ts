@@ -1,10 +1,17 @@
 import request from 'supertest'
 
 jest.mock('../db.ts')
+jest.mock('../services/userService.ts', () => ({
+  ...jest.requireActual('../services/userService.ts'),
+  changePassword: jest.fn()
+}))
 
 import { app } from '../index.ts'
 import jwt from 'jsonwebtoken'
 import { prisma } from '../db.ts'
+import { changePassword } from '../services/userService.ts'
+
+const mockChangePassword = changePassword as jest.Mock
 
 const authHeaders = () => {
   if (!process.env.SECRET) {
@@ -24,6 +31,91 @@ describe('/api/users', () => {
 
   beforeEach(() => {
     jest.clearAllMocks()
+    mockChangePassword.mockResolvedValue({ sessionVersion: 1 })
+    ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      id: '1',
+      email: 'matti@test.com',
+      name: 'matti',
+      session_version: 0
+    })
+  })
+
+  describe('PATCH /password', () => {
+    const passwordChange = {
+      currentPassword: 'old-password',
+      newPassword: 'new-password-123'
+    }
+
+    it('requires authentication', async () => {
+      const response = await request(app).patch('/api/users/password').send(passwordChange)
+
+      expect(response.status).toBe(401)
+      expect(mockChangePassword).not.toHaveBeenCalled()
+    })
+
+    it('validates the new password length', async () => {
+      const response = await request(app)
+        .patch('/api/users/password')
+        .set(authHeaders())
+        .send({ ...passwordChange, newPassword: 'short' })
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({ error: 'password_too_short' })
+      expect(mockChangePassword).not.toHaveBeenCalled()
+    })
+
+    it('verifies the current password and changes it', async () => {
+      ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        id: '1',
+        email: 'matti@test.com',
+        name: 'matti',
+        session_version: 0
+      })
+
+      const response = await request(app)
+        .patch('/api/users/password')
+        .set(authHeaders())
+        .send(passwordChange)
+
+      expect(response.status).toBe(200)
+      expect(jwt.verify(response.body.token, 'testsecret')).toMatchObject({ id: '1', sessionVersion: 1 })
+      expect(mockChangePassword).toHaveBeenCalledWith(
+        '1',
+        passwordChange.currentPassword,
+        passwordChange.newPassword
+      )
+    })
+
+    it('rejects an incorrect current password', async () => {
+      ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        id: '1',
+        email: 'matti@test.com',
+        name: 'matti',
+        session_version: 0
+      })
+      mockChangePassword.mockResolvedValue('invalid_current_password')
+
+      const response = await request(app)
+        .patch('/api/users/password')
+        .set(authHeaders())
+        .send(passwordChange)
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({ error: 'invalid_current_password' })
+    })
+
+    it('rejects reusing the current password', async () => {
+      mockChangePassword.mockResolvedValue('same_password')
+
+      const response = await request(app)
+        .patch('/api/users/password')
+        .set(authHeaders())
+        .send({ ...passwordChange, newPassword: passwordChange.currentPassword })
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({ error: 'same_password' })
+    })
+
   })
 
   describe('DELETE', () => {
@@ -51,7 +143,8 @@ describe('/api/users', () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: '1',
         email: 'matti@test.com',
-        name: 'matti'
+        name: 'matti',
+        session_version: 0
       });
 
       // Return deleted user
@@ -59,7 +152,8 @@ describe('/api/users', () => {
       deletionMock.mockResolvedValue({
           id: '1',
           email: 'matti@test.com',
-          name: 'matti'
+          name: 'matti',
+          session_version: 0
         })
 
       const response = await request(app).delete('/api/users').set(authHeaders()).send()
@@ -73,7 +167,8 @@ describe('/api/users', () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: '1',
         email: 'matti@test.com',
-        name: 'matti'
+        name: 'matti',
+        session_version: 0
       });
 
       (prisma.user.delete as jest.Mock).mockResolvedValue(null)
@@ -89,7 +184,8 @@ describe('/api/users', () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: '1',
         email: 'matti@test.com',
-        name: 'matti'
+        name: 'matti',
+        session_version: 0
       });
 
       (prisma.user.delete as jest.Mock).mockRejectedValue(new Error('DB error'))

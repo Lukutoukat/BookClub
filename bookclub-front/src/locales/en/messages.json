@@ -22,8 +22,10 @@
         "api": {
             "registration": {
                 "failed": "Registration failed.",
+                "autoLoginFailed": "Your account was created, but automatic sign-in failed. Please sign in from the login page.",
                 "invalid_email": "Invalid email",
                 "password_too_short": "Password is too short (10 characters required).",
+                "password_too_long": "Password must be no more than 72 bytes long.",
                 "existing_user": "A user with this email or name already exists."
             },
             "registrationFailed": "Registration failed.",

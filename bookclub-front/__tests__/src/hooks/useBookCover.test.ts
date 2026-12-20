@@ -42,39 +42,37 @@ describe('useBookCover', () => {
 
     test('does not resolve a cover when helmet_id is missing', () => {
         const {result} = renderHook(() => useBookCover(makeBook()))
+        await waitFor(() => expect(result.current.loading).toBe(true))
         expect(result.current.coverUrl).toBeUndefined()
     })
 
     test('does not resolve a cover when helmet_id is an empty string', () => {
         const {result} = renderHook(() => useBookCover(makeBook('')))
+        await waitFor(() => expect(result.current.loading).toBe(true))
         expect(result.current.coverUrl).toBeUndefined()
     })
 
     test('resolves a cover URL when a real cover exists', async () => {
-        const book = makeBook('book1')
-        const {result} = renderHook(() => useBookCover(book))
+        const {result} = renderHook(() => useBookCover(makeBook('book1')))
         await waitFor(() => expect(result.current.coverUrl).toBe(finnaCoverUrl('book1')))
     })
 
     test('URL-encodes the helmet_id in the cover URL', async () => {
-        const book = makeBook('a/b c')
-        const {result} = renderHook(() => useBookCover(book))
+        const {result} = renderHook(() => useBookCover(makeBook('a/b c')))
         await waitFor(() => expect(result.current.coverUrl).toBe(finnaCoverUrl('a/b c')))
     })
 
     test('leaves coverUrl undefined for a 10x10 placeholder cover', async () => {
         imageWidth = 10
         imageHeight = 10
-        const book = makeBook('book1')
-        const {result} = renderHook(() => useBookCover(book))
+        const {result} = renderHook(() => useBookCover(makeBook('book1')))
         await waitFor(() => expect(result.current.loading).toBe(false))
         expect(result.current.coverUrl).toBeUndefined()
     })
 
     test('leaves coverUrl undefined when the image fails to load', async () => {
         imageFails = true
-        const book = makeBook('book1')
-        const {result} = renderHook(() => useBookCover(book))
+        const {result} = renderHook(() => useBookCover(makeBook('book1')))
         await waitFor(() => expect(result.current.loading).toBe(false))
         expect(result.current.coverUrl).toBeUndefined()
     })
