@@ -9,7 +9,6 @@ import {
 	Dialog,
 	DialogContent,
 	DialogDescription,
-	DialogFooter,
 	DialogHeader,
 	DialogTitle,
 	DialogTrigger
@@ -105,26 +104,26 @@ export const CycleCreateDialog = ({ bookclubId, onCreated }: Props) => {
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="space-y-6 py-2">
+				<div className="space-y-4">
 					<NewCycleSettings votingSystem={votingSystem} setVotingSystem={setVotingSystem} />
 					<Separator className="bg-border/60" />
 					<RangeCalendarComponent dateRange={dateRange} setDateRange={setDateRange} />
+
+					{errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
+
+					<div className="flex justify-end gap-2">
+						<Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isSubmitting}>
+							{t('actions.cancel')}
+						</Button>
+						<Button
+							type="button"
+							onClick={() => void handleCreate()}
+							disabled={!dateRange?.from || !dateRange.to || isSubmitting}
+						>
+							{t('actions.create')}
+						</Button>
+					</div>
 				</div>
-
-				{errorMessage && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
-
-				<DialogFooter className="gap-2 sm:gap-0">
-					<Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isSubmitting}>
-						{t('actions.cancel')}
-					</Button>
-					<Button
-						type="button"
-						onClick={() => void handleCreate()}
-						disabled={!dateRange?.from || !dateRange.to || isSubmitting}
-					>
-						{t('actions.create')}
-					</Button>
-				</DialogFooter>
 			</DialogContent>
 		</Dialog>
 	)

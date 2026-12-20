@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react'
-import {ChevronDown, ChevronUp, Trash2} from 'lucide-react'
+import {ChevronDown, ChevronUp, Pencil, Trash2} from 'lucide-react'
 import {useTranslation} from 'react-i18next'
 
 import {bookHasOwnedByUser, bookHasProposalId, bookHasScore, type SavedBook} from '@/types'
@@ -99,32 +99,32 @@ const BookItem = ({
 								)}
 
 								{!isReadOnly && !isVotingPhase && isOwnedByUser && (
-									<Button
-										type="button"
-										variant="secondary"
-										size="xs"
-										className="gap-4 ml-auto shrink-0"
-										onClick={(e: React.MouseEvent) => {
-											e.stopPropagation()
-											onEdit()
-										}}
-									>
-										{t('actions.edit', { ns: 'common' })}
-									</Button>
-								)}
-
-								{!isReadOnly && !isVotingPhase && isOwnedByUser && (
-									<ButtonDialog
-										buttonOnClick={handleDelete}
-										disabled={isDeleting}
-										buttonVariant="ghost"
-										buttonClassName="h-6 w-6 text-destructive/80 hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
-										buttonText=""
-										buttonTitle={t('books.delete.title')}
-										alertDialogDescription={t('books.delete.warning')}
-									>
-										<Trash2 className="h-4 w-4" />
-									</ButtonDialog>
+									<div className="ml-auto flex shrink-0 items-center gap-2">
+										<Button
+											type="button"
+											variant="outline"
+											size="icon"
+											aria-label={t('actions.edit', { ns: 'common' })}
+											title={t('actions.edit', { ns: 'common' })}
+											onClick={(e: React.MouseEvent) => {
+												e.stopPropagation()
+												onEdit()
+											}}
+										>
+											<Pencil className="h-4 w-4" aria-hidden="true" />
+										</Button>
+										<ButtonDialog
+											buttonOnClick={handleDelete}
+											disabled={isDeleting}
+											buttonVariant="destructive"
+											buttonClassName="text-destructive-foreground/90 hover:text-destructive-foreground"
+											buttonText={t('actions.delete', { ns: 'common' })}
+											buttonTitle={t('actions.delete', { ns: 'common' })}
+											alertDialogDescription={t('books.delete.warning')}
+										>
+											<Trash2 className="h-4 w-4" aria-hidden="true" />
+										</ButtonDialog>
+									</div>
 								)}
 							</div>
 

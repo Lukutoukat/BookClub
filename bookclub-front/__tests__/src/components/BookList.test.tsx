@@ -168,7 +168,7 @@ describe('BookList', () => {
 			const us = user.setup()
 
 			await screen.findByText('Book 1')
-			const deleteButtons = screen.getAllByTitle('Delete Book')
+			const deleteButtons = screen.getAllByRole('button', { name: 'Delete' })
 			await us.click(deleteButtons[0])
 			const continueButtons = screen.getAllByTitle('Continue')
 			await us.click(continueButtons[0])
@@ -344,7 +344,7 @@ describe('BookList', () => {
 			renderComponent()
 			const us = user.setup()
 			await screen.findByText('Book 1') // wait for books to load
-			const deleteButtons = screen.getAllByTitle('Delete Book')
+			const deleteButtons = screen.getAllByRole('button', { name: 'Delete' })
 			await us.click(deleteButtons[0])
 			const continueButtons = screen.getAllByTitle('Continue')
 			await us.click(continueButtons[0])
@@ -355,7 +355,7 @@ describe('BookList', () => {
 		test('does not show delete button when onDelete is undefined', async () => {
 			renderComponent()
 			await screen.findByText('Book 1')
-			expect(screen.queryByTitle('Delete Book')).toBeDefined() // button should exist since BookList always shows delete
+			expect(screen.queryByRole('button', { name: 'Delete' })).toBeInTheDocument()
 		})
 
 		test('removes a proposed book from its cycle', async () => {
@@ -365,7 +365,7 @@ describe('BookList', () => {
 			render(<BookList show="proposedBooks" cycleId="cycle-1" />)
 
 			await screen.findByText('Book 1')
-			await us.click(screen.getByTitle('Delete Book'))
+			await us.click(screen.getByRole('button', { name: 'Delete' }))
 			await us.click(screen.getByTitle('Continue'))
 
 			expect(proposeService.removeProposedBook).toHaveBeenCalledWith('cycle-1', 1)

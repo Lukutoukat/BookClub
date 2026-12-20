@@ -57,6 +57,17 @@ describe('CycleEditDialog notifications', () => {
 		await user.click(await screen.findByRole('button', { name: 'End phase' }))
 	}
 
+	it('uses event-edit spacing between the form and action buttons', async () => {
+		const user = createUser()
+		render(<CycleEditDialog cycle={cycle} onUpdated={vi.fn()} />)
+
+		await openEditor(user)
+
+		const saveButton = screen.getByRole('button', { name: 'Save', exact: true })
+		expect(saveButton.parentElement).toHaveClass('flex', 'justify-end', 'gap-2')
+		expect(saveButton.closest('.space-y-4')).toBeInTheDocument()
+	})
+
 	it('shows success notifications after saving and ending a phase', async () => {
 		const user = createUser()
 		vi.mocked(cycleService.update).mockResolvedValue(cycle)

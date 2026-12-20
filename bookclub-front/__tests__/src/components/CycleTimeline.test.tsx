@@ -30,6 +30,12 @@ describe('CycleTimeline', () => {
         expect(screen.getByText('Suggest Books')).toBeInTheDocument()
     })
 
+    it('aligns the current phase panel with the suggestion search width', () => {
+        renderComponent(mockCycle)
+
+        expect(screen.getByTestId('timeline').parentElement).toHaveClass('px-6')
+    })
+
     it("doesn't render when inactive cycle", () => {
         renderComponent({ id: 'cycle-123' } as CycleWithStatus)
 
