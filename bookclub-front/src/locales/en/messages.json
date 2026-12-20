@@ -8,6 +8,7 @@
     "success": {
         "bookCreated": "Book created successfully!",
         "bookDeleted": "Book deleted successfully!",
+        "bookEdited": "Book edited successfully!",
         "bookProposed": "Book proposed successfully!",
         "register": "Registration saved.",
         "memberRemoved": "Club member removed successfully.",
@@ -35,6 +36,7 @@
             "deleteClub": "Failed to delete club.",
             "deleteMember": "Failed to delete member.",
             "deleteBook": "Failed to delete book.",
+            "editBook": "Failed to edit book.",
             "createCycle": "Failed to create cycle.",
             "helmetLoadLanguages": "Failed to load languages.",
             "helmetNoBooks": "No books found.",

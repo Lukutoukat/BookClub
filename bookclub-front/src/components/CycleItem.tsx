@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { type CycleFields } from '@/services/cycle'
 import { Badge } from './ui/badge'
-import type { BookResult } from '@/services/results'
 import ResultService from '@/services/results'
 import ErrorMessageDisplay from './errorMessageDisplay'
 import CycleEditDialog from './CycleEditDialog'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { useTranslation } from 'react-i18next'
-import i18n from '../../testI18n'
+import i18n from '../../src/utils/i18n'
+import type {ResultBook} from "@/types.ts";
 
 type Props = {
 	cycle: CycleFields
@@ -18,7 +18,7 @@ type Props = {
 const CycleItem = ({ cycle, canEdit = false }: Props) => {
 	const { t } = useTranslation('pages')
 	const [displayCycle, setDisplayCycle] = useState(cycle)
-	const [winner, setWinner] = useState<BookResult | null>(null)
+	const [winner, setWinner] = useState<ResultBook | null>(null)
 	const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
 	useEffect(() => {
@@ -48,7 +48,7 @@ const CycleItem = ({ cycle, canEdit = false }: Props) => {
 	const loadWinner = async () => {
 		removeErrorMessage()
 		try {
-			const winningBook: BookResult = await ResultService.getWinner(displayCycle.id)
+			const winningBook: ResultBook = await ResultService.getWinner(displayCycle.id)
 			setWinner(winningBook)
 		} catch (error) {
 			setErrorMessage(getErrorMessage(error, t('error.api.fetchWinner', { ns: 'messages' })))
@@ -62,7 +62,7 @@ const CycleItem = ({ cycle, canEdit = false }: Props) => {
 	}, [status, displayCycle.id, displayCycle.proposalEnd, displayCycle.votingEnd, displayCycle.votingSystem])
 
 	return (
-		<Card className="border-border/60 bg-background/80 shadow-sm transition-all hover:bg-background/90">
+		<Card className="border-border/60 bg-background/60 dark:bg-background/80 shadow-sm transition-all">
 			<CardContent className="px-3 py-4 sm:px-4 pl-4 sm:pl-5 flex flex-col gap-3">
 				<div className="flex items-center justify-between gap-3">
 					<Badge>{statusLabel}</Badge>

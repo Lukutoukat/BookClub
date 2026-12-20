@@ -1,19 +1,12 @@
-import { Button } from '@/components/ui/button'
-import {
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList
-} from '@/components/ui/command'
-import { useTranslation } from 'react-i18next'
+import {Button} from '@/components/ui/button'
+import {Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList} from '@/components/ui/command'
+import {useTranslation} from 'react-i18next'
 
 import bookService from '@/services/books'
-import {type Book, type BookFields} from "@/types.ts"
+import {type SavedBook} from "@/types.ts"
 import proposeService from '@/services/propose'
-import { useEffect, useRef, useState } from 'react'
-import { getErrorMessage } from '@/lib/errorMessage'
+import {useEffect, useRef, useState} from 'react'
+import {getErrorMessage} from '@/lib/errorMessage'
 import ErrorMessageDisplay from './errorMessageDisplay'
 import {
 	AlertDialog,
@@ -25,7 +18,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle
 } from '@/components/ui/alert-dialog'
-import { useNotification } from '@/context/NotificationContext'
+import {useNotification} from '@/context/NotificationContext'
 
 export interface BookListHandle {
 	reload: () => Promise<void>
@@ -40,7 +33,7 @@ type bookSelectorProps = {
 const BookSelector = ({ onBookAdded, bookclubId }: bookSelectorProps) => {
 	const { t } = useTranslation('pages')
 	const [open, setOpen] = useState(false)
-	const [books, setBooks] = useState<Book[]>([])
+	const [books, setBooks] = useState<SavedBook[]>([])
 	const [isLoading, setIsLoading] = useState(true)
 	const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -61,7 +54,7 @@ const BookSelector = ({ onBookAdded, bookclubId }: bookSelectorProps) => {
 				selectedDisplay === 'savedBooks'
 					? await bookService.getAll()
 					: await bookService.getPreviousSuggestions()
-			setBooks(loadedBooks as BookFields[])
+			setBooks(loadedBooks)
 		} catch {
 			setErrorMessage(t('error.api.loadBooks', { ns: 'messages' }))
 		} finally {
@@ -93,7 +86,7 @@ const BookSelector = ({ onBookAdded, bookclubId }: bookSelectorProps) => {
 		const book = books.find((b) => b.id === bookId)
 		if (book) {
 			setSelectedBookId(bookId)
-			setInputValue(book.name)
+			setInputValue(book.name ?? bookId)
 			setShowConfirmation(true)
 		}
 		setOpen(false)

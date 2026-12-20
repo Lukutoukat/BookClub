@@ -13,7 +13,7 @@ import {
 import {Link, useLocation} from 'react-router-dom'
 import {type MenuItem} from './PageMenu'
 import {type ReactNode} from 'react'
-import logo from '@/assets/logo.png'
+import logo from '@/assets/logo-outline.png'
 
 interface AppSidebarProps {
 	menuItems: MenuItem[]
@@ -41,19 +41,19 @@ export function AppSidebar({ menuItems, children }: AppSidebarProps) {
 											<span className="font-heading pl-2.5 select-none">BookClub</span>
 										</div>
 
-										<SidebarTrigger className="cursor-pointer p-4 ml-auto"/>
+										<SidebarTrigger className="p-4 ml-auto dark:hover:bg-sidebar-accent"/>
 									</div>
 								</SidebarMenuItem>
 							</SidebarMenu>
 
-							<SidebarSeparator className='my-2 ml-auto' />
+							<SidebarSeparator className='my-2 ml-auto bg-border' />
 
 							<SidebarMenu>
 								{menuItems.map((item) => {
 									const isActive = location.pathname === item.to
 									return (
 										<SidebarMenuItem key={item.to} className='w-full'>
-											<SidebarMenuButton asChild isActive={isActive}>
+											<SidebarMenuButton asChild isActive={isActive} className="focus-visible:ring-inset">
 												<Link to={item.to} className="flex items-center gap-2 mr-auto">
 													{item.icon}
 													<span>{item.label}</span>

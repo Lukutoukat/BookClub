@@ -51,7 +51,7 @@ const BookclubForm = () => {
 
 			<CardContent className="card-content">
 				{errors.length > 0 && (
-					<div className="form-error">
+					<div className="rounded-2xl form-error">
 						{errors.map((error, idx) => (
 							<div key={idx}>{error}</div>
 						))}

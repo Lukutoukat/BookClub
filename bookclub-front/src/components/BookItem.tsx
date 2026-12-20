@@ -1,18 +1,17 @@
-import React, { useState, useEffect } from 'react'
-import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import React, {useEffect, useState} from 'react'
+import {ChevronDown, ChevronUp, Trash2} from 'lucide-react'
+import {useTranslation} from 'react-i18next'
 
-import { type Book } from '@/types'
-import { type VoteFields } from '@/services/vote'
-import { formatISBN } from '@/lib/isbnValidator'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { ButtonDialog } from './ButtonDialog'
-import type { BookResult } from '@/services/results'
+import {bookHasOwnedByUser, bookHasProposalId, bookHasScore, type SavedBook} from '@/types'
+import {type VoteFields} from '@/services/vote'
+import {formatISBN} from '@/lib/isbnValidator'
+import {Badge} from '@/components/ui/badge'
+import {Button} from '@/components/ui/button'
+import {Card, CardContent} from '@/components/ui/card'
+import {Separator} from '@/components/ui/separator'
+import {Label} from '@/components/ui/label'
+import {RadioGroup, RadioGroupItem} from '@/components/ui/radio-group'
+import {ButtonDialog} from './ButtonDialog'
 
 const BookItem = ({
 	book,
@@ -25,7 +24,7 @@ const BookItem = ({
 	existingVote,
 	podium
 }: {
-	book: Book | BookResult
+	book: SavedBook
 	onDelete: (id: string) => Promise<void>
 	onEdit: () => void
 	isReadOnly: boolean
@@ -40,10 +39,6 @@ const BookItem = ({
 	const [isDeleting, setIsDeleting] = useState(false)
 	const [weight, setWeight] = useState<number | null>(null)
 	const [voteId, setVoteId] = useState<string | null>(null)
-
-	const isBookResult = (book: Book | BookResult): book is BookResult => {
-		return 'score' in book
-	}
 
 	const podiumClasses = {
 		first: 'border-yellow-400 bg-yellow-400/20 shadow-yellow-400/40 shadow-xl',
@@ -68,6 +63,9 @@ const BookItem = ({
 		}
 	}
 
+	const hasScore = bookHasScore(book)
+	const isOwnedByUser = bookHasOwnedByUser(book) ? book.owned_by_user : true
+
 	return (
 		<Card
 			className={`border-border/60 shadow-sm transition-all ${
@@ -76,7 +74,7 @@ const BookItem = ({
 		>
 			<CardContent className="card-content">
 				<div className="flex flex-row items-start gap-4 justify-between">
-					{isReadOnly && isBookResult(book) && (
+					{isReadOnly && hasScore && (
 						<div className="flex flex-col items-center justify-center shrink-0 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-lg bg-primary/10 border border-primary/20 mr-3">
 							<span className="font-bold text-primary text-sm sm:text-lg md:text-2xl leading-none">
 								{book.score}
@@ -100,7 +98,7 @@ const BookItem = ({
 									</Badge>
 								)}
 
-								{!isReadOnly && !isVotingPhase && (book.owned_by_user ?? true) && (
+								{!isReadOnly && !isVotingPhase && isOwnedByUser && (
 									<Button
 										type="button"
 										variant="secondary"
@@ -115,7 +113,7 @@ const BookItem = ({
 									</Button>
 								)}
 
-								{!isReadOnly && !isVotingPhase && (book.owned_by_user ?? true) && (
+								{!isReadOnly && !isVotingPhase && isOwnedByUser && (
 									<ButtonDialog
 										buttonOnClick={handleDelete}
 										disabled={isDeleting}
@@ -168,7 +166,7 @@ const BookItem = ({
 										const w = Number(val)
 										setWeight(w)
 										if (!book.id) return
-										if (!book.proposal_id) return
+										if (!bookHasProposalId(book)) return
 
 										await onVote(book.proposal_id, w, voteId ?? null)
 									}}

@@ -146,8 +146,8 @@ const EventList = ({ bookclubId, isAdmin, onVoteSaved }: EventListProps) => {
                                             <ButtonDialog
                                                 buttonText={t('actions.delete', {ns: 'common'})}
                                                 buttonTitle={t('actions.delete', {ns: 'common'})}
-                                                buttonVariant="dangerous"
-                                                buttonClassName="text-destructive hover:text-destructive/80"
+                                                buttonVariant="destructive"
+                                                buttonClassName="text-destructive-foreground/90 hover:text-destructive-foreground"
                                                 alertDialogText={t('club.events.delete.confirm', {name: event.title})}
                                                 alertDialogDescription={t('club.events.delete.warning')}
                                                 alertDialogContinueText={t('actions.delete', {ns: 'common'})}

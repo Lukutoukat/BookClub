@@ -133,9 +133,9 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 					<AlertDialogTrigger asChild>
 						<Button
 							type="button"
-							variant="destructive"
+							variant="dangerous"
 							size="sm"
-							className="gap-1.5"
+							className="gap-1.5 dark:bg-dangerous/70 dark:text-dangerous-foreground dark:hover:bg-dangerous"
 							disabled={isSubmitting}
 						>
 							<FastForwardIcon className="size-4" aria-hidden="true" />

@@ -8,6 +8,7 @@
     "success": {
         "bookCreated": "Boken har skapats!",
         "bookDeleted": "Boken har tagits bort!",
+        "bookEdited": "Boken har redigerats!",
         "bookProposed": "Boken har föreslagits!",
         "register": "Registreringen har sparats.",
         "memberRemoved": "Klubbmedlemmen har tagits bort.",
@@ -35,6 +36,7 @@
             "deleteClub": "Det gick inte att ta bort klubben.",
             "deleteMember": "Det gick inte att ta bort medlemmen.",
             "deleteBook": "Det gick inte att ta bort boken.",
+            "editBook": "Det gick inte att redigera boken.",
             "createCycle": "Det gick inte att skapa cykeln.",
             "helmetLoadLanguages": "Det gick inte att ladda språken.",
             "helmetNoBooks": "Inga böcker hittades.",

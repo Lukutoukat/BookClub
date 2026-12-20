@@ -20,11 +20,11 @@ const HorizontalTimeline = ({ steps, current, progress }: TimelineProps) => {
 
 	return (
 		<div className="relative flex w-full">
-			<div className="absolute top-2 right-[calc(50%+0.5rem)] left-2 h-0.5 -translate-y-1/2 bg-primary/40">
-				<div className="h-full bg-primary transition-[width]" style={{ width: `${firstSegmentFill}%` }} />
+			<div className="absolute top-2 right-[calc(50%+0.5rem)] left-2 h-0.5 -translate-y-1/2 bg-timeline/30">
+				<div className="h-full bg-timeline transition-[width]" style={{ width: `${firstSegmentFill}%` }} />
 			</div>
-			<div className="absolute top-2 right-2 left-[calc(50%+0.5rem)] h-0.5 -translate-y-1/2 bg-primary/40">
-				<div className="h-full bg-primary transition-[width]" style={{ width: `${secondSegmentFill}%` }} />
+			<div className="absolute top-2 right-2 left-[calc(50%+0.5rem)] h-0.5 -translate-y-1/2 bg-timeline/30">
+				<div className="h-full bg-timeline transition-[width]" style={{ width: `${secondSegmentFill}%` }} />
 			</div>
 
 			{steps.map(({ title, date }, index) => {
@@ -40,7 +40,7 @@ const HorizontalTimeline = ({ steps, current, progress }: TimelineProps) => {
 					)}>
 						<div className={cn(
                             'relative z-10 size-4 rounded-full border-2 ring-4 ring-card transition-colors', 
-                            done ? 'border-primary bg-primary' : 'border-primary/40 bg-card'
+                            done ? 'border-timeline bg-timeline' : 'border-timeline/30 bg-card'
                         )} />
 
 						<div className={cn(
