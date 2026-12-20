@@ -94,6 +94,85 @@ describe('CreateEvent', () => {
         }))
     })
 
+    it('adds and removes poll options, changes an option time, and resets after creating', async () => {
+        const user = userEvent.setup()
+        const pollEnd = dateAtOffset(2)
+        const firstOption = dateAtOffset(3)
+        const secondOption = dateAtOffset(4)
+        const thirdOption = dateAtOffset(5)
+        render(<CreateEvent bookclubId="club-1" onCreated={vi.fn()}/>)
+
+        await user.type(screen.getByLabelText('Event Name'), 'Poll with extra options')
+        await user.click(screen.getByLabelText('Create Date Poll'))
+        await selectDate(user, 'Poll Ends At', pollEnd)
+        await selectDate(user, 'Option 1', firstOption)
+        await selectDate(user, 'Option 2', secondOption)
+
+        await user.click(screen.getByRole('button', {name: 'Add Option'}))
+        await selectDate(user, 'Option 3', thirdOption)
+        await user.click(screen.getByRole('combobox', {name: 'Hours'}))
+        await user.click(screen.getByRole('option', {name: '14'}))
+
+        await user.click(screen.getByRole('button', {name: 'Add Option'}))
+        expect(screen.getByLabelText('Option 4')).toBeInTheDocument()
+        const removeButtons = screen.getAllByRole('button', {name: 'Remove Option'})
+        await user.click(removeButtons[removeButtons.length - 1])
+        expect(screen.queryByLabelText('Option 4')).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', {name: 'Create Event'}))
+
+        await waitFor(() => {
+            expect(eventService.create).toHaveBeenCalledWith({
+                bookclub_id: 'club-1',
+                title: 'Poll with extra options',
+                description: undefined,
+                poll: {
+                    endsAt: pollEnd.toISOString(),
+                    dates: [
+                        firstOption.toISOString(),
+                        secondOption.toISOString(),
+                        new Date(thirdOption.getFullYear(), thirdOption.getMonth(), thirdOption.getDate(), 14).toISOString()
+                    ]
+                }
+            })
+        })
+        expect(screen.getByLabelText('Event Name')).toHaveValue('')
+        expect(screen.getByLabelText('Create Date Poll')).not.toBeChecked()
+        expect(screen.getByRole('button', {name: 'Meeting Date'})).toBeInTheDocument()
+    }, 15000)
+
+    it('reports create failures without resetting the form', async () => {
+        const user = userEvent.setup()
+        const meetingDate = dateAtOffset(2)
+        vi.mocked(eventService.create).mockRejectedValue(new Error('Create failed'))
+        render(<CreateEvent bookclubId="club-1" onCreated={vi.fn()}/>)
+
+        await user.type(screen.getByLabelText('Event Name'), 'Book night')
+        await selectDate(user, 'Meeting Date', meetingDate)
+        await user.click(screen.getByRole('button', {name: 'Create Event'}))
+
+        expect(await screen.findByText('Create failed')).toBeInTheDocument()
+        expect(screen.getByLabelText('Event Name')).toHaveValue('Book night')
+        expect(screen.getByRole('button', {name: 'Meeting Date'})).toHaveTextContent(
+            meetingDate.toLocaleDateString('en-US')
+        )
+    })
+
+    it('rejects poll options that are not later than the poll end', async () => {
+        const user = userEvent.setup()
+        const pollEnd = dateAtOffset(3)
+        render(<CreateEvent bookclubId="club-1" onCreated={vi.fn()}/>)
+
+        await user.type(screen.getByLabelText('Event Name'), 'Invalid poll')
+        await user.click(screen.getByLabelText('Create Date Poll'))
+        await selectDate(user, 'Poll Ends At', pollEnd)
+        await selectDate(user, 'Option 1', pollEnd)
+        await selectDate(user, 'Option 2', dateAtOffset(4))
+
+        expect(screen.getByText('Poll options must be after the poll end date.')).toHaveClass('text-dangerous')
+        expect(screen.getByRole('button', {name: 'Create Event'})).toBeDisabled()
+    })
+
     it('disables creation until the meeting date is selected', () => {
         render(<CreateEvent bookclubId="club-1" onCreated={vi.fn()}/>)
 

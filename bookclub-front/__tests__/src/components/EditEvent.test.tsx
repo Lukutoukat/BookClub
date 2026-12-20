@@ -30,6 +30,13 @@ const pollEvent: Event = {
     }
 }
 
+const dateAtOffset = (days: number) => {
+    const date = new Date()
+    date.setDate(date.getDate() + days)
+    date.setHours(12, 0, 0, 0)
+    return date
+}
+
 const dateButtonName = (date: Date) => {
     const day = date.getDate()
     const suffix = day % 10 === 1 && day !== 11 ? 'st'
@@ -61,15 +68,47 @@ describe('EditEvent', () => {
         await user.clear(screen.getByRole('textbox', {name: 'Event Name'}))
         await user.type(screen.getByRole('textbox', {name: 'Event Name'}), 'Updated book night')
         await selectDate(user, 'Meeting Date', new Date(2099, 0, 25, 18))
+        await user.click(screen.getByRole('combobox', {name: 'Hours'}))
+        await user.click(screen.getByRole('option', {name: '19'}))
         await user.click(screen.getByRole('button', {name: 'Save Changes'}))
 
         await waitFor(() => {
             expect(eventService.update).toHaveBeenCalledWith('event-1', {
                 title: 'Updated book night',
                 description: 'Discuss books',
-                meetingDate: '2099-01-25T18:00:00.000Z'
+                meetingDate: new Date(2099, 0, 25, 19).toISOString()
             })
             expect(onUpdated).toHaveBeenCalledOnce()
+        })
+    })
+
+    it('requires a date when editing a meeting that has no date yet', async () => {
+        const undatedMeeting: Event = {
+            ...meetingEvent,
+            description: null,
+            meetingDate: null
+        }
+        vi.mocked(eventService.update).mockResolvedValue(undatedMeeting)
+        const user = userEvent.setup()
+
+        render(<EditEvent event={undatedMeeting} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        expect(screen.getByRole('textbox', {name: 'Event Description'})).toHaveValue('')
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
+
+        const meetingDate = new Date()
+        meetingDate.setDate(meetingDate.getDate() + 2)
+        meetingDate.setHours(12, 0, 0, 0)
+        await selectDate(user, 'Meeting Date', meetingDate)
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeEnabled()
+        await user.click(screen.getByRole('button', {name: 'Save Changes'}))
+
+        await waitFor(() => {
+            expect(eventService.update).toHaveBeenCalledWith('event-1', {
+                title: 'Book night',
+                description: null,
+                meetingDate: meetingDate.toISOString()
+            })
         })
     })
 
@@ -171,6 +210,73 @@ describe('EditEvent', () => {
         expect(screen.getByText('Poll options must be after the poll end date.'))
             .toHaveClass('text-dangerous')
         expect(saveButton).toBeDisabled()
+    })
+
+    it('rejects duplicate poll option dates', async () => {
+        const user = userEvent.setup()
+
+        render(<EditEvent event={pollEvent} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        await selectDate(user, 'Option 1', new Date(2099, 0, 21, 12))
+
+        expect(screen.getByText('Poll options must be after the poll end date.')).toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
+        expect(eventService.update).not.toHaveBeenCalled()
+    })
+
+    it('requires the edited poll end to remain in the future', async () => {
+        const editablePoll: Event = {
+            ...pollEvent,
+            poll: {
+                ...pollEvent.poll!,
+                endsAt: dateAtOffset(3).toISOString()
+            }
+        }
+        const user = userEvent.setup()
+
+        render(<EditEvent event={editablePoll} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        const yesterday = dateAtOffset(-1)
+        await selectDate(user, 'Poll Ends At', yesterday)
+        await user.click(screen.getByRole('combobox', {name: 'Hours'}))
+        await user.click(screen.getByRole('option', {name: '00'}))
+
+        expect(screen.getByText('Poll end date must be in the future.')).toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
+        expect(eventService.update).not.toHaveBeenCalled()
+    })
+
+    it('submits changed poll end and option times while preserving unchanged option timestamps', async () => {
+        vi.mocked(eventService.update).mockResolvedValue(pollEvent)
+        const user = userEvent.setup()
+
+        render(<EditEvent event={pollEvent} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+
+        const changedPollEnd = new Date(2099, 0, 18, 15)
+        await selectDate(user, 'Poll Ends At', changedPollEnd)
+        await user.click(screen.getByRole('combobox', {name: 'Hours'}))
+        await user.click(screen.getByRole('option', {name: '15'}))
+
+        const changedOption = new Date(2099, 0, 22, 14)
+        await selectDate(user, 'Option 1', changedOption)
+        await user.click(screen.getByRole('combobox', {name: 'Hours'}))
+        await user.click(screen.getByRole('option', {name: '14'}))
+        await user.click(screen.getByRole('button', {name: 'Save Changes'}))
+
+        await waitFor(() => {
+            expect(eventService.update).toHaveBeenCalledWith('event-1', {
+                title: 'Book night',
+                description: 'Discuss books',
+                poll: {
+                    endsAt: changedPollEnd.toISOString(),
+                    options: [
+                        {id: 'option-1', date: changedOption.toISOString()},
+                        {id: 'option-2', date: pollEvent.poll?.options[1].date}
+                    ]
+                }
+            })
+        })
     })
 
     it('adds and removes poll options and submits new options without IDs', async () => {
