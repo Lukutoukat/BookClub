@@ -1,5 +1,5 @@
 import {describe, test, expect, vi, beforeEach} from 'vitest'
-import {renderHook} from '@testing-library/react'
+import {renderHook, waitFor} from '@testing-library/react'
 import {useBookCover} from '@/hooks/useBookCover'
 import type {Book} from '@/types.ts'
 
@@ -33,9 +33,6 @@ const makeBook = (helmetId?: string): Book =>
 const finnaCoverUrl = (id: string) =>
     'https://api.finna.fi/Cover/Show?recordid=' + encodeURIComponent(id)
 
-// Yield to the event loop so pending microtasks (async cover resolution) settle.
-const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 10))
-
 describe('useBookCover', () => {
     test('starts with loading=true and no coverUrl', () => {
         const {result} = renderHook(() => useBookCover(makeBook()))
@@ -43,42 +40,42 @@ describe('useBookCover', () => {
         expect(result.current.coverUrl).toBeUndefined()
     })
 
-    test('does not resolve a cover when helmet_id is missing', async () => {
+    test('does not resolve a cover when helmet_id is missing', () => {
         const {result} = renderHook(() => useBookCover(makeBook()))
-        await flush()
         expect(result.current.coverUrl).toBeUndefined()
     })
 
-    test('does not resolve a cover when helmet_id is an empty string', async () => {
+    test('does not resolve a cover when helmet_id is an empty string', () => {
         const {result} = renderHook(() => useBookCover(makeBook('')))
-        await flush()
         expect(result.current.coverUrl).toBeUndefined()
     })
 
     test('resolves a cover URL when a real cover exists', async () => {
-        const {result} = renderHook(() => useBookCover(makeBook('book1')))
-        await flush()
-        expect(result.current.coverUrl).toBe(finnaCoverUrl('book1'))
+        const book = makeBook('book1')
+        const {result} = renderHook(() => useBookCover(book))
+        await waitFor(() => expect(result.current.coverUrl).toBe(finnaCoverUrl('book1')))
     })
 
     test('URL-encodes the helmet_id in the cover URL', async () => {
-        const {result} = renderHook(() => useBookCover(makeBook('a/b c')))
-        await flush()
-        expect(result.current.coverUrl).toBe(finnaCoverUrl('a/b c'))
+        const book = makeBook('a/b c')
+        const {result} = renderHook(() => useBookCover(book))
+        await waitFor(() => expect(result.current.coverUrl).toBe(finnaCoverUrl('a/b c')))
     })
 
     test('leaves coverUrl undefined for a 10x10 placeholder cover', async () => {
         imageWidth = 10
         imageHeight = 10
-        const {result} = renderHook(() => useBookCover(makeBook('book1')))
-        await flush()
+        const book = makeBook('book1')
+        const {result} = renderHook(() => useBookCover(book))
+        await waitFor(() => expect(result.current.loading).toBe(false))
         expect(result.current.coverUrl).toBeUndefined()
     })
 
     test('leaves coverUrl undefined when the image fails to load', async () => {
         imageFails = true
-        const {result} = renderHook(() => useBookCover(makeBook('book1')))
-        await flush()
+        const book = makeBook('book1')
+        const {result} = renderHook(() => useBookCover(book))
+        await waitFor(() => expect(result.current.loading).toBe(false))
         expect(result.current.coverUrl).toBeUndefined()
     })
 })

@@ -48,7 +48,7 @@ const PhaseDateTimeField = ({
 			</div>
 			<FieldContent>
 				<DateTimePicker
-					id={timeId}
+					id={`${timeId}-date`}
 					title={title}
 					selectedDate={selectedDate}
 					defaultMonth={defaultMonth}
