@@ -2,7 +2,6 @@ import express, {type Request, type Response} from 'express'
 import {prisma} from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
 import {
-    type Book,
     type BookUpdateRequest,
     updateBookSchema,
     createBook,
@@ -94,24 +93,16 @@ type cycleIdParams = {
 bookRouter.post(
   '/:cycle_id',
   userExtractor,
-  async (req: Request<cycleIdParams, unknown, Book>, res: Response) => {
+  async (req: Request<cycleIdParams>, res: Response) => {
     const { cycle_id } = req.params
-    const newBook: Book = req.body
     if (req.user) {
+      const newBook = parseCreateBook(req.body)
+      if (!newBook) {
+        return res.status(400).json({ error: 'invalid request body' })
+      }
+
       try {
-        const createdBook = await prisma.book.create({
-          data: {
-            isbn: newBook.isbn,
-            name: newBook.name,
-            author: newBook.author,
-            year: newBook.year,
-            pages: newBook.pages,
-            comment: newBook.comment,
-            language: newBook.language,
-            genre: newBook.genre,
-            user_id: req.user.id
-          }
-        })
+        const createdBook = await createBook(newBook, req.user.id)
 
         await prisma.bookProposed.create({
           data: {

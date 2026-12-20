@@ -243,7 +243,8 @@ describe('/api/books', () => {
           comment: 'Comment 1',
           language: 'English',
           genre: 'Fiction',
-          user_id: '1'
+          user_id: '1',
+          extra_data: {helmet_id: undefined}
         }
       })
 
@@ -255,6 +256,52 @@ describe('/api/books', () => {
           cycle_id: '1'
         }
       })
+    })
+
+    it('persists Helmet metadata for proposed books and returns it on reload', async () => {
+      const newBook = {name: 'Book 1', extra_data: {helmet_id: 'helmet.123'}}
+      const createdBook = {id: '1', ...newBook, user_id: '1'}
+      ;(prisma.book.create as jest.Mock).mockResolvedValue(createdBook)
+      ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({id: '1'})
+      ;(prisma.book.findMany as jest.Mock).mockResolvedValue([createdBook])
+
+      const response = await request(app).post('/api/books/1').set(authHeaders()).send(newBook)
+
+      expect(response.status).toBe(200)
+      expect(response.body).toEqual(newBook)
+      expect(prisma.book.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({extra_data: {helmet_id: 'helmet.123'}, user_id: '1'})
+      })
+      expect(prisma.bookProposed.create).toHaveBeenCalledWith({
+        data: {book_id: '1', user_id: '1', cycle_id: '1'}
+      })
+      const reloaded = await request(app).get('/api/books/previousSuggestions').set(authHeaders())
+      expect(reloaded.status).toBe(200)
+      expect(reloaded.body[0].extra_data).toEqual({helmet_id: 'helmet.123'})
+    })
+
+    it('does not persist an invalid Helmet ID', async () => {
+      ;(prisma.book.create as jest.Mock).mockResolvedValue({id: '1', name: 'Book 1', user_id: '1'})
+      ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({id: '1'})
+
+      const response = await request(app).post('/api/books/1').set(authHeaders())
+        .send({name: 'Book 1', extra_data: {helmet_id: 'invalid'}})
+
+      expect(response.status).toBe(200)
+      expect(response.body.extra_data).toEqual({})
+      expect(prisma.book.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({extra_data: {helmet_id: undefined}})
+      })
+    })
+
+    it('rejects invalid book data without creating a proposal', async () => {
+      const response = await request(app).post('/api/books/1').set(authHeaders())
+        .send({name: 'Book 1', pages: -1})
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({error: 'invalid request body'})
+      expect(prisma.book.create).not.toHaveBeenCalled()
+      expect(prisma.bookProposed.create).not.toHaveBeenCalled()
     })
 
     it('returns 500 if database fails', async () => {
