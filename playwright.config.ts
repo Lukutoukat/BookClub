@@ -49,6 +49,7 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      workers: process.env.CI ? 1 : 2,
     },
 
     /* Test against mobile viewports. */

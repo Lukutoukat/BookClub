@@ -8,6 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldLabel, FieldContent } from '@/components/ui/field'
 import { useLogin } from '@/hooks/useLogin'
 import { useTranslation } from 'react-i18next'
+import PasswordStatusIcon from '@/components/PasswordStatusIcon'
+import { isValidPassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/passwordPolicy'
 
 const emptyUser: CreateUser = {
 	email: '',
@@ -21,9 +23,16 @@ const RegistrationForm = () => {
 	const [confirmPassword, setConfirmPassword] = useState('')
 	const [message, setMessage] = useState<string | null>(null)
 	const { login } = useLogin()
+	const passwordsMatch = confirmPassword.length > 0 && newUser.password === confirmPassword
 
 	const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		const { name, value } = event.target
+		setMessage(null)
+
+		if (name === 'confirmPassword') {
+			setConfirmPassword(value)
+			return
+		}
 
 		setNewUser((currentUser) => ({
 			...currentUser,
@@ -31,24 +40,30 @@ const RegistrationForm = () => {
 		}))
 	}
 
-	const handleConfirmPasswordChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-		setConfirmPassword(event.target.value)
-	}
+	const getApiErrorMessage = (error: unknown): string => {
+		if (!(error instanceof AxiosError)) {
+			return t('error.generic.unexpected', { ns: 'messages' })
+		}
 
-	const isValidPassword = (password: string) => {
-		return password.length >= 10 && new TextEncoder().encode(password).length <= 72
+		const responseData: unknown = error.response?.data
+		if (!responseData || typeof responseData !== 'object' || !('error' in responseData)) {
+			return t('error.api.registrationFailed', { ns: 'messages' })
+		}
+
+		const errorCode = responseData.error
+		if (typeof errorCode !== 'string') {
+			return t('error.api.registrationFailed', { ns: 'messages' })
+		}
+
+		const translationKey = `error.api.registration.${errorCode}`
+		return i18n.exists(translationKey, { ns: 'messages' })
+			? t(translationKey, { ns: 'messages' })
+			: t('error.api.registration.failed', { ns: 'messages' })
 	}
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {
 		event.preventDefault()
-
-		if (newUser.password !== confirmPassword) {
-			setMessage(t('error.validation.passwordMismatch', { ns: 'messages' }))
-			return
-		}
-
-		if (!isValidPassword(newUser.password)) {
-            setMessage(t('user.passwordHint'))
+		if (!isValidPassword(newUser.password) || !passwordsMatch) {
 			return
 		}
 
@@ -56,58 +71,41 @@ const RegistrationForm = () => {
 			await userService.create(newUser)
 			setNewUser(emptyUser)
 			setConfirmPassword('')
+
 			const loggedIn = await login(newUser.name, newUser.password)
 			if (!loggedIn) {
 				setMessage(t('error.api.registration.autoLoginFailed', { ns: 'messages' }))
 			}
-		} catch (err: unknown) {
-			if (err instanceof AxiosError && err.response?.data) {
-				const errorData = err.response.data as Record<string, unknown>
-				if (errorData.error && typeof errorData.error === 'string') {
-					const errorMessage = errorData.error
-					const translationKey = `error.api.registration.${errorMessage}`
-					const translatedMessage = i18n.exists(translationKey, {ns: 'messages'})
-						? t(translationKey, {ns: 'messages'})
-						: t(`error.api.registration.failed`, {ns: 'messages'})
-					setMessage(translatedMessage)
-				} else {
-					setMessage(t('error.api.registrationFailed', { ns: 'messages' }))
-				}
-			} else if (err instanceof AxiosError) {
-				setMessage(t('error.api.registrationFailed', { ns: 'messages' }))
-			} else {
-				setMessage(t('error.generic.unexpected', { ns: 'messages' }))
-			}
+		} catch (error: unknown) {
+			setMessage(getApiErrorMessage(error))
 		}
 	}
 
 	return (
 		<Card className="card-base">
-			<CardHeader className='card-header'>
-				<CardTitle className='text-xl sm:text-2xl'>{t('user.registerTitle')}</CardTitle>
-				<CardDescription className='text-sm sm:text-base'>{t('user.registerDescription')}</CardDescription>
+			<CardHeader className="card-header">
+				<CardTitle className="text-xl sm:text-2xl">{t('user.registerTitle')}</CardTitle>
+				<CardDescription className="text-sm sm:text-base">{t('user.registerDescription')}</CardDescription>
 			</CardHeader>
 
 			<CardContent className="card-content pt-4">
 				<form onSubmit={addUser} className="card-form">
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 [&_[data-slot=field]]:gap-2">
-						<div className="sm:col-span-2">
-							<Field>
-								<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
-								<FieldContent>
-									<Input
-										id="email"
-										name="email"
-										type="email"
-										value={newUser.email}
-										onChange={handleChange}
-										autoComplete="email"
-										placeholder="you@example.com"
-										required
-									/>
-								</FieldContent>
-							</Field>
-						</div>
+					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 **:data-[slot=field]:gap-2">
+						<Field className="sm:col-span-2">
+							<FieldLabel htmlFor="email">{t('user.emailAddress')}</FieldLabel>
+							<FieldContent>
+								<Input
+									id="email"
+									name="email"
+									type="email"
+									value={newUser.email}
+									onChange={handleChange}
+									autoComplete="email"
+									placeholder="you@example.com"
+									required
+								/>
+							</FieldContent>
+						</Field>
 
 						<div className="sm:col-span-2">
 							<Field>
@@ -142,11 +140,19 @@ const RegistrationForm = () => {
 									onChange={handleChange}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.password', { ns: 'common' })}
-									required
-									minLength={10}
-									maxLength={72}
+									aria-describedby="password-requirements"
 									title={t('user.passwordHint')}
+									minLength={PASSWORD_MIN_LENGTH}
+									maxLength={PASSWORD_MAX_LENGTH}
+									required
 								/>
+								<p
+									id="password-requirements"
+									className="flex min-h-10 items-center gap-2 text-xs text-muted-foreground"
+								>
+									<PasswordStatusIcon valid={isValidPassword(newUser.password)} />
+									{t('user.passwordHint')}
+								</p>
 							</FieldContent>
 						</Field>
 
@@ -158,17 +164,32 @@ const RegistrationForm = () => {
 									type="password"
 									name="confirmPassword"
 									value={confirmPassword}
-									onChange={handleConfirmPasswordChange}
+									onChange={handleChange}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.confirmPassword', { ns: 'common' })}
+									aria-describedby="password-match-status"
+									aria-invalid={confirmPassword.length > 0 && !passwordsMatch}
+									maxLength={PASSWORD_MAX_LENGTH}
 									required
-									maxLength={72}
 								/>
+								<p
+									id="password-match-status"
+									aria-live="polite"
+									className="flex min-h-10 items-center gap-2 text-xs text-muted-foreground"
+								>
+									<PasswordStatusIcon valid={passwordsMatch} />
+									{confirmPassword.length === 0
+										? t('settings.account.passwordMatchPending')
+										: passwordsMatch
+											? t('settings.account.passwordsMatch')
+											: t('settings.account.passwordsDoNotMatch')}
+								</p>
 							</FieldContent>
 						</Field>
 					</div>
+
 					{message && (
-						<div className="rounded-2xl form-error">
+						<div role="alert" className="rounded-2xl form-error">
 							{message}
 						</div>
 					)}

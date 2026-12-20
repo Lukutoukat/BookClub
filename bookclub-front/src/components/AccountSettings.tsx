@@ -23,11 +23,8 @@ import { getErrorMessage } from '@/lib/errorMessage.ts'
 
 import { useTranslation } from 'react-i18next'
 import { AxiosError } from 'axios'
-import { Check, X } from 'lucide-react'
-
-const PasswordStatusIcon = ({ valid }: { valid: boolean }) => valid
-	? <Check aria-hidden="true" className="size-4 text-foreground" />
-	: <X aria-hidden="true" className="size-4 text-dangerous" />
+import PasswordStatusIcon from '@/components/PasswordStatusIcon'
+import { isValidPassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/passwordPolicy'
 
 type AccountSettingsProps = {
 	handleLogOut: () => void
@@ -61,7 +58,7 @@ const AccountSettings = ({ handleLogOut }: AccountSettingsProps) => {
 
 	const changePassword = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
-		if (changingPassword || !currentPassword || newPassword.length < 10 || !passwordsMatch) {
+		if (changingPassword || !currentPassword || !isValidPassword(newPassword) || !passwordsMatch) {
 			return
 		}
 
@@ -166,15 +163,15 @@ const AccountSettings = ({ handleLogOut }: AccountSettingsProps) => {
 										id="new-password"
 										type="password"
 										autoComplete="new-password"
-										minLength={10}
-										maxLength={72}
+										minLength={PASSWORD_MIN_LENGTH}
+										maxLength={PASSWORD_MAX_LENGTH}
 										value={newPassword}
 										onChange={(event) => setNewPassword(event.target.value)}
 										aria-describedby="new-password-requirements"
 										required
 									/>
-									<p id="new-password-requirements" className="flex items-center gap-2 text-sm text-muted-foreground">
-										<PasswordStatusIcon valid={newPassword.length >= 10} />
+									<p id="new-password-requirements" className="flex min-h-10 items-center gap-2 text-sm text-muted-foreground">
+										<PasswordStatusIcon valid={isValidPassword(newPassword)} />
 										{t('settings.account.passwordRequirement')}
 									</p>
 								</div>
@@ -189,7 +186,7 @@ const AccountSettings = ({ handleLogOut }: AccountSettingsProps) => {
 										aria-describedby="password-match-status"
 										aria-invalid={confirmPassword.length > 0 && !passwordsMatch}
 										required
-										maxLength={72}
+										maxLength={PASSWORD_MAX_LENGTH}
 									/>
 									<p
 										id="password-match-status"
