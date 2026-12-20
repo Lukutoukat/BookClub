@@ -6,6 +6,7 @@ jest.mock('../services/userService.ts', () => ({
     ...jest.requireActual('../services/userService.ts'),
     isExistingUser: jest.fn(),
     registerUser: jest.fn(),
+    changePassword: jest.fn(),
 }))
 
 import { app } from '../index.ts'
@@ -47,10 +48,22 @@ describe('POST /api/users', () => {
         expect(registerUser).not.toHaveBeenCalled()
     })
 
+    it('does not report a database lookup error as a duplicate user', async () => {
+        isExistingUser.mockRejectedValue(new Error('Database error'))
+
+        const res = await request(app).post('/api/users').send(validUser)
+
+        expect(res.status).toBe(500)
+        expect(res.body).not.toEqual({error: 'existing_user'})
+        expect(registerUser).not.toHaveBeenCalled()
+    })
+
     it.each([
         ['invalid email', {...validUser, email: 'nope'}],
         ['short password', {...validUser, password: 'secret'}],
+        ['password longer than bcrypt limit', {...validUser, password: 'a'.repeat(73)}],
         ['missing name', {...validUser, name: undefined}],
+        ['empty name', {...validUser, name: ''}],
     ])('rejects %s before touching any service', async (_label, body) => {
         const res = await request(app).post('/api/users').send(body)
 

@@ -74,7 +74,8 @@ describe('/api/books', () => {
     ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
       id: '1',
       email: 'matti@test.com',
-      name: 'matti'
+      name: 'matti',
+      session_version: 0
     })
   })
 

@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldLabel, FieldContent } from '@/components/ui/field'
-import { useNavigate } from 'react-router-dom'
-import { useNotification } from '@/context/NotificationContext'
+import { useLogin } from '@/hooks/useLogin'
 import { useTranslation } from 'react-i18next'
 
 const emptyUser: CreateUser = {
@@ -21,8 +20,7 @@ const RegistrationForm = () => {
 	const [newUser, setNewUser] = useState<CreateUser>(emptyUser)
 	const [confirmPassword, setConfirmPassword] = useState('')
 	const [message, setMessage] = useState<string | null>(null)
-	const navigate = useNavigate()
-	const { showSuccess } = useNotification()
+	const { login } = useLogin()
 
 	const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 		const { name, value } = event.target
@@ -38,7 +36,7 @@ const RegistrationForm = () => {
 	}
 
 	const isValidPassword = (password: string) => {
-		return password.length >= 6
+		return password.length >= 10 && new TextEncoder().encode(password).length <= 72
 	}
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {
@@ -58,8 +56,10 @@ const RegistrationForm = () => {
 			await userService.create(newUser)
 			setNewUser(emptyUser)
 			setConfirmPassword('')
-			showSuccess(t('success.register', { ns: 'messages' }))
-			await navigate('/login')
+			const loggedIn = await login(newUser.name, newUser.password)
+			if (!loggedIn) {
+				setMessage(t('error.api.registration.autoLoginFailed', { ns: 'messages' }))
+			}
 		} catch (err: unknown) {
 			if (err instanceof AxiosError && err.response?.data) {
 				const errorData = err.response.data as Record<string, unknown>
@@ -120,8 +120,13 @@ const RegistrationForm = () => {
 										onChange={handleChange}
 										autoComplete="name"
 										placeholder={t('user.username')}
+										minLength={1}
+										aria-describedby="username-hint"
 										required
 									/>
+									<p id="username-hint" className="text-xs text-muted-foreground">
+										{t('user.usernameHint')}
+									</p>
 								</FieldContent>
 							</Field>
 						</div>
@@ -138,6 +143,8 @@ const RegistrationForm = () => {
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.password', { ns: 'common' })}
 									required
+									minLength={10}
+									maxLength={72}
 									title={t('user.passwordHint')}
 								/>
 							</FieldContent>
@@ -155,6 +162,7 @@ const RegistrationForm = () => {
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.confirmPassword', { ns: 'common' })}
 									required
+									maxLength={72}
 								/>
 							</FieldContent>
 						</Field>
