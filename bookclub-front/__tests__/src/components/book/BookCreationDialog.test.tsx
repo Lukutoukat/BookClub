@@ -4,6 +4,8 @@ import user from '@testing-library/user-event'
 import {describe, test, expect, vi, beforeEach} from 'vitest'
 import BookCreationDialog from '@/components/book/BookCreationDialog.tsx'
 
+const selectionOutcome = vi.hoisted(() => vi.fn())
+
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({t: (key: string) => key}),
 }))
@@ -58,7 +60,9 @@ vi.mock('@/components/ui/toggle-group.tsx', () => ({
 
 vi.mock('@/components/book/HelmetBookSearch', () => ({
     default: ({onSelectBook}: any) => (
-        <button data-testid="helmet-search" onClick={() => onSelectBook({id: 'h1', name: 'Helmet Book'})}>
+        <button data-testid="helmet-search" onClick={() => {
+            void onSelectBook({id: 'h1', name: 'Helmet Book'}).then(selectionOutcome)
+        }}>
             pick-helmet-book
         </button>
     ),
@@ -123,7 +127,39 @@ describe('BookCreationDialog', () => {
         await us.click(screen.getByTestId('helmet-search'))
 
         expect(onSelectBook).toHaveBeenCalledWith({id: 'h1', name: 'Helmet Book'})
+        expect(selectionOutcome).toHaveBeenCalledWith(true)
         expect(screen.queryByTestId('dialog-content')).toBeNull()
+    })
+
+    test('reports failed helmet saves and allows a successful retry', async () => {
+        const onSelectBook = vi.fn()
+            .mockRejectedValueOnce(new Error('Save failed'))
+            .mockResolvedValueOnce(undefined)
+        const {us} = setup(onSelectBook)
+        await us.click(screen.getByTestId('open-dialog'))
+        await us.click(screen.getByTestId('helmet-search'))
+
+        await waitFor(() => expect(selectionOutcome).toHaveBeenCalledWith(false))
+        expect(screen.getByTestId('dialog-content')).toBeDefined()
+        await us.click(screen.getByTestId('helmet-search'))
+        await waitFor(() => expect(selectionOutcome).toHaveBeenLastCalledWith(true))
+        expect(onSelectBook).toHaveBeenCalledTimes(2)
+        expect(screen.queryByTestId('dialog-content')).toBeNull()
+    })
+
+    test('reports a duplicate helmet selection as unsuccessful while saving', async () => {
+        let resolveSave!: () => void
+        const onSelectBook = vi.fn(() => new Promise<void>((resolve) => { resolveSave = resolve }))
+        const {us} = setup(onSelectBook)
+        await us.click(screen.getByTestId('open-dialog'))
+        await us.click(screen.getByTestId('helmet-search'))
+        await us.click(screen.getByTestId('helmet-search'))
+
+        expect(onSelectBook).toHaveBeenCalledOnce()
+        expect(selectionOutcome).toHaveBeenCalledWith(false)
+        expect(screen.getByTestId('dialog-content')).toBeDefined()
+        await act(async () => resolveSave())
+        expect(selectionOutcome).toHaveBeenLastCalledWith(true)
     })
 
     test('submitting the manual form invokes onSelectBook and closes', async () => {

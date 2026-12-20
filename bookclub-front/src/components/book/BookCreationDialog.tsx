@@ -28,13 +28,14 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
     const saving = useRef(false)
 
     const selectBook = async (book: CreateSavedBook) => {
-        if (saving.current) return
+        if (saving.current) return false
         saving.current = true
         try {
             await onSelectBook(book)
             setOpen(false)
+            return true
         } catch {
-            return
+            return false
         } finally {
             saving.current = false
         }
@@ -64,9 +65,7 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
 
                         {tab === "helmet" ? (
                             <>
-                                <HelmetBookSearch onSelectBook={(book) => {
-                                    void selectBook(book)
-                                }}/>
+                                <HelmetBookSearch onSelectBook={selectBook}/>
                             </>
                         ) : (
                             <>
