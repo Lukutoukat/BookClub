@@ -160,6 +160,7 @@ const AccountSettings = ({ handleLogOut }: AccountSettingsProps) => {
 										type="password"
 										autoComplete="new-password"
 										minLength={10}
+										maxLength={72}
 										value={newPassword}
 										onChange={(event) => setNewPassword(event.target.value)}
 										aria-describedby="new-password-requirements"
@@ -181,6 +182,7 @@ const AccountSettings = ({ handleLogOut }: AccountSettingsProps) => {
 										aria-describedby="password-match-status"
 										aria-invalid={confirmPassword.length > 0 && !passwordsMatch}
 										required
+										maxLength={72}
 									/>
 									<p
 										id="password-match-status"

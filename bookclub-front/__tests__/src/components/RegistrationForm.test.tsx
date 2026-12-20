@@ -48,6 +48,7 @@ describe('RegistrationForm', () => {
 			expect(
 				screen.getByText('Double-check the details before creating the account.')
 			).toBeDefined()
+			expect(			screen.getByText('Username must be at least 1 character long.')).toBeInTheDocument()
 		})
 
 		test('renders form with empty initial values', () => {
@@ -81,6 +82,8 @@ describe('RegistrationForm', () => {
 
 			expect(emailInput.autocomplete).toBe('email')
 			expect(nameInput.autocomplete).toBe('name')
+			expect(nameInput).toHaveAttribute('minLength', '1')
+			expect(nameInput).toHaveAttribute('aria-describedby', 'username-hint')
 			expect(passwordInput.autocomplete).toBe('new-password')
 			expect(confirmPasswordInput.autocomplete).toBe('new-password')
 		})
@@ -89,7 +92,9 @@ describe('RegistrationForm', () => {
 			render(<RegistrationForm/>)
 			const passwordInput = screen.getByLabelText('Password') as HTMLInputElement
 
-			expect(passwordInput.title).toContain('at least 10 characters')
+			expect(passwordInput.title).toContain('10–72 characters')
+			expect(passwordInput).toHaveAttribute('maxLength', '72')
+			expect(screen.getByLabelText('Confirm password')).toHaveAttribute('maxLength', '72')
 		})
 	})
 

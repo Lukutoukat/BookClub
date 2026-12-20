@@ -120,8 +120,13 @@ const RegistrationForm = () => {
 										onChange={handleChange}
 										autoComplete="name"
 										placeholder={t('user.username')}
+										minLength={1}
+										aria-describedby="username-hint"
 										required
 									/>
+									<p id="username-hint" className="text-xs text-muted-foreground">
+										{t('user.usernameHint')}
+									</p>
 								</FieldContent>
 							</Field>
 						</div>
@@ -139,6 +144,7 @@ const RegistrationForm = () => {
 									placeholder={t('placeholder.account.password', { ns: 'common' })}
 									required
 									minLength={10}
+									maxLength={72}
 									title={t('user.passwordHint')}
 								/>
 							</FieldContent>
@@ -156,6 +162,7 @@ const RegistrationForm = () => {
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.confirmPassword', { ns: 'common' })}
 									required
+									maxLength={72}
 								/>
 							</FieldContent>
 						</Field>
