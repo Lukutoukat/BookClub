@@ -34,6 +34,12 @@ describe('userService', () => {
         expect(schema.safeParse(null).success).toBe(false)
     })
 
+    test('registration password must not exceed bcrypt’s 72-byte limit', () => {
+        expect(schema.safeParse({...user, password: 'a'.repeat(72)}).success).toBe(true)
+        expect(schema.safeParse({...user, password: 'a'.repeat(73)}).success).toBe(false)
+        expect(schema.safeParse({...user, password: '€'.repeat(25)}).success).toBe(false)
+    })
+
     test('isExistingUser reflects db result', async () => {
         findFirst.mockResolvedValue({id: 1})
         expect(await isExistingUser(user.email, user.name)).toBe(true)
@@ -42,9 +48,9 @@ describe('userService', () => {
         expect(await isExistingUser(user.email, user.name)).toBe(false)
     })
 
-    test('isExistingUser returns true if database fails', async () => {
+    test('isExistingUser propagates database failures', async () => {
         findFirst.mockRejectedValueOnce(new Error('Database error'))
-        expect(await isExistingUser(user.email, user.name)).toBe(true)
+        await expect(isExistingUser(user.email, user.name)).rejects.toThrow('Database error')
     })
 
     test('registerUser hashes password and returns id', async () => {

@@ -7,6 +7,7 @@ export const userCreationRequestSchema = z.object({
     email: z.email("invalid_email"),
     name: z.string("invalid_name").min(1, "invalid_name"),
     password: z.string("invalid_password").min(10, "password_too_short")
+        .refine((password) => Buffer.byteLength(password, 'utf8') <= 72, "password_too_long")
 }, "invalid_request")
 
 export type UserCreationRequest = z.infer<typeof userCreationRequestSchema>
@@ -20,20 +21,15 @@ export const passwordChangeRequestSchema = z.object({
 export type PasswordChangeRequest = z.infer<typeof passwordChangeRequestSchema>
 
 export async function isExistingUser(email: string, name: string): Promise<boolean> {
-    try {
-        const existingUser = await prisma.user.findFirst({
-            where: {
-                OR: [
-                    {name},
-                    {email}
-                ]
-            }
-        })
-        return !!existingUser;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (error) {
-        return true
-    }
+    const existingUser = await prisma.user.findFirst({
+        where: {
+            OR: [
+                {name},
+                {email}
+            ]
+        }
+    })
+    return !!existingUser
 }
 
 export async function registerUser(email: string, name: string, password: string) {
