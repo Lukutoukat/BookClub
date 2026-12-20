@@ -3,11 +3,13 @@ import {render, screen, waitFor} from '@/utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import {AxiosError} from 'axios'
 import BookForm from '@/components/BookForm'
+import {SuggestBook} from '@/components/SuggestBook'
 import bookService from '@/services/books'
 import '@testing-library/jest-dom/vitest'
 import type {FinnaBook} from '@/services/finna'
 
 const showSuccessMock = vi.fn()
+const showErrorMock = vi.fn()
 
 vi.mock('@/context/NotificationContext', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@/context/NotificationContext')>()
@@ -15,7 +17,7 @@ vi.mock('@/context/NotificationContext', async (importOriginal) => {
         ...actual,
         useNotification: () => ({
             showSuccess: showSuccessMock,
-            showError: vi.fn(),
+            showError: showErrorMock,
             showInfo: vi.fn(),
             showWarning: vi.fn()
         })
@@ -23,6 +25,8 @@ vi.mock('@/context/NotificationContext', async (importOriginal) => {
 })
 
 vi.mock('../../../src/services/books')
+vi.mock('@/components/BookSelector', () => ({default: () => null}))
+vi.mock('@/components/book/HelmetBookSearch', () => ({default: () => null}))
 vi.mock('@/components/HelmetBookSearch', () => ({
     HelmetBookSearch: ({onBookSelect}: { onBookSelect: (book: FinnaBook) => void }) => (
         <button
@@ -54,6 +58,34 @@ async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>) {
     await user.type(screen.getByPlaceholderText('Charles Dickens'), 'Robert C. Martin')
     await user.type(screen.getByPlaceholderText('1859'), '2008')
 }
+
+describe('manual proposal', () => {
+    it('preserves the form after a failed save and submits the same draft on retry', async () => {
+        vi.clearAllMocks()
+        vi.mocked(bookService.createForPropose)
+            .mockRejectedValueOnce(new Error('Save failed'))
+            .mockResolvedValueOnce({id: 'book-1', name: 'Clean Code'} as any)
+        const user = userEvent.setup()
+        render(<SuggestBook bookclubId="club-1" cycle_id="cycle-1" />)
+
+        await user.click(screen.getByRole('button', {name: /create a new book/i}))
+        await user.click(screen.getByRole('radio', {name: /manual/i}))
+        await fillRequiredFields(user)
+        await user.click(screen.getByRole('button', {name: /^add$/i}))
+
+        await waitFor(() => expect(showErrorMock).toHaveBeenCalledWith('Save failed'))
+        expect(screen.getByPlaceholderText('A Tale of Two Cities')).toHaveValue('Clean Code')
+        expect(screen.getByPlaceholderText('Charles Dickens')).toHaveValue('Robert C. Martin')
+        expect(screen.getByPlaceholderText('1859')).toHaveValue('2008')
+
+        await user.click(screen.getByRole('button', {name: /^add$/i}))
+        await waitFor(() => expect(screen.queryByPlaceholderText('A Tale of Two Cities')).not.toBeInTheDocument())
+        expect(bookService.createForPropose).toHaveBeenCalledTimes(2)
+        expect(bookService.createForPropose).toHaveBeenLastCalledWith('cycle-1', expect.objectContaining({
+            name: 'Clean Code', author: 'Robert C. Martin', year: 2008
+        }))
+    })
+})
 
 describe('BookForm', () => {
     beforeEach(() => {

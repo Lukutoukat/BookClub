@@ -5,6 +5,8 @@ import { SuggestBook } from '@/components/SuggestBook'
 import bookService from '@/services/books'
 import { useNotification } from '@/context/NotificationContext'
 
+const selectionFailed = vi.hoisted(() => vi.fn())
+
 vi.mock('@/components/BookSelector', () => ({
 	__esModule: true,
 	default: () => <div>BookSelectorMock</div>
@@ -17,7 +19,7 @@ vi.mock('@/components/book/BookCreationDialog', () => ({
 		onSelectBook
 	}: any) => <div data-testid="BookCreationDialogMock">
 		{DialogButton}
-		<button onClick={() => onSelectBook({name: 'New book', author: 'A'})}>
+		<button onClick={() => void onSelectBook({name: 'New book', author: 'A'}).catch(selectionFailed)}>
 			Select book
 		</button>
 	</div>
@@ -74,5 +76,16 @@ describe('SuggestBook', () => {
 			expect(showError).toHaveBeenCalledWith('Save failed')
 		})
 		expect(onBookAdded).not.toHaveBeenCalled()
+		expect(selectionFailed).toHaveBeenCalledWith(expect.objectContaining({message: 'Save failed'}))
+	})
+
+	it('does not report a saved book as unsaved when refreshing fails', async () => {
+		onBookAdded.mockRejectedValueOnce(new Error('Refresh failed'))
+		render(<SuggestBook onBookAdded={onBookAdded} bookclubId="club1" cycle_id="cycle1" />)
+
+		await userEvent.click(screen.getByRole('button', {name: 'Select book'}))
+
+		await vi.waitFor(() => expect(showError).toHaveBeenCalledWith('Refresh failed'))
+		expect(selectionFailed).not.toHaveBeenCalled()
 	})
 })

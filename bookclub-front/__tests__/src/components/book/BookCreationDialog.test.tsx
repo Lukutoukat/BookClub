@@ -1,5 +1,5 @@
 import React from 'react'
-import {render, screen} from '@testing-library/react'
+import {act, render, screen, waitFor} from '@testing-library/react'
 import user from '@testing-library/user-event'
 import {describe, test, expect, vi, beforeEach} from 'vitest'
 import BookCreationDialog from '@/components/book/BookCreationDialog.tsx'
@@ -63,18 +63,23 @@ vi.mock('@/components/book/HelmetBookSearch', () => ({
 }))
 
 vi.mock('@/components/BookForm', () => ({
-    default: ({onBookAdded}: any) => (
-        <button data-testid="manual-form" onClick={() => onBookAdded({name: 'Manual Book', author: 'A'})}>
-            submit-manual
-        </button>
-    ),
+    default: ({onBookAdded}: any) => {
+        const [name, setName] = React.useState('Manual Book')
+        return (
+            <div>
+                <input aria-label="Book name" value={name} onChange={(event) => setName(event.target.value)} />
+                <button data-testid="manual-form" onClick={() => onBookAdded({name, author: 'A'})}>
+                    submit-manual
+                </button>
+            </div>
+        )
+    },
 }))
 
 describe('BookCreationDialog', () => {
     beforeEach(() => vi.clearAllMocks())
 
-    const setup = () => {
-        const onSelectBook = vi.fn()
+    const setup = (onSelectBook = vi.fn()) => {
         render(
             <BookCreationDialog
                 DialogButton={<button data-testid="open-dialog">Open</button>}
@@ -132,6 +137,41 @@ describe('BookCreationDialog', () => {
             })
         )
         expect(screen.queryByTestId('dialog-content')).toBeNull()
+    })
+
+    test('keeps the draft while saving, prevents duplicate saves, and closes on success', async () => {
+        let resolveSave!: () => void
+        const onSelectBook = vi.fn(() => new Promise<void>((resolve) => { resolveSave = resolve }))
+        const {us} = setup(onSelectBook)
+        await us.click(screen.getByTestId('open-dialog'))
+        await us.click(screen.getByTestId('tab-books.dialog.manual.tab'))
+        await us.clear(screen.getByLabelText('Book name'))
+        await us.type(screen.getByLabelText('Book name'), 'My draft')
+        await us.click(screen.getByTestId('manual-form'))
+        await us.click(screen.getByTestId('manual-form'))
+
+        expect(onSelectBook).toHaveBeenCalledOnce()
+        expect(screen.getByLabelText('Book name')).toHaveValue('My draft')
+        await act(async () => resolveSave())
+        expect(screen.queryByTestId('dialog-content')).toBeNull()
+    })
+
+    test('keeps the draft on failure and allows a successful retry', async () => {
+        const onSelectBook = vi.fn()
+            .mockRejectedValueOnce(new Error('Save failed'))
+            .mockResolvedValueOnce(undefined)
+        const {us} = setup(onSelectBook)
+        await us.click(screen.getByTestId('open-dialog'))
+        await us.click(screen.getByTestId('tab-books.dialog.manual.tab'))
+        await us.clear(screen.getByLabelText('Book name'))
+        await us.type(screen.getByLabelText('Book name'), 'My draft')
+        await us.click(screen.getByTestId('manual-form'))
+
+        expect(screen.getByLabelText('Book name')).toHaveValue('My draft')
+        await us.click(screen.getByTestId('manual-form'))
+        await waitFor(() => expect(screen.queryByTestId('dialog-content')).toBeNull())
+        expect(onSelectBook).toHaveBeenCalledTimes(2)
+        expect(onSelectBook).toHaveBeenLastCalledWith({name: 'My draft', author: 'A'})
     })
 
     test('cancel closes the dialog', async () => {

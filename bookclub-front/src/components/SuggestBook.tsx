@@ -23,6 +23,12 @@ export const SuggestBook = ({ onBookAdded, bookclubId, cycle_id }: suggestBookPr
 	const createAndSuggestBook = async (book: Book) => {
 		try {
 			await bookService.createForPropose(cycle_id, book)
+		} catch (error) {
+			showError(getErrorMessage(error, t('error.api.saveBook', { ns: 'messages' })))
+			throw error
+		}
+
+		try {
 			await onBookAdded?.()
 			showSuccess(t('success.bookCreated', { ns: 'messages' }))
 		} catch (error) {

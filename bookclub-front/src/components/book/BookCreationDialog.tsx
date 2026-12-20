@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useRef, useState} from "react";
 import {Button} from "@/components/ui/button.tsx";
 import {
     Dialog,
@@ -17,7 +17,7 @@ import type {Book, CreateSavedBook} from "@/types.ts";
 
 interface BookCreationDialogProps {
     DialogButton: React.ReactElement,
-    onSelectBook: (book: Book) => void,
+    onSelectBook: (book: Book) => Promise<void> | void,
 }
 
 const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProps) => {
@@ -25,10 +25,19 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
 
     const [tab, setTab] = useState<string>("helmet");
     const [open, setOpen] = useState<boolean>(false)
+    const saving = useRef(false)
 
-    const selectBook = (book: CreateSavedBook) => {
-        onSelectBook(book)
-        setOpen(false)
+    const selectBook = async (book: CreateSavedBook) => {
+        if (saving.current) return
+        saving.current = true
+        try {
+            await onSelectBook(book)
+            setOpen(false)
+        } catch {
+            return
+        } finally {
+            saving.current = false
+        }
     }
 
     return (
@@ -54,14 +63,14 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
                         {tab === "helmet" ? (
                             <>
                                 <HelmetBookSearch onSelectBook={(book) => {
-                                    selectBook(book)
+                                    void selectBook(book)
                                 }}/>
                             </>
                         ) : (
                             <>
                                 <BookForm helmetSearch={false} headless={true} cycle_id="" onBookAdded={(book) => {
                                     if (book) {
-                                        selectBook(book)
+                                        void selectBook(book)
                                     }
                                 }} />
                             </>
