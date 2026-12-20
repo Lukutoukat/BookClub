@@ -1,16 +1,24 @@
-import { render, screen, waitFor } from '@/utils/test-utils'
+import { fireEvent, render, screen, waitFor } from '@/utils/test-utils'
 import user from '@testing-library/user-event'
 import RegistrationForm from '@/components/RegistrationForm'
 import userService from '@/services/users'
 import { test, expect, describe, vi, beforeEach } from 'vitest'
 import { AxiosError } from 'axios'
-import { BrowserRouter } from 'react-router-dom'
 
 vi.mock('../../../src/services/users')
+
+const { mockLogin } = vi.hoisted(() => ({
+	mockLogin: vi.fn()
+}))
+
+vi.mock('@/hooks/useLogin', () => ({
+	useLogin: () => ({ login: mockLogin })
+}))
 
 describe('RegistrationForm', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
+		mockLogin.mockResolvedValue(true)
 	})
 
 	describe('rendering', () => {
@@ -40,6 +48,7 @@ describe('RegistrationForm', () => {
 			expect(
 				screen.getByText('Double-check the details before creating the account.')
 			).toBeDefined()
+			expect(			screen.getByText('Username must be at least 1 character long.')).toBeInTheDocument()
 		})
 
 		test('renders form with empty initial values', () => {
@@ -73,6 +82,8 @@ describe('RegistrationForm', () => {
 
 			expect(emailInput.autocomplete).toBe('email')
 			expect(nameInput.autocomplete).toBe('name')
+			expect(nameInput).toHaveAttribute('minLength', '1')
+			expect(nameInput).toHaveAttribute('aria-describedby', 'username-hint')
 			expect(passwordInput.autocomplete).toBe('new-password')
 			expect(confirmPasswordInput.autocomplete).toBe('new-password')
 		})
@@ -81,12 +92,14 @@ describe('RegistrationForm', () => {
 			render(<RegistrationForm/>)
 			const passwordInput = screen.getByLabelText('Password') as HTMLInputElement
 
-			expect(passwordInput.title).toContain('at least 10 characters')
+			expect(passwordInput.title).toContain('10–72 characters')
+			expect(passwordInput).toHaveAttribute('maxLength', '72')
+			expect(screen.getByLabelText('Confirm password')).toHaveAttribute('maxLength', '72')
 		})
 	})
 
 	describe('form submission', () => {
-		test('handles form submission successfully', async () => {
+		test('registers the user and automatically logs them in', async () => {
 			vi.mocked(userService.create).mockResolvedValue({} as any)
 
 			const userInstance = user.setup()
@@ -99,9 +112,34 @@ describe('RegistrationForm', () => {
 
 			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
 
+			await waitFor(() => expect(userService.create).toHaveBeenCalledWith({
+				email: 'test@example.com',
+				name: 'testuser',
+				password: 'TestPass123'
+			}))
+			expect(mockLogin).toHaveBeenCalledWith('testuser', 'TestPass123')
+		})
+
+		test('explains that the account was created if automatic login fails', async () => {
+			vi.mocked(userService.create).mockResolvedValue({} as any)
+			mockLogin.mockResolvedValue(false)
+
+			const userInstance = user.setup()
+			render(<RegistrationForm />)
+
+			await userInstance.type(screen.getByLabelText('Email address'), 'test@example.com')
+			await userInstance.type(screen.getByLabelText('Username'), 'testuser')
+			await userInstance.type(screen.getByLabelText('Password'), 'TestPass123')
+			await userInstance.type(screen.getByLabelText('Confirm password'), 'TestPass123')
+			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
+
 			await waitFor(() => {
-				expect(screen.getByText('Registration saved.')).toBeDefined()
+				expect(screen.getByText(
+					'Your account was created, but automatic sign-in failed. Please sign in from the login page.'
+				)).toBeDefined()
 			})
+			expect(userService.create).toHaveBeenCalledTimes(1)
+			expect(mockLogin).toHaveBeenCalledWith('testuser', 'TestPass123')
 		})
 
 		test('shows error when passwords do not match', async () => {
@@ -122,7 +160,7 @@ describe('RegistrationForm', () => {
 			})
 		})
 
-		test('shows error when invalid password is provided', async () => {
+		test('does not submit a password shorter than the backend minimum', async () => {
 			const userInstance = user.setup()
 			render(<RegistrationForm />)
 
@@ -135,6 +173,19 @@ describe('RegistrationForm', () => {
 
 			// The alert is shown by the browser, but we can check that the service wasn't called
 			expect(vi.mocked(userService.create)).not.toHaveBeenCalled()
+		})
+
+		test('does not submit a password exceeding the backend byte limit', () => {
+			render(<RegistrationForm />)
+
+			fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'test@example.com' } })
+			fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'testuser' } })
+			fireEvent.change(screen.getByLabelText('Password'), { target: { value: '€'.repeat(25) } })
+			fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: '€'.repeat(25) } })
+			fireEvent.submit(screen.getByLabelText('Confirm password').closest('form')!)
+
+			expect(screen.getByText('Password must be 10–72 characters long.')).toBeInTheDocument()
+			expect(userService.create).not.toHaveBeenCalled()
 		})
 
 		test('shows error message from failed API call', async () => {
