@@ -1,7 +1,6 @@
-import { render, screen, waitFor, fireEvent, cleanup } from '@/utils/test-utils'
+import { render, screen, waitFor, fireEvent } from '@/utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import ClubSettingsDisplay from '@/components/ClubSettingsDisplay'
 import ProposalLimitSettings from '@/components/ProposalLimitSettings'
 import bookclubService from '@/services/bookclubs'
 import bookclubmembersService from '@/services/bookclubmembers'
@@ -15,7 +14,7 @@ vi.mock('react-router-dom', async () => {
 	return { ...actual, useNavigate: () => mockNavigate }
 })
 
-describe('ClubSettingsDisplay proposal limit', () => {
+describe('ProposalLimitSettings', () => {
 	beforeEach(() => {
 		vi.clearAllMocks()
 		vi.mocked(bookclubService.get).mockResolvedValue({ id: 'club-1', name: 'Readers', proposalLimit: null })
@@ -181,9 +180,7 @@ describe('ClubSettingsDisplay proposal limit', () => {
 		    })
 		)
 
-		const { unmount } = render(
-		    <ClubSettingsDisplay bookclubId="club-1" />
-		)
+		const { unmount } = render(<ProposalLimitSettings bookclubId="club-1" />)
 
 		unmount()
 
