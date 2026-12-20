@@ -28,6 +28,8 @@ describe('userService', () => {
         for (const k of Object.keys(user)) {
             expect(schema.safeParse({...user, [k]: null}).success).toBe(false)
         }
+        expect(schema.safeParse({...user, name: ''}).success).toBe(false)
+        expect(schema.safeParse({...user, name: 'A'}).success).toBe(true)
         expect(schema.safeParse({}).success).toBe(false)
         expect(schema.safeParse(null).success).toBe(false)
     })

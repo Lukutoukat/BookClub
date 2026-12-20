@@ -52,6 +52,7 @@ describe('POST /api/users', () => {
         ['invalid email', {...validUser, email: 'nope'}],
         ['short password', {...validUser, password: 'secret'}],
         ['missing name', {...validUser, name: undefined}],
+        ['empty name', {...validUser, name: ''}],
     ])('rejects %s before touching any service', async (_label, body) => {
         const res = await request(app).post('/api/users').send(body)
 
