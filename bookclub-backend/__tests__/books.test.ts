@@ -226,6 +226,18 @@ describe('/api/books', () => {
     const postBookToCycle = () =>
       request(app).post('/api/books/1').set(authHeaders()).send(newBook)
 
+    it('rejects invalid book data before loading the cycle', async () => {
+      const response = await request(app)
+        .post('/api/books/1')
+        .set(authHeaders())
+        .send({ ...newBook, year: '2024' })
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({ error: 'invalid request body' })
+      expect(prisma.cycle.findUnique).not.toHaveBeenCalled()
+      expect(prisma.book.create).not.toHaveBeenCalled()
+    })
+
     it('creates a book and proposes it to the cycle', async () => {
       const createdBook = { id: '1', ...newBook, user_id: '1' }
 

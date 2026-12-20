@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from 'express'
+import * as z from 'zod'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
 import {generateInviteCode, getClub, isClubAdmin, refreshClubInviteCode} from "../services/clubService.ts";
@@ -14,14 +15,19 @@ interface BookClub {
   proposalLimit?: number | null
 }
 
-interface ProposalLimitBody {
-  proposalLimit: number | null
-}
-
 interface StrippedBookClub {
   id: string,
   name: string,
 }
+
+const proposalLimitRequestSchema = z.object({
+  proposalLimit: z.number()
+    .int()
+    .safe()
+    .min(1)
+    .max(2_147_483_647)
+    .nullable()
+})
 
 
 /**
@@ -132,30 +138,22 @@ bookClubRouter.get('/:id', userExtractor, async (req: Request, res: Response) =>
 
 /**
  * PATCH '/:id/proposal-limit'
- * Updates the proposal limit for a book club. Only the owner may update it.
+ * Updates the proposal limit for a book club. Only club admins may update it.
  */
-bookClubRouter.patch('/:id/proposal-limit', userExtractor, async (req: Request<{ id: string }, unknown, ProposalLimitBody>, res: Response) => {
+bookClubRouter.patch('/:id/proposal-limit', userExtractor, async (req: Request<{ id: string }>, res: Response) => {
   if (!req.user) {
     res.status(401).json({ error: 'Missing user' })
     return
   }
 
   const id = req.params.id
-  const body: unknown = req.body
-
-  if (typeof body !== 'object' || body === null || !('proposalLimit' in body)) {
+  const parsedBody = proposalLimitRequestSchema.safeParse(req.body)
+  if (!parsedBody.success) {
     res.status(400).json({ error: 'Proposal limit must be a positive whole number or null.' })
     return
   }
 
-  const proposalLimit: unknown = body.proposalLimit
-
-if (proposalLimit !== null && (typeof proposalLimit !== 'number' || !Number.isSafeInteger(proposalLimit) || proposalLimit < 1 || proposalLimit > 2_147_483_647)) {
-    res.status(400).json({ error: 'Proposal limit must be a positive whole number or null.' })
-    return
-  }
-
-  const validProposalLimit: number | null = proposalLimit
+  const { proposalLimit } = parsedBody.data
 
   try {
     const club = await prisma.bookClub.findUnique({ where: { id } })
@@ -163,14 +161,15 @@ if (proposalLimit !== null && (typeof proposalLimit !== 'number' || !Number.isSa
       res.status(404).json({ error: 'Unknown club' })
       return
     }
-    if (club.owner_id !== req.user.id) {
-      res.status(403).json({ error: 'Must be owner of the club to change the proposal limit' })
+    const isAdmin = await isClubAdmin(req.user.id, id)
+    if (!isAdmin) {
+      res.status(403).json({ error: 'Must be an admin of the club to change the proposal limit' })
       return
     }
 
     const updated = await prisma.bookClub.update({
       where: { id },
-      data: { proposalLimit: validProposalLimit }
+      data: { proposalLimit }
     })
     res.status(200).json(updated)
   } catch (error) {

@@ -1,16 +1,15 @@
 import express, { type Request, type Response } from 'express'
+import * as z from 'zod'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
 import { getCyclePhase } from '../utils/cyclePhase.ts'
 
 const proposeRouter = express.Router()
 
-interface ProposeRequest {
-  id: string
-  book_id?: string
-  cycle_id?: string
-  bookclub_id?: string
-}
+const proposeRequestSchema = z.object({
+  book_id: z.string().min(1),
+  bookclub_id: z.string().min(1)
+})
 
 proposeRouter.get('/:id', userExtractor, async (req: Request, res: Response) => {
   const cycleId = req.params.id as string
@@ -93,12 +92,13 @@ proposeRouter.delete(
   }
 )
 
-proposeRouter.post('/', userExtractor, async (req: Request<unknown, unknown, ProposeRequest>, res: Response) => {
-  const newPropose: ProposeRequest = req.body
-  if (!newPropose.bookclub_id || !newPropose.book_id) {
+proposeRouter.post('/', userExtractor, async (req: Request, res: Response) => {
+  const parsedBody = proposeRequestSchema.safeParse(req.body)
+  if (!parsedBody.success) {
     res.status(400).json({ error: 'bookclub_id and book_id are required in the body' })
     return
   }
+  const newPropose = parsedBody.data
 
   if (!req.user) {
     res.status(401).json({ error: 'user not found' })

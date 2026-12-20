@@ -69,6 +69,26 @@ describe('/api/propose', () => {
   }
 
   describe('POST', () => {
+    it.each([
+      {},
+      { book_id: '1' },
+      { bookclub_id: '1' },
+      { bookclub_id: '', book_id: '1' },
+      { bookclub_id: '1', book_id: 1 }
+    ])('rejects an invalid proposal body: %p', async (body) => {
+      const response = await request(app)
+        .post('/api/propose')
+        .set(authHeaders())
+        .send(body)
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({
+        error: 'bookclub_id and book_id are required in the body'
+      })
+      expect(prisma.cycle.findFirst).not.toHaveBeenCalled()
+      expect(prisma.bookProposed.create).not.toHaveBeenCalled()
+    })
+
     it('returns proposed books', async () => {
       ;(prisma.cycle.findFirst as jest.Mock).mockResolvedValue({
         id: '1',

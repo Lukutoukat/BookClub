@@ -93,11 +93,16 @@ type cycleIdParams = {
 bookRouter.post(
   '/:cycle_id',
   userExtractor,
-  async (req: Request<cycleIdParams, unknown, Book>, res: Response) => {
+  async (req: Request<cycleIdParams>, res: Response) => {
     const { cycle_id } = req.params
 
     if (!req.user) {
       return res.status(401).json({ error: 'user not found' })
+    }
+
+    const newBook = parseCreateBook(req.body)
+    if (!newBook) {
+      return res.status(400).json({ error: 'invalid request body' })
     }
 
     try {
@@ -148,14 +153,14 @@ bookRouter.post(
       // Create book and proposal
       const createdBook = await prisma.book.create({
         data: {
-          isbn: req.body.isbn,
-          name: req.body.name,
-          author: req.body.author,
-          year: req.body.year,
-          pages: req.body.pages,
-          comment: req.body.comment,
-          language: req.body.language,
-          genre: req.body.genre,
+          isbn: newBook.isbn,
+          name: newBook.name,
+          author: newBook.author,
+          year: newBook.year,
+          pages: newBook.pages,
+          comment: newBook.comment,
+          language: newBook.language,
+          genre: newBook.genre,
           user_id: req.user.id
         }
       })
