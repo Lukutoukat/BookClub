@@ -4,13 +4,28 @@ import { randomUUID } from 'node:crypto'
 
 const futureDateTime = (hoursFromNow: number) => {
     const date = new Date(Date.now() + hoursFromNow * 60 * 60 * 1000)
-    const pad = (value: number) => value.toString().padStart(2, '0')
+    date.setSeconds(0, 0)
+    return date
+}
 
-    return [
-        date.getFullYear(),
-        pad(date.getMonth() + 1),
-        pad(date.getDate())
-    ].join('-') + `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+const ordinal = (day: number) => {
+    if (day % 10 === 1 && day !== 11) return 'st'
+    if (day % 10 === 2 && day !== 12) return 'nd'
+    if (day % 10 === 3 && day !== 13) return 'rd'
+    return 'th'
+}
+
+const setDateTime = async (page: Page, fieldLabel: string, date: Date) => {
+    const weekday = date.toLocaleDateString('en-US', { weekday: 'long' })
+    const month = date.toLocaleDateString('en-US', { month: 'long' })
+    const dayLabel = `${weekday}, ${month} ${date.getDate()}${ordinal(date.getDate())}, ${date.getFullYear()}`
+    const trigger = page.getByRole('button', { name: fieldLabel, exact: true })
+
+    await trigger.click()
+    const picker = page.locator('[data-slot="popover-content"]')
+    await picker.getByRole('button', { name: dayLabel, exact: true }).press('Enter')
+    await picker.getByRole('button', { name: 'Save', exact: true }).press('Enter')
+    await expect(trigger).toHaveAttribute('data-state', 'closed')
 }
 
 const createUserAndOpenEvents = async (page: Page, suffix: string) => {
@@ -51,10 +66,10 @@ test('admin can create a meeting event', async ({ page }) => {
     await createUserAndOpenEvents(page, suffix)
 
     await page.getByRole('button', { name: 'Create Event', exact: true }).click()
-    const dialog = page.getByRole('dialog')
+    const dialog = page.getByRole('dialog', { name: 'Create Event' })
     await dialog.getByLabel('Event Name').fill('E2E Reading Circle')
     await dialog.getByLabel('Event Description').fill('A meeting created by an end-to-end test.')
-    await dialog.getByLabel('Meeting Date').fill(futureDateTime(24))
+    await setDateTime(page, 'Meeting Date', futureDateTime(24))
     await dialog.getByRole('button', { name: 'Create Event', exact: true }).click()
 
     await expect(dialog).toBeHidden()
@@ -68,20 +83,20 @@ test('admin can edit a meeting event and the changes persist after reload', asyn
     await createUserAndOpenEvents(page, suffix)
 
     await page.getByRole('button', { name: 'Create Event', exact: true }).click()
-    const createDialog = page.getByRole('dialog')
+    const createDialog = page.getByRole('dialog', { name: 'Create Event' })
     await createDialog.getByLabel('Event Name').fill('E2E Editable Meeting')
     await createDialog.getByLabel('Event Description').fill('Original meeting description.')
-    await createDialog.getByLabel('Meeting Date').fill(futureDateTime(24))
+    await setDateTime(page, 'Meeting Date', futureDateTime(24))
     await createDialog.getByRole('button', { name: 'Create Event', exact: true }).click()
 
     await expect(createDialog).toBeHidden()
     await expect(page.getByTitle('E2E Editable Meeting')).toBeVisible()
 
     await page.getByRole('button', { name: 'Edit', exact: true }).click()
-    const editDialog = page.getByRole('dialog')
+    const editDialog = page.getByRole('dialog', { name: 'Edit Event' })
     await editDialog.getByLabel('Event Name').fill('E2E Updated Meeting')
     await editDialog.getByLabel('Event Description').fill('Updated meeting description.')
-    await editDialog.getByLabel('Meeting Date').fill(futureDateTime(48))
+    await setDateTime(page, 'Meeting Date', futureDateTime(48))
     await editDialog.getByRole('button', { name: 'Save Changes' }).click()
 
     await expect(editDialog).toBeHidden()
@@ -100,14 +115,13 @@ test('admin can create a date poll event', async ({ page }) => {
     await createUserAndOpenEvents(page, suffix)
 
     await page.getByRole('button', { name: 'Create Event', exact: true }).click()
-    const dialog = page.getByRole('dialog')
+    const dialog = page.getByRole('dialog', { name: 'Create Event' })
     await dialog.getByLabel('Event Name').fill('E2E Date Poll')
     await dialog.getByLabel('Create Date Poll').check()
 
-    const dateInputs = dialog.locator('input[type="datetime-local"]')
-    await dateInputs.nth(0).fill(futureDateTime(48))
-    await dateInputs.nth(1).fill(futureDateTime(72))
-    await dialog.getByLabel('Poll Ends At').fill(futureDateTime(24))
+    await setDateTime(page, 'Poll Ends At', futureDateTime(24))
+    await setDateTime(page, 'Option 1', futureDateTime(48))
+    await setDateTime(page, 'Option 2', futureDateTime(72))
     await dialog.getByRole('button', {name: 'Create Event', exact: true}).click()
 
     await expect(dialog).toBeHidden()
@@ -120,26 +134,22 @@ test('admin can edit an active date poll and add an option', async ({ page }) =>
     await createUserAndOpenEvents(page, suffix)
 
     await page.getByRole('button', { name: 'Create Event', exact: true }).click()
-    const createDialog = page.getByRole('dialog')
+    const createDialog = page.getByRole('dialog', { name: 'Create Event' })
     await createDialog.getByLabel('Event Name').fill('E2E Editable Date Poll')
     await createDialog.getByLabel('Create Date Poll').check()
-    const createDateInputs = createDialog.locator('input[type="datetime-local"]')
-    await createDateInputs.nth(0).fill(futureDateTime(48))
-    await createDateInputs.nth(1).fill(futureDateTime(72))
-    await createDialog.getByLabel('Poll Ends At').fill(futureDateTime(24))
+    await setDateTime(page, 'Poll Ends At', futureDateTime(24))
+    await setDateTime(page, 'Option 1', futureDateTime(48))
+    await setDateTime(page, 'Option 2', futureDateTime(72))
     await createDialog.getByRole('button', { name: 'Create Event', exact: true }).click()
 
     await expect(createDialog).toBeHidden()
     await expect(page.getByTitle('E2E Editable Date Poll')).toBeVisible()
 
     await page.getByRole('button', { name: 'Edit', exact: true }).click()
-    const editDialog = page.getByRole('dialog')
+    const editDialog = page.getByRole('dialog', { name: 'Edit Event' })
     await editDialog.getByLabel('Event Name').fill('E2E Updated Date Poll')
-    await editDialog.getByLabel('Poll Ends At').fill(futureDateTime(36))
-    await editDialog.getByLabel('Option 1').fill(futureDateTime(60))
-    await editDialog.getByLabel('Option 2').fill(futureDateTime(84))
-    await editDialog.getByLabel('Add Option').click()
-    await editDialog.getByLabel('Option 3').fill(futureDateTime(108))
+    await editDialog.getByLabel('Add Option').press('Enter')
+    await setDateTime(page, 'Option 3', futureDateTime(120))
     await editDialog.getByRole('button', { name: 'Save Changes' }).click()
 
     await expect(editDialog).toBeHidden()
@@ -157,19 +167,23 @@ test('admin cannot create a poll with an option before the poll end', async ({ p
     await createUserAndOpenEvents(page, suffix)
 
     await page.getByRole('button', { name: 'Create Event', exact: true }).click()
-    const dialog = page.getByRole('dialog')
+    const dialog = page.getByRole('dialog', { name: 'Create Event' })
     await dialog.getByLabel('Event Name').fill('E2E Invalid Date Poll')
     await dialog.getByLabel('Create Date Poll').check()
 
-    const dateInputs = dialog.locator('input[type="datetime-local"]')
-    await dateInputs.nth(0).fill(futureDateTime(12))
-    await dateInputs.nth(1).fill(futureDateTime(48))
-    await dialog.getByLabel('Poll Ends At').fill(futureDateTime(24))
+    const pollEndsAt = futureDateTime(48)
+    await setDateTime(page, 'Poll Ends At', pollEndsAt)
+    await page.getByRole('button', { name: 'Option 1', exact: true }).click()
+    const picker = page.locator('[data-slot="popover-content"]')
+    const beforePollEnd = futureDateTime(24)
+    const weekday = beforePollEnd.toLocaleDateString('en-US', { weekday: 'long' })
+    const month = beforePollEnd.toLocaleDateString('en-US', { month: 'long' })
+    const disabledDay = `${weekday}, ${month} ${beforePollEnd.getDate()}${ordinal(beforePollEnd.getDate())}, ${beforePollEnd.getFullYear()}`
+    await expect(picker.getByRole('button', { name: disabledDay, exact: true })).toBeDisabled()
+    await picker.getByRole('button', { name: 'Save', exact: true }).click()
 
-    await expect(dialog.getByText('Poll options must be after the poll end date.')).toBeVisible()
-    await expect(dialog.getByRole('button', { name: 'Create Event', exact: true })).toBeDisabled()
-
-    await dateInputs.nth(0).fill(futureDateTime(36))
+    await setDateTime(page, 'Option 1', futureDateTime(72))
+    await setDateTime(page, 'Option 2', futureDateTime(96))
     await expect(dialog.getByText('Poll options must be after the poll end date.')).toBeHidden()
     await expect(dialog.getByRole('button', { name: 'Create Event', exact: true })).toBeEnabled()
 })
@@ -179,16 +193,15 @@ test('admin can add a third date poll option', async ({ page }) => {
     await createUserAndOpenEvents(page, suffix)
 
     await page.getByRole('button', { name: 'Create Event', exact: true }).click()
-    const dialog = page.getByRole('dialog')
+    const dialog = page.getByRole('dialog', { name: 'Create Event' })
     await dialog.getByLabel('Event Name').fill('E2E Three Option Poll')
     await dialog.getByLabel('Create Date Poll').check()
     await dialog.getByLabel('Add Option').click()
 
-    const dateInputs = dialog.locator('input[type="datetime-local"]')
-    await dateInputs.nth(0).fill(futureDateTime(48))
-    await dateInputs.nth(1).fill(futureDateTime(72))
-    await dateInputs.nth(2).fill(futureDateTime(96))
-    await dialog.getByLabel('Poll Ends At').fill(futureDateTime(24))
+    await setDateTime(page, 'Poll Ends At', futureDateTime(24))
+    await setDateTime(page, 'Option 1', futureDateTime(48))
+    await setDateTime(page, 'Option 2', futureDateTime(72))
+    await setDateTime(page, 'Option 3', futureDateTime(96))
     await dialog.getByRole('button', {name: 'Create Event', exact: true}).click()
 
     await expect(dialog).toBeHidden()
@@ -200,9 +213,9 @@ test('admin can delete an event', async ({page}) => {
     await createUserAndOpenEvents(page, suffix)
 
     await page.getByRole('button', {name: 'Create Event', exact: true}).click()
-    const dialog = page.getByRole('dialog')
+    const dialog = page.getByRole('dialog', { name: 'Create Event' })
     await dialog.getByLabel('Event Name').fill('E2E Deletable Event')
-    await dialog.getByLabel('Meeting Date').fill(futureDateTime(24))
+    await setDateTime(page, 'Meeting Date', futureDateTime(24))
     await dialog.getByRole('button', {name: 'Create Event', exact: true}).click()
 
     await expect(dialog).toBeHidden()
@@ -222,9 +235,9 @@ test('admin can cancel event deletion', async ({page}) => {
     await createUserAndOpenEvents(page, suffix)
 
     await page.getByRole('button', {name: 'Create Event', exact: true}).click()
-    const dialog = page.getByRole('dialog')
+    const dialog = page.getByRole('dialog', { name: 'Create Event' })
     await dialog.getByLabel('Event Name').fill('E2E Cancel Deletion Event')
-    await dialog.getByLabel('Meeting Date').fill(futureDateTime(24))
+    await setDateTime(page, 'Meeting Date', futureDateTime(24))
     await dialog.getByRole('button', {name: 'Create Event', exact: true}).click()
 
     await expect(dialog).toBeHidden()
