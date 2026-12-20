@@ -76,7 +76,9 @@ describe('EventList', () => {
         render(<EventList bookclubId="club-1" isAdmin/>)
 
         expect(await screen.findByText('Book night')).toBeInTheDocument()
-        await user.click(screen.getByRole('button', {name: 'Create Event'}))
+        const createButton = screen.getByRole('button', {name: 'Create Event'})
+        expect(createButton.parentElement).toHaveClass('flex', 'w-full', 'justify-end')
+        await user.click(createButton)
 
         expect(screen.getByRole('dialog')).toBeInTheDocument()
         expect(screen.getByText('Create a new event for the book club.')).toBeInTheDocument()

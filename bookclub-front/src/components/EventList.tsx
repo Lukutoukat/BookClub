@@ -92,7 +92,7 @@ const EventList = ({ bookclubId, isAdmin, onVoteSaved }: EventListProps) => {
     return (
         <div className="space-y-4">
             {isAdmin && (
-                <div className="flex justify-end">
+                <div className="flex w-full justify-end">
                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                         <DialogTrigger asChild>
                             <Button> {t('club.events.create.title')}</Button>

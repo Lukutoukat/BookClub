@@ -241,11 +241,16 @@ const CreateEvent = ({ bookclubId, onCreated }: CreateEventProps) => {
                     </div>
                 </div>
             )}
-            <Button onClick={handleCreate} 
+            <div className="flex justify-end">
+                <Button
+                    type="button"
+                    onClick={handleCreate}
                     disabled={!title.trim() ||
-                    (isPoll ? !isPollEndValid || !arePollOptionsValid : !isMeetingDateValid)}>
-                {t('club.events.create.title')}
-            </Button>
+                        (isPoll ? !isPollEndValid || !arePollOptionsValid : !isMeetingDateValid)}
+                >
+                    {t('club.events.create.title')}
+                </Button>
+            </div>
         </div>
     )
 }

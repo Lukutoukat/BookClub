@@ -57,6 +57,21 @@ describe('EditEvent', () => {
         vi.clearAllMocks()
     })
 
+    it('matches the creation form placeholders and poll field order', async () => {
+        const user = userEvent.setup()
+
+        render(<EditEvent event={pollEvent} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+
+        expect(screen.getByRole('textbox', {name: 'Event Name'}))
+            .toHaveAttribute('placeholder', 'E.g. November Reading Circle')
+        expect(screen.getByRole('textbox', {name: 'Event Description'}))
+            .toHaveAttribute('placeholder', 'Event Description...')
+        expect(
+            screen.getByText('Poll Ends At').compareDocumentPosition(screen.getByText('Option 1'))
+        ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    })
+
     it('submits updated event details and notifies its parent', async () => {
         vi.mocked(eventService.update).mockResolvedValue(meetingEvent)
         const onUpdated = vi.fn()
@@ -110,6 +125,34 @@ describe('EditEvent', () => {
                 meetingDate: meetingDate.toISOString()
             })
         })
+    })
+
+    it('disables past dates for meetings and polls, and dates before the poll end', async () => {
+        const user = userEvent.setup()
+        const undatedMeeting: Event = {...meetingEvent, meetingDate: null}
+
+        const {unmount} = render(<EditEvent event={undatedMeeting} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        await user.click(screen.getByRole('button', {name: 'Meeting Date'}))
+        expect(screen.getByRole('button', {name: dateButtonName(dateAtOffset(-1))})).toBeDisabled()
+        unmount()
+
+        const restrictedPoll: Event = {
+            ...pollEvent,
+            poll: {
+                ...pollEvent.poll!,
+                endsAt: dateAtOffset(2).toISOString(),
+                options: [
+                    {...pollEvent.poll!.options[0], date: dateAtOffset(3).toISOString()},
+                    {...pollEvent.poll!.options[1], date: dateAtOffset(4).toISOString()}
+                ]
+            }
+        }
+        render(<EditEvent event={restrictedPoll} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        await user.click(screen.getByRole('button', {name: 'Option 1'}))
+        expect(screen.getByRole('button', {name: dateButtonName(dateAtOffset(-1))})).toBeDisabled()
+        expect(screen.getByRole('button', {name: dateButtonName(dateAtOffset(1))})).toBeDisabled()
     })
 
     it('submits the editable poll end date and options', async () => {
@@ -237,12 +280,9 @@ describe('EditEvent', () => {
         render(<EditEvent event={editablePoll} onUpdated={vi.fn()}/>)
         await user.click(screen.getByRole('button', {name: 'Edit'}))
         const yesterday = dateAtOffset(-1)
-        await selectDate(user, 'Poll Ends At', yesterday)
-        await user.click(screen.getByRole('combobox', {name: 'Hours'}))
-        await user.click(screen.getByRole('option', {name: '00'}))
+        await user.click(screen.getByRole('button', {name: 'Poll Ends At'}))
 
-        expect(screen.getByText('Poll end date must be in the future.')).toBeInTheDocument()
-        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
+        expect(screen.getByRole('button', {name: dateButtonName(yesterday)})).toBeDisabled()
         expect(eventService.update).not.toHaveBeenCalled()
     })
 
