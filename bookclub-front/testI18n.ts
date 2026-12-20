@@ -14,9 +14,21 @@ import svMessages from '@/locales/sv/messages.json'
 import svPages from '@/locales/sv/pages.json'
 
 const resources = {
-  en: { common: enCommon, messages: enMessages, pages: enPages },
-  fi: { common: fiCommon, messages: fiMessages, pages: fiPages },
-  sv: { common: svCommon, messages: svMessages, pages: svPages },
+	en: {
+		common: enCommon,
+		messages: enMessages,
+		pages: enPages
+	},
+	fi: {
+		common: fiCommon,
+		messages: fiMessages,
+		pages: fiPages
+	},
+	sv: {
+		common: svCommon,
+		messages: svMessages,
+		pages: svPages
+	}
 }
 
 void i18n
@@ -25,9 +37,8 @@ void i18n
 		resources,
 		fallbackLng: 'en',
 		lng: 'en',
-		ns: ["common", "messages", "pages"],
+		ns: ['common', 'messages', 'pages'],
 		debug: true
-	}
-)
+	})
 
 export default i18n

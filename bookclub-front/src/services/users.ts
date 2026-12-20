@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { getAuthConfig } from './auth'
+import { getAuthConfig, getToken, setToken } from './auth'
 const baseUrl = '/api/users'
 
 export type CreateUser = {
@@ -10,9 +10,22 @@ export type CreateUser = {
 
 export type CreateUserResponse = { id: string }
 
+export type PasswordChangeRequest = {
+	currentPassword: string
+	newPassword: string
+}
+
 const create = async (newUser: CreateUser) => {
 	const response = await axios.post<CreateUserResponse>(baseUrl, newUser)
 	return response.data
+}
+
+const changePassword = async (passwordChange: PasswordChangeRequest): Promise<void> => {
+	const token = getToken()
+	const response = await axios.patch<{ token: string }>(`${baseUrl}/password`, passwordChange, getAuthConfig())
+	if (getToken() === token) {
+		setToken(response.data.token)
+	}
 }
 
 /**
@@ -25,5 +38,6 @@ const requestDeletion = async (): Promise<boolean> => {
 
 export default {
 	create,
+	changePassword,
 	requestDeletion
 }
