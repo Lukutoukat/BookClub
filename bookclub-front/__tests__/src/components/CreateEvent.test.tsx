@@ -186,6 +186,55 @@ describe('CreateEvent', () => {
         expect(screen.getByRole('button', {name: 'Create Event'})).toBeDisabled()
     })
 
+    it('rejects a meeting date that expires before submission', async () => {
+        const user = userEvent.setup()
+        const meetingDate = dateAtOffset(2)
+        const onCreated = vi.fn()
+        render(<CreateEvent bookclubId="club-1" onCreated={onCreated}/>)
+
+        fireEvent.change(screen.getByLabelText('Event Name'), {target: {value: 'Book night'}})
+        await selectDate(user, 'Meeting Date', meetingDate)
+        const createButton = screen.getByRole('button', {name: 'Create Event'})
+        expect(createButton).toBeEnabled()
+
+        const now = vi.spyOn(Date, 'now').mockReturnValue(meetingDate.getTime())
+        try {
+            fireEvent.click(createButton)
+            expect(eventService.create).not.toHaveBeenCalled()
+            expect(onCreated).not.toHaveBeenCalled()
+            expect(screen.getAllByText('Meeting date must be in the future.')).toHaveLength(2)
+            expect(screen.getByLabelText('Event Name')).toHaveValue('Book night')
+        } finally {
+            now.mockRestore()
+        }
+    })
+
+    it('rejects a poll whose deadline expires before submission', async () => {
+        const user = userEvent.setup()
+        const pollEnd = dateAtOffset(2)
+        const onCreated = vi.fn()
+        render(<CreateEvent bookclubId="club-1" onCreated={onCreated}/>)
+
+        fireEvent.change(screen.getByLabelText('Event Name'), {target: {value: 'Poll night'}})
+        fireEvent.click(screen.getByLabelText('Create Date Poll'))
+        await selectDate(user, 'Poll Ends At', pollEnd)
+        await selectDate(user, 'Option 1', dateAtOffset(3))
+        await selectDate(user, 'Option 2', dateAtOffset(4))
+        const createButton = screen.getByRole('button', {name: 'Create Event'})
+        expect(createButton).toBeEnabled()
+
+        const now = vi.spyOn(Date, 'now').mockReturnValue(pollEnd.getTime())
+        try {
+            fireEvent.click(createButton)
+            expect(eventService.create).not.toHaveBeenCalled()
+            expect(onCreated).not.toHaveBeenCalled()
+            expect(screen.getAllByText('Poll end date must be in the future.')).toHaveLength(2)
+            expect(screen.getByLabelText('Event Name')).toHaveValue('Poll night')
+        } finally {
+            now.mockRestore()
+        }
+    })
+
     it('disables past meeting dates and warns when the selected meeting time is past', async () => {
         const user = userEvent.setup()
         const today = new Date()

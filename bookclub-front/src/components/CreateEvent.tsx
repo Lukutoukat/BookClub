@@ -43,6 +43,15 @@ const CreateEvent = ({ bookclubId, onCreated }: CreateEventProps) => {
         )
 
     const handleCreate = async () => {
+        if (isPoll && !(new Date(pollEndsAt).getTime() > Date.now())) {
+            showError(t('club.events.create.pollEndInPast'))
+            return
+        }
+        if (!isPoll && !(new Date(meetingDate).getTime() > Date.now())) {
+            showError(t('club.events.create.meetingDateInPast'))
+            return
+        }
+
         try {
             if (isPoll) {
                 await eventService.create({
