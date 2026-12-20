@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { AxiosError } from 'axios'
-import { Check, X } from 'lucide-react'
 import userService, { type CreateUser } from '@/services/users'
 
 import { Button } from '@/components/ui/button'
@@ -9,24 +8,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Field, FieldLabel, FieldContent } from '@/components/ui/field'
 import { useLogin } from '@/hooks/useLogin'
 import { useTranslation } from 'react-i18next'
+import PasswordStatusIcon from '@/components/PasswordStatusIcon'
+import { isValidPassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/passwordPolicy'
 
 const emptyUser: CreateUser = {
 	email: '',
 	name: '',
 	password: ''
 }
-
-const passwordLength = 10
-const passwordMaxBytes = 72
-
-const isValidPassword = (password: string) => {
-	const byteLength = new TextEncoder().encode(password).length
-	return password.length >= passwordLength && byteLength <= passwordMaxBytes
-}
-
-const PasswordStatusIcon = ({ valid }: { valid: boolean }) => valid
-	? <Check aria-hidden="true" className="size-4 text-foreground" />
-	: <X aria-hidden="true" className="size-4 text-dangerous" />
 
 const RegistrationForm = () => {
 	const { t, i18n } = useTranslation('pages')
@@ -49,14 +38,6 @@ const RegistrationForm = () => {
 			...currentUser,
 			[name]: value
 		}))
-	}
-
-	const getValidationError = (): string | null => {
-		if (!isValidPassword(newUser.password)) return t('user.passwordHint')
-		if (newUser.password !== confirmPassword) {
-			return t('error.validation.passwordMismatch', { ns: 'messages' })
-		}
-		return null
 	}
 
 	const getApiErrorMessage = (error: unknown): string => {
@@ -82,10 +63,7 @@ const RegistrationForm = () => {
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {
 		event.preventDefault()
-
-		const validationError = getValidationError()
-		if (validationError) {
-			setMessage(validationError)
+		if (!isValidPassword(newUser.password) || !passwordsMatch) {
 			return
 		}
 
@@ -153,25 +131,24 @@ const RegistrationForm = () => {
 
 						<Field>
 							<FieldLabel htmlFor="password">{t('user.password')}</FieldLabel>
-							<FieldContent className="mt-auto">
+							<FieldContent>
 								<Input
 									id="password"
 									type="password"
 									name="password"
-									className="mt-auto"
 									value={newUser.password}
 									onChange={handleChange}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.password', { ns: 'common' })}
 									aria-describedby="password-requirements"
 									title={t('user.passwordHint')}
-									minLength={passwordLength}
-									maxLength={passwordMaxBytes}
+									minLength={PASSWORD_MIN_LENGTH}
+									maxLength={PASSWORD_MAX_LENGTH}
 									required
 								/>
 								<p
 									id="password-requirements"
-									className="flex items-center gap-2 text-sm text-muted-foreground"
+									className="flex min-h-10 items-center gap-2 text-xs text-muted-foreground"
 								>
 									<PasswordStatusIcon valid={isValidPassword(newUser.password)} />
 									{t('user.passwordHint')}
@@ -181,25 +158,24 @@ const RegistrationForm = () => {
 
 						<Field>
 							<FieldLabel htmlFor="confirmPassword">{t('user.confirmPassword')}</FieldLabel>
-							<FieldContent className="mt-auto">
+							<FieldContent>
 								<Input
 									id="confirmPassword"
 									type="password"
 									name="confirmPassword"
-									className="mt-auto"
 									value={confirmPassword}
 									onChange={handleChange}
 									autoComplete="new-password"
 									placeholder={t('placeholder.account.confirmPassword', { ns: 'common' })}
 									aria-describedby="password-match-status"
 									aria-invalid={confirmPassword.length > 0 && !passwordsMatch}
-									maxLength={passwordMaxBytes}
+									maxLength={PASSWORD_MAX_LENGTH}
 									required
 								/>
 								<p
 									id="password-match-status"
 									aria-live="polite"
-									className="flex items-center gap-2 text-sm text-muted-foreground"
+									className="flex min-h-10 items-center gap-2 text-xs text-muted-foreground"
 								>
 									<PasswordStatusIcon valid={passwordsMatch} />
 									{confirmPassword.length === 0
