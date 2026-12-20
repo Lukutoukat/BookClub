@@ -25,6 +25,7 @@
                 "autoLoginFailed": "Ditt konto skapades, men den automatiska inloggningen misslyckades. Logga in från inloggningssidan.",
                 "invalid_email": "Ogiltig e-postadress",
                 "password_too_short": "Lösenordet är för kort (10 tecken krävs).",
+                "password_too_long": "Lösenordet får vara högst 72 byte långt.",
                 "existing_user": "En användare med denna e-postadress eller detta namn finns redan."
             },
             "registrationFailed": "Registreringen misslyckades.",

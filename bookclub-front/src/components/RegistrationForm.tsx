@@ -36,7 +36,7 @@ const RegistrationForm = () => {
 	}
 
 	const isValidPassword = (password: string) => {
-		return password.length >= 10
+		return password.length >= 10 && new TextEncoder().encode(password).length <= 72
 	}
 
 	const addUser = async (event: React.SyntheticEvent<HTMLFormElement>) => {

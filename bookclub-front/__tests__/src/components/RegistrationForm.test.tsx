@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@/utils/test-utils'
+import { fireEvent, render, screen, waitFor } from '@/utils/test-utils'
 import user from '@testing-library/user-event'
 import RegistrationForm from '@/components/RegistrationForm'
 import userService from '@/services/users'
@@ -173,6 +173,19 @@ describe('RegistrationForm', () => {
 
 			// The alert is shown by the browser, but we can check that the service wasn't called
 			expect(vi.mocked(userService.create)).not.toHaveBeenCalled()
+		})
+
+		test('does not submit a password exceeding the backend byte limit', () => {
+			render(<RegistrationForm />)
+
+			fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'test@example.com' } })
+			fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'testuser' } })
+			fireEvent.change(screen.getByLabelText('Password'), { target: { value: '€'.repeat(25) } })
+			fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: '€'.repeat(25) } })
+			fireEvent.submit(screen.getByLabelText('Confirm password').closest('form')!)
+
+			expect(screen.getByText('Password must be 10–72 characters long.')).toBeInTheDocument()
+			expect(userService.create).not.toHaveBeenCalled()
 		})
 
 		test('shows error message from failed API call', async () => {
