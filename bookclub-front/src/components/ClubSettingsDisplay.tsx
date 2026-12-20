@@ -26,25 +26,30 @@ export const ClubSettingsDisplay = ({ bookclubId }: Props) => {
 	useEffect(() => {
 		let active = true
 		bookclubService.get(bookclubId)
-if (active) setProposalLimit(club?.proposalLimit == null ? '' : String(club.proposalLimit))
-			})
-			.catch((error) => showError(getErrorMessage(error)))
-		return () => { active = false }
+		.then((club) => {
+			if (active) {
+				setProposalLimit(club?.proposalLimit == null ? '' : String(club.proposalLimit))
+			}
+		})
+		.catch((error) => showError(getErrorMessage(error)))
+	return () => {
+		active = false
+	}
 	}, [bookclubId, showError])
 
 	const handleLimitSave = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
 		const limit = proposalLimit.trim() === '' ? null : Number(proposalLimit)
 		if (limit !== null && (!Number.isSafeInteger(limit) || limit < 1)) {
-			showError(t('proposalLimit.validation', { ns: 'proposalLimit' }))
+			showError(t('proposalLimit.validation'))
 			return
 		}
 		setSavingLimit(true)
 		try {
 			await bookclubService.updateProposalLimit(bookclubId, limit)
-			showSuccess(t('proposalLimit.saved', { ns: 'proposalLimit' }))
+			showSuccess(t('proposalLimit.saved'))
 		} catch (error) {
-			showError(getErrorMessage(error, t('proposalLimit.saveError', { ns: 'proposalLimit' })))
+			showError(getErrorMessage(error, t('proposalLimit.saveError')))
 		} finally {
 			setSavingLimit(false)
 		}
@@ -81,29 +86,29 @@ if (active) setProposalLimit(club?.proposalLimit == null ? '' : String(club.prop
 					<BookclubMemberList bookclubId={bookclubId} canManageMembers={true} className="member-list" />
 				</CardContent>
 				<SectionHeader
-					title={t('proposalLimit.title', { ns: 'proposalLimit' })}
-					description={t('proposalLimit.description', { ns: 'proposalLimit' })}
+					title={t('proposalLimit.title')}
+					description={t('proposalLimit.description')}
 				/>
 				<CardContent>
 					<form onSubmit={handleLimitSave} className="flex flex-col gap-3 sm:flex-row sm:items-end">
 						<div className="flex-1">
 							<label htmlFor="proposal-limit" className="mb-2 block text-sm font-medium">
-								{t('proposalLimit.fieldLabel', { ns: 'proposalLimit' })}
+								{t('proposalLimit.fieldLabel')}
 							</label>
 							<Input
 								id="proposal-limit"
-								aria-label={t('proposalLimit.fieldLabel', { ns: 'proposalLimit' })}
+								aria-label={t('proposalLimit.fieldLabel')}
 								type="number"
 								min={1}
 								step={1}
 								value={proposalLimit}
 								onChange={(event) => setProposalLimit(event.target.value)}
-								placeholder={t('proposalLimit.noLimit', { ns: 'proposalLimit' })}
+								placeholder={t('proposalLimit.noLimit')}
 							/>
 						</div>
 						<Button type="submit" disabled={savingLimit}>
 							{savingLimit
-								? t('proposalLimit.saving', { ns: 'proposalLimit' })
+								? t('proposalLimit.saving')
 								: t('actions.update', { ns: 'common' })}
 						</Button>
 					</form>

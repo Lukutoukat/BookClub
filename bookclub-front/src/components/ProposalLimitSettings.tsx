@@ -13,7 +13,7 @@ type Props = {
 }
 
 const ProposalLimitSettings = ({ bookclubId }: Props) => {
-	const { t } = useTranslation()
+	const { t } = useTranslation('pages')
 	const { showError, showSuccess } = useNotification()
 	const [proposalLimit, setProposalLimit] = useState('')
 	const [saving, setSaving] = useState(false)
@@ -44,7 +44,7 @@ if (active) {
 		const limit = proposalLimit.trim() === '' ? null : Number(proposalLimit)
 
 		if (limit !== null && (!Number.isSafeInteger(limit) || limit < 1)) {
-			showError(t('proposalLimit.validation', { ns: 'proposalLimit' }))
+			showError(t('proposalLimit.validation'))
 			return
 		}
 
@@ -52,12 +52,12 @@ if (active) {
 
 		try {
 			await bookclubService.updateProposalLimit(bookclubId, limit)
-			showSuccess(t('proposalLimit.saved', { ns: 'proposalLimit' }))
+			showSuccess(t('proposalLimit.saved'))
 		} catch (error) {
 			showError(
 				getErrorMessage(
 					error,
-					t('proposalLimit.saveError', { ns: 'proposalLimit' })
+					t('proposalLimit.saveError')
 				)
 			)
 		} finally {
@@ -67,8 +67,8 @@ if (active) {
 	return (
 		<>
 			<SectionHeader
-				title={t('proposalLimit.title', { ns: 'proposalLimit' })}
-				description={t('proposalLimit.description', { ns: 'proposalLimit' })}
+				title={t('proposalLimit.title')}
+				description={t('proposalLimit.description')}
 			/>
 
 			<CardContent>
@@ -81,24 +81,24 @@ if (active) {
 							htmlFor="proposal-limit"
 							className="mb-2 block text-sm font-medium"
 						>
-							{t('proposalLimit.fieldLabel', { ns: 'proposalLimit' })}
+							{t('proposalLimit.fieldLabel')}
 						</label>
 
 						<Input
 							id="proposal-limit"
-							aria-label={t('proposalLimit.fieldLabel', { ns: 'proposalLimit' })}
+							aria-label={t('proposalLimit.fieldLabel')}
 							type="number"
 							min={1}
 							step={1}
 							value={proposalLimit}
 							onChange={(event) => setProposalLimit(event.target.value)}
-							placeholder={t('proposalLimit.noLimit', { ns: 'proposalLimit' })}
+							placeholder={t('proposalLimit.noLimit')}
 						/>
 					</div>
 
 					<Button type="submit" disabled={saving}>
 						{saving
-							? t('proposalLimit.saving', { ns: 'proposalLimit' })
+							? t('proposalLimit.saving')
 							: t('actions.update', { ns: 'common' })}
 					</Button>
 				</form>
@@ -108,4 +108,3 @@ if (active) {
 }
 
 export default ProposalLimitSettings
-
