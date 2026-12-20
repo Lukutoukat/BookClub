@@ -1,6 +1,7 @@
 import express, { type Request, type Response } from 'express'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
+import { authLimiter } from '../middleware/rateLimiter.ts'
 import {
   changePassword, isExistingUser, registerUser,
   type PasswordChangeRequest,
@@ -29,6 +30,7 @@ userRouter.post('/',
 userRouter.patch(
   '/password',
   userExtractor,
+  authLimiter,
   validateBody(passwordChangeRequestSchema),
   async (req: Request<unknown, unknown, PasswordChangeRequest>, res: Response) => {
     if (!req.user) {
