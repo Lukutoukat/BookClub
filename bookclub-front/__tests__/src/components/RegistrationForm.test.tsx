@@ -51,6 +51,37 @@ describe('RegistrationForm', () => {
 			expect(			screen.getByText('Username must be at least 1 character long.')).toBeInTheDocument()
 		})
 
+		test('keeps password fields anchored while showing live validation feedback', async () => {
+			const userInstance = user.setup()
+			render(<RegistrationForm />)
+
+			const passwordInput = screen.getByLabelText('Password')
+			const confirmPasswordInput = screen.getByLabelText('Confirm password')
+			expect(passwordInput).not.toHaveClass('mt-auto')
+			expect(confirmPasswordInput).not.toHaveClass('mt-auto')
+			expect(screen.getByText('Password must be at least 10 characters and no more than 72 bytes.')
+				.closest('p')).toHaveClass('min-h-10', 'text-xs')
+			expect(screen.getByText('Re-enter your new password to confirm it.')
+				.closest('p')).toHaveClass('min-h-10', 'text-xs')
+			expect(screen.getByText('Password must be at least 10 characters and no more than 72 bytes.')
+				.closest('p')?.querySelector('svg')).toHaveClass('size-5', 'shrink-0')
+			expect(screen.getByText('Re-enter your new password to confirm it.')
+				.closest('p')?.querySelector('svg')).toHaveClass('size-5', 'shrink-0')
+
+			await userInstance.type(passwordInput, 'TestPass123')
+			await userInstance.type(confirmPasswordInput, 'DifferentPass123')
+
+			expect(screen.getByText('Password must be at least 10 characters and no more than 72 bytes.')
+				.closest('p')?.querySelector('svg')).toHaveClass('text-foreground')
+			expect(screen.getByText('Passwords do not match.')
+				.closest('p')?.querySelector('svg')).toHaveClass('text-dangerous')
+
+			await userInstance.clear(confirmPasswordInput)
+			await userInstance.type(confirmPasswordInput, 'TestPass123')
+			expect(screen.getByText('Passwords match.')
+				.closest('p')?.querySelector('svg')).toHaveClass('text-foreground')
+		})
+
 		test('renders form with empty initial values', () => {
 			render(<RegistrationForm />)
 			const emailInput = screen.getByLabelText('Email address') as HTMLInputElement
@@ -92,7 +123,7 @@ describe('RegistrationForm', () => {
 			render(<RegistrationForm/>)
 			const passwordInput = screen.getByLabelText('Password') as HTMLInputElement
 
-			expect(passwordInput.title).toContain('10–72 characters')
+			expect(passwordInput.title).toContain('at least 10 characters and no more than 72 bytes')
 			expect(passwordInput).toHaveAttribute('maxLength', '72')
 			expect(screen.getByLabelText('Confirm password')).toHaveAttribute('maxLength', '72')
 		})
@@ -142,7 +173,7 @@ describe('RegistrationForm', () => {
 			expect(mockLogin).toHaveBeenCalledWith('testuser', 'TestPass123')
 		})
 
-		test('shows error when passwords do not match', async () => {
+		test('does not submit when passwords do not match', async () => {
 			vi.mocked(userService.create).mockResolvedValue({} as any)
 
 			const userInstance = user.setup()
@@ -155,9 +186,7 @@ describe('RegistrationForm', () => {
 
 			await userInstance.click(screen.getByRole('button', { name: 'Create a new account' }))
 
-			await waitFor(() => {
-				expect(screen.getByText('Passwords do not match!')).toBeDefined()
-			})
+			expect(userService.create).not.toHaveBeenCalled()
 		})
 
 		test('does not submit a password shorter than the backend minimum', async () => {
@@ -184,7 +213,9 @@ describe('RegistrationForm', () => {
 			fireEvent.change(screen.getByLabelText('Confirm password'), { target: { value: '€'.repeat(25) } })
 			fireEvent.submit(screen.getByLabelText('Confirm password').closest('form')!)
 
-			expect(screen.getByText('Password must be 10–72 characters long.')).toBeInTheDocument()
+			expect(screen.getByText('Password must be at least 10 characters and no more than 72 bytes.')
+				.closest('p')?.querySelector('svg')).toHaveClass('text-dangerous')
+			expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 			expect(userService.create).not.toHaveBeenCalled()
 		})
 

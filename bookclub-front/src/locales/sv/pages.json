@@ -21,7 +21,7 @@
         "registerDescription": "Skapa ett konto och påbörja din läsresa tillsammans med vänner.",
         "registerButton": "Skapa ett nytt konto",
         "registerHint": "Kontrollera uppgifterna en extra gång innan du skapar kontot.",
-        "passwordHint": "Lösenordet måste vara 10–72 tecken långt.",
+        "passwordHint": "Lösenordet måste vara minst 10 tecken långt och högst 72 byte.",
         "loginTitle": "Inloggning",
         "loginDescription": "Logga in på ditt bokklubbskonto."
     },
@@ -130,7 +130,7 @@
             "currentPassword": "Nuvarande lösenord",
             "newPassword": "Nytt lösenord",
             "confirmNewPassword": "Bekräfta nytt lösenord",
-            "passwordRequirement": "Det nya lösenordet måste vara 10–72 tecken långt.",
+            "passwordRequirement": "Det nya lösenordet måste vara minst 10 tecken långt och högst 72 byte.",
             "passwordMustDiffer": "Det nya lösenordet måste skilja sig från ditt nuvarande lösenord.",
             "passwordMatchPending": "Ange det nya lösenordet igen för att bekräfta det.",
             "passwordsMatch": "Lösenorden matchar.",

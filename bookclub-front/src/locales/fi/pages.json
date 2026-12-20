@@ -21,7 +21,7 @@
         "registerDescription": "Luo tili ja aloita lukumatka ystäviesi kanssa.",
         "registerButton": "Luo uusi tili",
         "registerHint": "Tarkista tiedot vielä kerran ennen tilin luomista.",
-        "passwordHint": "Salasanan pituuden on oltava 10–72 merkkiä.",
+        "passwordHint": "Salasanan on oltava vähintään 10 merkkiä pitkä eikä se saa ylittää 72 tavua.",
         "loginTitle": "Kirjaudu sisään",
         "loginDescription": "Kirjaudu sisään tilillesi jotta voit olla osa kirjakerhoja."
     },
@@ -130,7 +130,7 @@
             "currentPassword": "Nykyinen salasana",
             "newPassword": "Uusi salasana",
             "confirmNewPassword": "Vahvista uusi salasana",
-            "passwordRequirement": "Uuden salasanan pituuden on oltava 10–72 merkkiä.",
+            "passwordRequirement": "Uuden salasanan on oltava vähintään 10 merkkiä pitkä eikä se saa ylittää 72 tavua.",
             "passwordMustDiffer": "Uuden salasanan on oltava eri kuin nykyinen salasanasi.",
             "passwordMatchPending": "Vahvista uusi salasana kirjoittamalla se uudelleen.",
             "passwordsMatch": "Salasanat täsmäävät.",

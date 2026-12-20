@@ -34,13 +34,22 @@ test('newly registered user is automatically signed in', async ({ page }) => {
 
 test('rejects registration when passwords do not match', async ({ page }) => {
     const username = `registration_mismatch_${randomUUID()}`
+    let registrationRequests = 0
+
+    page.on('request', (request) => {
+        if (request.url().endsWith('/api/users') && request.method() === 'POST') {
+            registrationRequests += 1
+        }
+    })
 
     await page.goto('/registration')
     await fillRegistrationForm(page, username, 'E2ePassword123', 'DifferentPassword123')
     await page.getByRole('button', { name: 'Create a new account' }).click()
 
-    await expect(page.getByText('Passwords do not match!')).toBeVisible()
+    await expect(page.getByText('Passwords do not match.')).toBeVisible()
+    await expect(page.getByLabel('Confirm password')).toHaveAttribute('aria-invalid', 'true')
     await expect(page).toHaveURL(/\/registration$/)
+    expect(registrationRequests).toBe(0)
 })
 
 test('requires a password of at least 10 characters', async ({ page }) => {

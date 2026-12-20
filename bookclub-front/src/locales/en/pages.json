@@ -21,7 +21,7 @@
         "registerDescription": "Create an account and begin your reading journey with friends.",
         "registerButton": "Create a new account",
         "registerHint": "Double-check the details before creating the account.",
-        "passwordHint": "Password must be 10–72 characters long.",
+        "passwordHint": "Password must be at least 10 characters and no more than 72 bytes.",
         "loginTitle": "Login",
         "loginDescription": "Log in to your book club account."
     },
@@ -130,7 +130,7 @@
             "currentPassword": "Current password",
             "newPassword": "New password",
             "confirmNewPassword": "Confirm new password",
-            "passwordRequirement": "New password must be 10–72 characters long.",
+            "passwordRequirement": "New password must be at least 10 characters and no more than 72 bytes.",
             "passwordMustDiffer": "New password must be different from your current password.",
             "passwordMatchPending": "Re-enter your new password to confirm it.",
             "passwordsMatch": "Passwords match.",

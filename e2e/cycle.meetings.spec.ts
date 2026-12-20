@@ -90,7 +90,6 @@ test('admin can edit a meeting event and the changes persist after reload', asyn
     await expect(page.getByTitle('E2E Editable Meeting')).toHaveCount(0)
 
     await page.reload()
-    await page.getByRole('tab', { name: 'Events' }).click()
     await expect(page.getByTitle('E2E Updated Meeting')).toBeVisible()
     await expect(page.getByText('Updated meeting description.')).toBeVisible()
 })
@@ -147,7 +146,6 @@ test('admin can edit an active date poll and add an option', async ({ page }) =>
     await expect(page.getByText('Ends At')).toBeVisible()
 
     await page.reload()
-    await page.getByRole('tab', { name: 'Events' }).click()
     await expect(page.getByTitle('E2E Updated Date Poll')).toBeVisible()
     await expect(page.getByText('Ends At')).toBeVisible()
 })
@@ -237,8 +235,6 @@ test('admin can cancel event deletion', async ({page}) => {
 
     await expect(confirm).toBeHidden()
     await expect(page.getByTitle('E2E Cancel Deletion Event')).toBeVisible()
-
     await page.reload()
-    await page.getByRole('tab', {name: 'Events'}).click()
     await expect(page.getByTitle('E2E Cancel Deletion Event')).toBeVisible()
 })

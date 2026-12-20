@@ -76,7 +76,7 @@ describe('AccountSettings', () => {
 			render(<AccountSettings handleLogOut={vi.fn()} />)
 			await user.click(screen.getByRole('button', { name: 'Change password' }))
 
-			expect(screen.getByText('New password must be 10–72 characters long.')).toBeInTheDocument()
+			expect(screen.getByText('New password must be at least 10 characters and no more than 72 bytes.')).toBeInTheDocument()
 			expect(screen.getByLabelText('New password')).toHaveAttribute('maxLength', '72')
 			expect(screen.getByLabelText('Confirm new password')).toHaveAttribute('maxLength', '72')
 			expect(screen.getByText((_, element) => element?.textContent === 'Re-enter your new password to confirm it.'))
@@ -85,7 +85,7 @@ describe('AccountSettings', () => {
 
 			fireEvent.change(screen.getByLabelText('Current password'), { target: { value: 'CurrentPassword123' } })
 			fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'NewPassword123' } })
-			expect(screen.getByText('New password must be 10–72 characters long.')
+			expect(screen.getByText('New password must be at least 10 characters and no more than 72 bytes.')
 				.closest('p')?.querySelector('svg')).toHaveClass('text-foreground')
 			fireEvent.change(screen.getByLabelText('Confirm new password'), { target: { value: 'NewPassword12' } })
 			expect(screen.getByText((_, element) => element?.textContent === 'Passwords do not match.'))
@@ -149,7 +149,7 @@ describe('AccountSettings', () => {
 
 		it.each([
 			['invalid_current_password', 'Current password is incorrect.'],
-			['password_too_short', 'New password must be 10–72 characters long.'],
+			['password_too_short', 'New password must be at least 10 characters and no more than 72 bytes.'],
 			['same_password', 'New password must be different from your current password.'],
 			['unknown_error', 'Could not change password. Please try again.']
 		])('displays the server error for %s', async (errorCode, message) => {
