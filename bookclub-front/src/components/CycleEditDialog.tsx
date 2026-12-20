@@ -15,15 +15,7 @@ import {
 	AlertDialogTrigger
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { NewCycleSettings, type VotingSystem } from './NewCycleSettings'
 import { RangeCalendarComponent } from './RangeCalendarComponent'
@@ -192,7 +184,7 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 						</DialogDescription>
 					</DialogHeader>
 
-					<div className="space-y-6 py-2">
+					<div className="space-y-4">
 						<NewCycleSettings
 							votingSystem={votingSystem}
 							setVotingSystem={setVotingSystem}
@@ -205,25 +197,25 @@ export const CycleEditDialog = ({ cycle, onUpdated }: Props) => {
 							setDateRange={setDateRange}
 							allowPastDates
 						/>
-					</div>
 
-					<DialogFooter className="gap-2 sm:gap-0">
-						<Button
-							type="button"
-							variant="outline"
-							onClick={() => setOpen(false)}
-							disabled={isSubmitting}
-						>
-							{t('actions.cancel')}
-						</Button>
-						<Button
-							type="button"
-							onClick={handleSaveRequest}
-							disabled={!dateRange?.from || !dateRange.to || isSubmitting}
-						>
-							{t('actions.save')}
-						</Button>
-					</DialogFooter>
+						<div className="flex justify-end gap-2">
+							<Button
+								type="button"
+								variant="outline"
+								onClick={() => setOpen(false)}
+								disabled={isSubmitting}
+							>
+								{t('actions.cancel')}
+							</Button>
+							<Button
+								type="button"
+								onClick={handleSaveRequest}
+								disabled={!dateRange?.from || !dateRange.to || isSubmitting}
+							>
+								{t('actions.save')}
+							</Button>
+						</div>
+					</div>
 
 					<AlertDialog open={confirmVotingSystemChange} onOpenChange={setConfirmVotingSystemChange}>
 						<AlertDialogContent>

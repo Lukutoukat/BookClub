@@ -46,8 +46,12 @@ describe('BookItem', () => {
 		expect(screen.getByText('Author Name')).toBeInTheDocument()
 		expect(screen.getByText('2024')).toBeInTheDocument()
 		expect(screen.getByText('Fiction')).toBeInTheDocument()
-		expect(screen.getByRole('button', { name: /edit/i })).toBeInTheDocument()
-		expect(screen.getByTitle('Delete Book')).toBeInTheDocument()
+		const editButton = screen.getByRole('button', { name: 'Edit' })
+		const deleteButton = screen.getByRole('button', { name: 'Delete' })
+		expect(editButton).toHaveAttribute('data-variant', 'outline')
+		expect(editButton).toHaveAttribute('data-size', 'icon')
+		expect(deleteButton).toHaveAttribute('data-variant', 'destructive')
+		expect(editButton.parentElement).toHaveClass('ml-auto', 'flex', 'gap-2')
 	})
 
 	it('calls onEdit when Edit button is clicked', async () => {
@@ -67,7 +71,7 @@ describe('BookItem', () => {
 			/>
 		)
 
-		await user.click(screen.getByRole('button', { name: /edit/i }))
+		await user.click(screen.getByRole('button', { name: 'Edit' }))
 
 		expect(onEdit).toHaveBeenCalled()
 	})
@@ -117,7 +121,7 @@ describe('BookItem', () => {
 			/>
 		)
 
-		await user.click(screen.getByTitle('Delete Book'))
+		await user.click(screen.getByRole('button', { name: 'Delete' }))
 		await user.click(screen.getByTitle('Continue'))
 
 		expect(onDelete).toHaveBeenCalledWith('1')
