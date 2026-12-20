@@ -1,18 +1,10 @@
-import { useParams } from 'react-router-dom'
-import ClubSettingsDisplay from '@/components/ClubSettingsDisplay'
-import { useTranslation } from 'react-i18next'
+import { Navigate, useParams } from 'react-router-dom'
 
 const ClubSettingsPage = () => {
-	const { t } = useTranslation('messages')
 	const { bookclubId } = useParams<{ bookclubId: string }>()
 
-	if (!bookclubId) return <div>{t('error.validation.bookclubIdMissing')}</div>
-
-	return (
-		<>
-			<ClubSettingsDisplay bookclubId={bookclubId} />
-		</>
-	)
+	if (!bookclubId) return <Navigate to="/home" replace />
+	return <Navigate to={`/club/${bookclubId}?tab=settings`} replace />
 }
 
 export default ClubSettingsPage

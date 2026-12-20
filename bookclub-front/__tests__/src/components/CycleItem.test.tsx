@@ -101,7 +101,9 @@ describe('CycleItem Component', () => {
 
 	it('updates cycle deadlines from the edit popover', async () => {
 		vi.setSystemTime(new Date('2026-06-05T00:00:00.000Z'))
-		const user = userEvent.setup()
+		const user = userEvent.setup({
+			advanceTimers: vi.advanceTimersByTime
+		})
 		vi.mocked(cycleService.update).mockResolvedValue({
 			...mockCycle,
 			proposalEnd: new Date('2026-06-12T00:00:00.000Z')

@@ -97,15 +97,22 @@ const members = [
 ]
 
 describe('BookclubPage', () => {
-    beforeEach(() => {
-        vi.clearAllMocks()
-        mockUseParams.mockReturnValue({bookclubId: BOOKCLUB_ID})
-        vi.mocked(bookclubmembersService.get).mockResolvedValue([])
-        vi.mocked(bookclubmembersService.getByClubId).mockResolvedValue([])
-        vi.mocked(eventService.getNextEvent).mockResolvedValue(null)
-        vi.mocked(eventService.hasUnansweredPoll).mockResolvedValue(false)
-    })
+	beforeEach(() => {
+		vi.clearAllMocks()
 
+		mockUseParams.mockReturnValue({bookclubId: BOOKCLUB_ID})
+
+		vi.mocked(bookclubService.get).mockResolvedValue({
+		    id: BOOKCLUB_ID,
+		    name: 'Test Book Club',
+		    proposalLimit: null
+		} as any)
+
+		vi.mocked(bookclubmembersService.get).mockResolvedValue([])
+		vi.mocked(bookclubmembersService.getByClubId).mockResolvedValue([])
+		vi.mocked(eventService.getNextEvent).mockResolvedValue(null)
+		vi.mocked(eventService.hasUnansweredPoll).mockResolvedValue(false)
+	})
     it('redirects to /home when the bookclub id is missing', () => {
         mockUseParams.mockReturnValue({})
 
@@ -315,14 +322,17 @@ describe('BookclubPage', () => {
 
         expect(screen.getByText('Manage Club')).toBeInTheDocument()
         expect(screen.queryByText('Create new cycle')).not.toBeInTheDocument()
+        expect(screen.queryByText('Manage Cycle')).not.toBeInTheDocument()
         expect(screen.getByText('Manage Members')).toBeInTheDocument()
+        expect(screen.getByText('Proposal limit')).toBeInTheDocument()
         expect(screen.getByText('Delete club')).toBeInTheDocument()
               
         const settingsCards = [
             screen.getByText('Manage Members').closest('[data-slot="card"]'),
-            screen.getByText('Manage Club').closest('[data-slot="card"]')
+            screen.getByText('Manage Club').closest('[data-slot="card"]'),
+            screen.getByText('Proposal limit').closest('[data-slot="card"]')
         ]
-        expect(new Set(settingsCards).size).toBe(2)
+        expect(new Set(settingsCards).size).toBe(3)
     })
 
     it('handles failure when loading the latest cycle', async () => {
