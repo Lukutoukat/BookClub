@@ -322,14 +322,17 @@ describe('BookclubPage', () => {
 
         expect(screen.getByText('Manage Club')).toBeInTheDocument()
         expect(screen.queryByText('Create new cycle')).not.toBeInTheDocument()
+        expect(screen.queryByText('Manage Cycle')).not.toBeInTheDocument()
         expect(screen.getByText('Manage Members')).toBeInTheDocument()
+        expect(screen.getByText('Proposal limit')).toBeInTheDocument()
         expect(screen.getByText('Delete club')).toBeInTheDocument()
               
         const settingsCards = [
             screen.getByText('Manage Members').closest('[data-slot="card"]'),
-            screen.getByText('Manage Club').closest('[data-slot="card"]')
+            screen.getByText('Manage Club').closest('[data-slot="card"]'),
+            screen.getByText('Proposal limit').closest('[data-slot="card"]')
         ]
-        expect(new Set(settingsCards).size).toBe(1)
+        expect(new Set(settingsCards).size).toBe(3)
     })
 
     it('handles failure when loading the latest cycle', async () => {

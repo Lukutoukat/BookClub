@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import bookclubService from '@/services/bookclubs'
 import { useNotification } from '@/context/NotificationContext.tsx'
 import { getErrorMessage } from '@/lib/errorMessage.ts'
-import { CardContent } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { SectionHeader } from '@/components/SectionHeader'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -65,7 +65,7 @@ if (active) {
 		}
 	}
 	return (
-		<>
+		<Card className="settings-card">
 			<SectionHeader
 				title={t('proposalLimit.title')}
 				description={t('proposalLimit.description')}
@@ -103,7 +103,7 @@ if (active) {
 					</Button>
 				</form>
 			</CardContent>
-		</>
+		</Card>
 	)
 }
 
