@@ -1,4 +1,4 @@
-import {describe, expect, it, vi, beforeEach} from 'vitest'
+import {describe, expect, it, vi, beforeEach, afterEach} from 'vitest'
 import {fireEvent, render, screen, waitFor} from '@/utils/test-utils'
 import userEvent from '@testing-library/user-event'
 import EditEvent from '@/components/EditEvent'
@@ -57,6 +57,10 @@ describe('EditEvent', () => {
         vi.clearAllMocks()
     })
 
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
     it('submits updated event details and notifies its parent', async () => {
         vi.mocked(eventService.update).mockResolvedValue(meetingEvent)
         const onUpdated = vi.fn()
@@ -110,6 +114,54 @@ describe('EditEvent', () => {
                 meetingDate: meetingDate.toISOString()
             })
         })
+    })
+
+    it('disables past calendar days and rejects an existing past meeting date', async () => {
+        const yesterday = dateAtOffset(-1)
+        const user = userEvent.setup()
+
+        render(<EditEvent event={{...meetingEvent, meetingDate: yesterday.toISOString()}} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
+        expect(screen.getByText('Meeting date must be in the future.')).toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', {name: 'Meeting Date'}))
+        expect(screen.getByRole('button', {name: new RegExp(dateButtonName(yesterday))})).toBeDisabled()
+        expect(eventService.update).not.toHaveBeenCalled()
+    })
+
+    it('requires a future time when the meeting is today', async () => {
+        const today = dateAtOffset(0)
+        vi.spyOn(Date, 'now').mockReturnValue(new Date(today).setHours(15, 30))
+        const user = userEvent.setup()
+
+        render(<EditEvent event={{...meetingEvent, meetingDate: today.toISOString()}} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
+        expect(screen.getByText('Meeting date must be in the future.')).toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', {name: 'Meeting Date'}))
+        expect(screen.getByRole('button', {name: new RegExp(dateButtonName(today))})).toBeEnabled()
+        await user.click(screen.getByRole('combobox', {name: 'Hours'}))
+        await user.click(screen.getByRole('option', {name: '16'}))
+        expect(screen.queryByText('Meeting date must be in the future.')).not.toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeEnabled()
+    })
+
+    it('does not save a meeting date that passes while the dialog is open', async () => {
+        const today = dateAtOffset(0)
+        const now = vi.spyOn(Date, 'now').mockReturnValue(new Date(today).setHours(11))
+        const user = userEvent.setup()
+
+        render(<EditEvent event={{...meetingEvent, meetingDate: today.toISOString()}} onUpdated={vi.fn()}/>)
+        await user.click(screen.getByRole('button', {name: 'Edit'}))
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeEnabled()
+        now.mockReturnValue(new Date(today).setHours(12))
+        await user.click(screen.getByRole('button', {name: 'Save Changes'}))
+
+        expect(screen.getAllByText('Meeting date must be in the future.')).toHaveLength(2)
+        expect(screen.getByRole('button', {name: 'Save Changes'})).toBeDisabled()
+        expect(eventService.update).not.toHaveBeenCalled()
     })
 
     it('submits the editable poll end date and options', async () => {

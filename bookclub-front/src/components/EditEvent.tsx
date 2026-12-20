@@ -59,6 +59,7 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
         new Date(event.poll.endsAt).getTime() > Date.now()
     )
     const pollEndIsValid = pollEndsAt !== '' && new Date(pollEndsAt).getTime() > Date.now()
+    const meetingDateIsValid = meetingDate !== '' && new Date(meetingDate).getTime() > Date.now()
     const enteredPollOptions = pollOptions.filter(option => option.date !== '')
     const pollOptionsAreValid = enteredPollOptions.every(option =>
         new Date(option.date).getTime() > new Date(pollEndsAt).getTime()
@@ -78,6 +79,11 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
     }, [event, open])
 
     const handleUpdate = async () => {
+        if (event.poll === null && !(new Date(meetingDate).getTime() > Date.now())) {
+            showError(t('club.events.create.meetingDateInPast'))
+            return
+        }
+
         try {
             await eventService.update(event.id, {
                 title: title.trim(),
@@ -110,7 +116,7 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
     }
 
     const isFormValid = title.trim() !== '' &&
-        (event.poll !== null || meetingDate !== '') &&
+        (event.poll !== null || meetingDateIsValid) &&
         (!canEditPoll || (pollEndIsValid && pollOptionsAreValid && pollOptionsAreComplete))
 
     return (
@@ -163,6 +169,7 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
                                 timeId={`event-date-time-${event.id}`}
                                 timeLabel={pollTimeLabel}
                                 saveLabel={pollSaveLabel}
+                                isDateDisabled={date => date < new Date(new Date().setHours(0, 0, 0, 0))}
                                 onDateSelect={date => setMeetingDate(updateDateTimeLocal(meetingDate, date))}
                                 onTimeChange={time => setMeetingDate(updateDateTimeLocal(
                                     meetingDate,
@@ -170,6 +177,11 @@ const EditEvent = ({ event, onUpdated }: EditEventProps) => {
                                     time
                                 ))}
                             />
+                            {meetingDate !== '' && !meetingDateIsValid && (
+                                <p className="text-sm text-dangerous" role="alert">
+                                    {t('club.events.create.meetingDateInPast')}
+                                </p>
+                            )}
                         </div>
                     )}
                     {canEditPoll && (
