@@ -14,6 +14,7 @@ export type UserCreationRequest = z.infer<typeof userCreationRequestSchema>
 export const passwordChangeRequestSchema = z.object({
     currentPassword: z.string("invalid_current_password").min(1, "invalid_current_password"),
     newPassword: z.string("invalid_password").min(10, "password_too_short")
+        .refine((password) => Buffer.byteLength(password, 'utf8') <= 72, "password_too_long")
 }, "invalid_request")
 
 export type PasswordChangeRequest = z.infer<typeof passwordChangeRequestSchema>
