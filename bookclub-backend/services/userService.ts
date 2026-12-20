@@ -76,10 +76,13 @@ export async function changePassword(
     }
 
     const password_hash = await bcrypt.hash(newPassword, 10)
-    await prisma.user.update({
-        where: { id: userId },
+    const { count } = await prisma.user.updateMany({
+        where: { id: userId, password_hash: user.password_hash },
         data: { password_hash }
     })
+    if (count === 0) {
+        return 'invalid_current_password'
+    }
 
     return 'updated'
 }
