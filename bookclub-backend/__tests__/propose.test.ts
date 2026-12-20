@@ -48,7 +48,8 @@ describe('/api/propose', () => {
     ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
       id: '1',
       email: 'matti@test.com',
-      name: 'matti'
+      name: 'matti',
+      session_version: 0
     })
 	;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({
 		proposalEnd: new Date(Date.now() + 60_000),

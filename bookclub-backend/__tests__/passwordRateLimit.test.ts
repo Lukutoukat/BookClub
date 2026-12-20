@@ -13,7 +13,7 @@ import { changePassword } from '../services/userService.ts'
 
 it('throttles failed password changes without counting successful ones', async () => {
   process.env.SECRET = 'testsecret'
-  ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: '1' })
+  ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: '1', name: 'reader', session_version: 0 })
   const mockChangePassword = changePassword as jest.Mock
   const authorization = 'Bearer ' + jwt.sign({ id: '1' }, process.env.SECRET)
   const passwordChange = {
@@ -21,13 +21,13 @@ it('throttles failed password changes without counting successful ones', async (
     newPassword: 'new-password-123'
   }
 
-  mockChangePassword.mockResolvedValue('updated')
+  mockChangePassword.mockResolvedValue({ sessionVersion: 1 })
   for (let i = 0; i < 6; i++) {
     const response = await request(app)
       .patch('/api/users/password')
       .set('Authorization', authorization)
       .send(passwordChange)
-    expect(response.status).toBe(204)
+    expect(response.status).toBe(200)
   }
 
   mockChangePassword.mockClear().mockResolvedValue('invalid_current_password')
