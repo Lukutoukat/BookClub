@@ -9,6 +9,7 @@ import bookclubmembersService from '@/services/bookclubmembers'
 import {SuggestBook} from '@/components/SuggestBook'
 import CycleHistoryList from '@/components/CycleHistoryList'
 import {BookclubMemberList} from '@/components/BookclubMemberList'
+import ProposalLimitSettings from '@/components/ProposalLimitSettings'
 import {Card, CardContent} from '@/components/ui/card'
 import {SectionHeader} from '@/components/SectionHeader'
 import {type Tab, TabbedColumn} from '@/components/TabbedColumn.tsx'
@@ -252,6 +253,7 @@ const SettingsTab = ( {bookclubId, isAdmin } : SettingsTabProps) => {
 								/>
 							</CardContent>
 						</Card>
+						<ProposalLimitSettings bookclubId={bookclubId} />
 					</div>
 					<Card className="settings-card">
 						<SectionHeader

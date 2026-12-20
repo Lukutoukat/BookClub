@@ -125,14 +125,17 @@ export async function updateCycle(
     return { error: 'Cycle not found', status: 404 as const }
   }
 
-  const nextProposalEnd = proposalEnd ?? new Date(cycle.proposalEnd)
-  const nextVotingEnd = votingEnd ?? new Date(cycle.votingEnd)
+	const nextProposalEnd = proposalEnd ?? (cycle.proposalEnd ? new Date(cycle.proposalEnd) : null)
+	const nextVotingEnd = votingEnd ?? (cycle.votingEnd ? new Date(cycle.votingEnd) : null)
+	
+	if (
+		!nextProposalEnd ||
+		!nextVotingEnd ||
+		Number.isNaN(nextProposalEnd.getTime()) ||
+		Number.isNaN(nextVotingEnd.getTime()) ||
+		nextProposalEnd >= nextVotingEnd
+	) {
 
-  if (
-    Number.isNaN(nextProposalEnd.getTime()) ||
-    Number.isNaN(nextVotingEnd.getTime()) ||
-    nextProposalEnd >= nextVotingEnd
-  ) {
     return {
       error: 'Voting end must be after proposal end!',
       status: 400 as const

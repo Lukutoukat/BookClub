@@ -37,7 +37,6 @@ void i18n
             lookupLocalStorage: 'language',
             caches: [],
         },
-        
         interpolation: {
             escapeValue: false
         }
