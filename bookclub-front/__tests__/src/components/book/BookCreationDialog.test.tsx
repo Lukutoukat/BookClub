@@ -27,8 +27,10 @@ vi.mock('@/components/ui/dialog.tsx', () => ({
         return React.cloneElement(children, {onClick: () => setOpen(true)})
     },
     DialogContent: ({children}: any) => {
-        const {open} = React.useContext(DialogCtx)
-        return open ? <div data-testid="dialog-content">{children}</div> : null
+        const {open, setOpen} = React.useContext(DialogCtx)
+        return open ? <div data-testid="dialog-content" onKeyDown={(event) => {
+            if (event.key === 'Escape') setOpen(false)
+        }}>{children}</div> : null
     },
     DialogHeader: ({children}: any) => <div>{children}</div>,
     DialogTitle: ({children}: any) => <div>{children}</div>,
@@ -149,10 +151,27 @@ describe('BookCreationDialog', () => {
         await us.type(screen.getByLabelText('Book name'), 'My draft')
         await us.click(screen.getByTestId('manual-form'))
         await us.click(screen.getByTestId('manual-form'))
+        await us.click(screen.getByText('Cancel'))
+        await us.keyboard('{Escape}')
+        await us.click(screen.getByTestId('open-dialog'))
 
         expect(onSelectBook).toHaveBeenCalledOnce()
         expect(screen.getByLabelText('Book name')).toHaveValue('My draft')
         await act(async () => resolveSave())
+        expect(screen.queryByTestId('dialog-content')).toBeNull()
+    })
+
+    test('allows dismissal after a save fails', async () => {
+        let rejectSave!: (error: Error) => void
+        const onSelectBook = vi.fn(() => new Promise<void>((_, reject) => { rejectSave = reject }))
+        const {us} = setup(onSelectBook)
+        await us.click(screen.getByTestId('open-dialog'))
+        await us.click(screen.getByTestId('helmet-search'))
+        await us.click(screen.getByText('Cancel'))
+        expect(screen.getByTestId('dialog-content')).toBeDefined()
+
+        await act(async () => rejectSave(new Error('Save failed')))
+        await us.click(screen.getByText('Cancel'))
         expect(screen.queryByTestId('dialog-content')).toBeNull()
     })
 

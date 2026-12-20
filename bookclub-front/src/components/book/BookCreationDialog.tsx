@@ -41,7 +41,9 @@ const BookCreationDialog = ({DialogButton, onSelectBook}: BookCreationDialogProp
     }
 
     return (
-        <Dialog open={open} onOpenChange={setOpen} defaultOpen={true}>
+        <Dialog open={open} onOpenChange={(nextOpen) => {
+            if (!saving.current) setOpen(nextOpen)
+        }} defaultOpen={true}>
             <DialogTrigger asChild>
                 {DialogButton}
             </DialogTrigger>
