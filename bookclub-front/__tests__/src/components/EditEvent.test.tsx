@@ -326,7 +326,9 @@ describe('EditEvent', () => {
         render(<EditEvent event={pollEvent} onUpdated={vi.fn()}/>)
         await user.click(screen.getByRole('button', {name: 'Edit'}))
         await user.click(screen.getByRole('button', {name: 'Add Option'}))
-        expect(screen.getByLabelText('Option 3')).toBeInTheDocument()
+        const thirdOptionPicker = screen.getByRole('button', {name: 'Option 3'})
+        expect(thirdOptionPicker.parentElement).toHaveClass('min-w-0', 'flex-1')
+        expect(screen.getAllByRole('button', {name: 'Remove Option'})[0]).toHaveClass('shrink-0')
 
         const removeButtons = screen.getAllByRole('button', {name: 'Remove Option'})
         await user.click(removeButtons[removeButtons.length - 1])

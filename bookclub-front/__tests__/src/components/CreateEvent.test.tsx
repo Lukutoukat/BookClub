@@ -109,6 +109,11 @@ describe('CreateEvent', () => {
         await selectDate(user, 'Option 2', secondOption)
 
         await user.click(screen.getByRole('button', {name: 'Add Option'}))
+        const thirdOptionPicker = screen.getByRole('button', {name: 'Option 3'})
+        const thirdOptionRow = thirdOptionPicker.parentElement
+        expect(thirdOptionRow).toHaveClass('min-w-0', 'flex-1')
+        expect(screen.getAllByRole('button', {name: 'Remove Option'})[0]).toHaveClass('shrink-0')
+
         await selectDate(user, 'Option 3', thirdOption)
         await user.click(screen.getByRole('combobox', {name: 'Hours'}))
         await user.click(screen.getByRole('option', {name: '14'}))
