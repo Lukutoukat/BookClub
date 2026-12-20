@@ -136,7 +136,7 @@ const AccountSettings = ({ handleLogOut }: AccountSettingsProps) => {
 								{t('settings.account.changePassword')}
 							</Button>
 						</DialogTrigger>
-						<DialogContent>
+						<DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
 							<DialogHeader>
 								<DialogTitle>{t('settings.account.changePassword')}</DialogTitle>
 								<DialogDescription>{t('settings.account.passwordDialogDescription')}</DialogDescription>
