@@ -17,7 +17,7 @@ const defaultResultLimit = 10;
 const defaultLanguages: LanguageCode[] = ["fin", "eng"]
 
 interface HelmetBookSearchProps {
-    onSelectBook: (book: Book) => void
+    onSelectBook: (book: Book) => Promise<boolean>
     resultLimit?: number,
     defaultLanguages?: string[]
 }
@@ -82,9 +82,8 @@ const HelmetBookSearch = ({onSelectBook, resultLimit = defaultResultLimit}: Helm
         setHasMore(true)
     }
 
-    const selectBook = (book: Book) => {
-        onSelectBook(book)
-        reset()
+    const selectBook = async (book: Book) => {
+        if (await onSelectBook(book)) reset()
     }
 
     return (
@@ -205,7 +204,7 @@ const HelmetBookSearch = ({onSelectBook, resultLimit = defaultResultLimit}: Helm
                                 actions={[{id: "select", label: t('books.dialog.helmet.select'), type: "default", Icon: PlusIcon}]}
                                 onAction={(actionId) => {
                                     if (actionId === "select") {
-                                        selectBook(book)
+                                        void selectBook(book)
                                     }
                                 }}
                                 book={book}

@@ -180,14 +180,13 @@ const BookSelector = ({ onBookAdded, bookclubId }: bookSelectorProps) => {
 						) : (
 							<>
 								<CommandEmpty>{t('club.cycle.bookSelector.empty')}</CommandEmpty>
-								<CommandGroup className="mx-0 w-full p-0">
-									<div className="space-y-3">
+								<CommandGroup className="mx-0 flex w-full flex-col gap-3 p-0">
 									{books.map((book) => (
 										<CommandItem
 											key={book.id}
 											value={`${book.name} ${book.author}`}
 											onSelect={() => handleSelect(book.id)}
-											className="mx-0 w-full rounded-xl border border-border bg-card px-4 py-4"
+											className="mx-0 mb-3 w-full rounded-xl border border-border bg-card px-4 py-4 last:mb-0"
 										>
 											<div className="flex flex-1 flex-col w-full min-w-0 gap-0.5 px-0 mx-0">
 												<span className="line-clamp-2 whitespace-normal break-words font-medium text-sm leading-tight px-0 mx-0 w-full">

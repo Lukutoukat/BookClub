@@ -34,8 +34,9 @@ const BooksPage = () => {
             const savedBook = await bookService.create(book)
             setBooks((books) => books.concat(savedBook))
             showSuccess(t('success.bookCreated', {ns: "messages"}))
-        } catch {
+        } catch (error) {
             showError(t('error.api.saveBook', {ns: "messages"}))
+            throw error
         }
     }
 

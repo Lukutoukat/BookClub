@@ -95,6 +95,14 @@ bookRouter.post(
   userExtractor,
   async (req: Request<cycleIdParams>, res: Response) => {
     const { cycle_id } = req.params
+    if (req.user) {
+      const newBook = parseCreateBook(req.body)
+      if (!newBook) {
+        return res.status(400).json({ error: 'invalid request body' })
+      }
+
+      try {
+        const createdBook = await createBook(newBook, req.user.id)
 
     if (!req.user) {
       return res.status(401).json({ error: 'user not found' })

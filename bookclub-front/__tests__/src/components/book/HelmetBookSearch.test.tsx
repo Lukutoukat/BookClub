@@ -1,4 +1,4 @@
-import {render, screen, waitFor} from '@testing-library/react'
+import {act, render, screen, waitFor} from '@testing-library/react'
 import user from '@testing-library/user-event'
 import {describe, test, expect, vi, beforeEach} from 'vitest'
 import HelmetBookSearch from '@/components/book/HelmetBookSearch.tsx'
@@ -91,7 +91,7 @@ const mockBook = (overrides: Partial<GenericBook> = {}): GenericBook =>
 const fetchBooksMock = vi.mocked(fetchBooks)
 
 const setup = (props: Partial<{ resultLimit: number }> = {}) => {
-    const onSelectBook = vi.fn()
+    const onSelectBook = vi.fn().mockResolvedValue(true)
     render(<HelmetBookSearch onSelectBook={onSelectBook} {...props} />)
     return {onSelectBook, us: user.setup()}
 }
@@ -276,6 +276,30 @@ describe('HelmetBookSearch', () => {
             expect((searchInput() as HTMLInputElement).value).toBe('')
             expect(screen.queryByTestId('book-1')).toBeNull()
             expect(screen.getByText('books.dialog.helmet.searchEmpty')).toBeDefined()
+        })
+
+        test('preserves the query and results while saving and after failure, then resets on retry', async () => {
+            const book = mockBook({id: '1', name: 'Dune'})
+            fetchBooksMock.mockResolvedValueOnce({result: [book], error: false} as any)
+            const {onSelectBook, us} = setup()
+            let finishSave!: (success: boolean) => void
+            onSelectBook.mockReturnValueOnce(new Promise<boolean>((resolve) => { finishSave = resolve }))
+
+            await us.type(searchInput(), 'dune')
+            await us.click(searchButton())
+            await waitFor(() => expect(screen.getByTestId('book-1')).toBeDefined())
+            await us.click(screen.getByTestId('select-1'))
+
+            expect(searchInput()).toHaveValue('dune')
+            expect(screen.getByTestId('book-1')).toBeDefined()
+            await act(async () => finishSave(false))
+            expect(searchInput()).toHaveValue('dune')
+            expect(screen.getByTestId('book-1')).toBeDefined()
+
+            await us.click(screen.getByTestId('select-1'))
+            await waitFor(() => expect(screen.queryByTestId('book-1')).toBeNull())
+            expect(onSelectBook).toHaveBeenCalledTimes(2)
+            expect(searchInput()).toHaveValue('')
         })
     })
 

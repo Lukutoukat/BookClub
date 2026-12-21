@@ -8,6 +8,7 @@ import type {SavedBook} from "@/types.ts";
 const mocks = vi.hoisted(() => ({
     showSuccess: vi.fn(),
     showError: vi.fn(),
+    selectionFailed: vi.fn(),
 }))
 
 vi.mock('@/services/books', () => ({
@@ -45,7 +46,7 @@ vi.mock('@/components/book/BookCreationDialog', () => ({
             {DialogButton}
             <button
                 data-testid="trigger-add"
-                onClick={() => onSelectBook({id: 'new-book', name: 'New Book', author: 'A'})}
+                onClick={() => void onSelectBook({id: 'new-book', name: 'New Book', author: 'A'}).catch(mocks.selectionFailed)}
             >
                 add
             </button>
@@ -164,6 +165,7 @@ describe('BooksPage', () => {
         await us.click(screen.getByTestId('trigger-add'))
 
         await waitFor(() => expect(mocks.showError).toHaveBeenCalled())
+        expect(mocks.selectionFailed).toHaveBeenCalledWith(expect.objectContaining({message: 'boom'}))
     })
 
     test('deletes a book and removes it from the list', async () => {

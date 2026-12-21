@@ -44,6 +44,16 @@ describe('BookSelector', () => {
 		render(<BookSelector bookclubId="club1" />)
 
 		const input = screen.getByPlaceholderText('Search saved')
+		const switchButton = screen.getByRole('button', {name: /Switch/i})
+		const inputGroup = input.closest('[data-slot="input-group"]')
+		const command = input.closest('[data-slot="command"]')
+
+		expect(inputGroup).toHaveClass('rounded-xl', 'rounded-l-4xl', 'border-border', 'bg-input/50')
+		expect(switchButton).toHaveAttribute('data-variant', 'outline')
+		expect(switchButton).toHaveClass('rounded-xl', 'rounded-r-4xl', 'border-border')
+		expect(inputGroup?.parentElement?.parentElement).toHaveClass('gap-1')
+		expect(command).toHaveClass('border-0', 'bg-transparent', 'p-0', 'shadow-none')
+
 		await userEvent.click(input)
 
 		await waitFor(() => {
@@ -51,6 +61,15 @@ describe('BookSelector', () => {
 			expect(screen.getByText('1984')).toBeInTheDocument()
 			expect(screen.getByText('To Kill a Mockingbird')).toBeInTheDocument()
 		})
+		const commandGroup = document.querySelector('[data-slot="command-group"]')
+		expect(commandGroup).toHaveClass('flex-col', 'gap-3', 'p-0')
+		const bookItems = screen.getAllByRole('option')
+		expect(bookItems).toHaveLength(3)
+		bookItems.forEach(item => {
+			expect(item).toHaveClass('bg-card', 'border', 'px-4', 'py-4', 'mb-3', 'last:mb-0')
+			expect(item).not.toHaveClass('pl-4', 'pr-0')
+		})
+		expect(document.querySelector('[data-slot="command-list"]')).toHaveClass('bg-background', 'p-3')
 	})
 
 	it('should call getPreviousSuggestions() when swapping to proposedBooks', async () => {

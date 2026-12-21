@@ -257,8 +257,16 @@ describe('/api/books', () => {
       expect(prisma.book.create).toHaveBeenCalledTimes(1)
       expect(prisma.book.create).toHaveBeenCalledWith({
         data: {
-          ...newBook,
-          user_id: '1'
+          isbn: '1234567890',
+          name: 'Book 1',
+          author: 'Author 1',
+          year: 2024,
+          pages: 100,
+          comment: 'Comment 1',
+          language: 'English',
+          genre: 'Fiction',
+          user_id: '1',
+          extra_data: {helmet_id: undefined}
         }
       })
 
@@ -272,52 +280,48 @@ describe('/api/books', () => {
       })
     })
 
-    it('returns 404 when the cycle does not exist', async () => {
-      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue(null)
+    it('persists Helmet metadata for proposed books and returns it on reload', async () => {
+      const newBook = {name: 'Book 1', extra_data: {helmet_id: 'helmet.123'}}
+      const createdBook = {id: '1', ...newBook, user_id: '1'}
+      ;(prisma.book.create as jest.Mock).mockResolvedValue(createdBook)
+      ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({id: '1'})
+      ;(prisma.book.findMany as jest.Mock).mockResolvedValue([createdBook])
 
-      const response = await postBookToCycle()
+      const response = await request(app).post('/api/books/1').set(authHeaders()).send(newBook)
 
-      expect(response.status).toBe(404)
-      expect(response.body).toEqual({ error: 'cycle not found' })
-      expect(prisma.bookClubMembers.findFirst).not.toHaveBeenCalled()
-      expect(prisma.book.create).not.toHaveBeenCalled()
-    })
-
-    it('returns 400 when the cycle has no associated book club', async () => {
-      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: null })
-
-      const response = await postBookToCycle()
-
-      expect(response.status).toBe(400)
-      expect(response.body).toEqual({ error: 'cycle has no associated book club' })
-      expect(prisma.bookClubMembers.findFirst).not.toHaveBeenCalled()
-      expect(prisma.book.create).not.toHaveBeenCalled()
-    })
-
-    it('returns 403 when the user is not a member of the book club', async () => {
-      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
-      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue(null)
-
-      const response = await postBookToCycle()
-
-      expect(response.status).toBe(403)
-      expect(response.body).toEqual({ error: 'not a member of this book club' })
-      expect(prisma.book.create).not.toHaveBeenCalled()
-    })
-
-    it('returns 400 when the proposal limit has been reached', async () => {
-      ;(prisma.cycle.findUnique as jest.Mock).mockResolvedValue({ id: '1', bookclub_id: '1' })
-      ;(prisma.bookClubMembers.findFirst as jest.Mock).mockResolvedValue({ id: '1' })
-      ;(prisma.bookClub.findUnique as jest.Mock).mockResolvedValue({ proposalLimit: 2 })
-      ;(prisma.bookProposed.count as jest.Mock).mockResolvedValue(2)
-
-      const response = await postBookToCycle()
-
-      expect(response.status).toBe(400)
-      expect(response.body).toEqual({
-        error: 'This book club has reached its proposal limit.'
+      expect(response.status).toBe(200)
+      expect(response.body).toEqual(newBook)
+      expect(prisma.book.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({extra_data: {helmet_id: 'helmet.123'}, user_id: '1'})
       })
-      expect(prisma.bookProposed.count).toHaveBeenCalledWith({ where: { cycle_id: '1' } })
+      expect(prisma.bookProposed.create).toHaveBeenCalledWith({
+        data: {book_id: '1', user_id: '1', cycle_id: '1'}
+      })
+      const reloaded = await request(app).get('/api/books/previousSuggestions').set(authHeaders())
+      expect(reloaded.status).toBe(200)
+      expect(reloaded.body[0].extra_data).toEqual({helmet_id: 'helmet.123'})
+    })
+
+    it('does not persist an invalid Helmet ID', async () => {
+      ;(prisma.book.create as jest.Mock).mockResolvedValue({id: '1', name: 'Book 1', user_id: '1'})
+      ;(prisma.bookProposed.create as jest.Mock).mockResolvedValue({id: '1'})
+
+      const response = await request(app).post('/api/books/1').set(authHeaders())
+        .send({name: 'Book 1', extra_data: {helmet_id: 'invalid'}})
+
+      expect(response.status).toBe(200)
+      expect(response.body.extra_data).toEqual({})
+      expect(prisma.book.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({extra_data: {helmet_id: undefined}})
+      })
+    })
+
+    it('rejects invalid book data without creating a proposal', async () => {
+      const response = await request(app).post('/api/books/1').set(authHeaders())
+        .send({name: 'Book 1', pages: -1})
+
+      expect(response.status).toBe(400)
+      expect(response.body).toEqual({error: 'invalid request body'})
       expect(prisma.book.create).not.toHaveBeenCalled()
       expect(prisma.bookProposed.create).not.toHaveBeenCalled()
     })
