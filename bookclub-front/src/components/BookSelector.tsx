@@ -200,6 +200,7 @@ const BookSelector = ({ onBookAdded, bookclubId }: bookSelectorProps) => {
 											</div>
 										</CommandItem>
 									))}
+									</div>
 								</CommandGroup>
 							</>
 						)}

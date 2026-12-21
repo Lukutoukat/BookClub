@@ -45,3 +45,28 @@ test('requestDeletion returns false when status is not 200', async () => {
 
 	expect(result).toBe(false)
 })
+
+test('changePassword replaces the active token with the refreshed token', async () => {
+	localStorage.setItem('loggedBookappToken', 'old-token')
+	mockedAxios.patch.mockResolvedValueOnce({ data: { token: 'new-token' } })
+	const passwords = { currentPassword: 'old-password', newPassword: 'new-password' }
+
+	await users.changePassword(passwords)
+
+	expect(mockedAxios.patch).toHaveBeenCalledWith('/api/users/password', passwords, {
+		headers: { Authorization: ['Bearer', 'old-token'].join(' ') }
+	})
+	expect(localStorage.getItem('loggedBookappToken')).toBe('new-token')
+})
+
+test('changePassword does not restore a session after logout', async () => {
+	localStorage.setItem('loggedBookappToken', 'old-token')
+	mockedAxios.patch.mockImplementationOnce(async () => {
+		localStorage.removeItem('loggedBookappToken')
+		return { data: { token: 'new-token' } }
+	})
+
+	await users.changePassword({ currentPassword: 'old-password', newPassword: 'new-password' })
+
+	expect(localStorage.getItem('loggedBookappToken')).toBeNull()
+})

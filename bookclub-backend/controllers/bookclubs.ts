@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from 'express'
+import * as z from 'zod'
 import { prisma } from '../db.ts'
 import userExtractor from '../middleware/userExtractor.ts'
 import {generateInviteCode, getClub, isClubAdmin, refreshClubInviteCode} from "../services/clubService.ts";
@@ -11,12 +12,22 @@ interface BookClub {
   invite_code?: string | null
   status?: number | null
   owner_id?: string | null
+  proposalLimit?: number | null
 }
 
 interface StrippedBookClub {
   id: string,
   name: string,
 }
+
+const proposalLimitRequestSchema = z.object({
+  proposalLimit: z.number()
+    .int()
+    .safe()
+    .min(1)
+    .max(2_147_483_647)
+    .nullable()
+})
 
 
 /**
@@ -123,6 +134,48 @@ bookClubRouter.get('/:id', userExtractor, async (req: Request, res: Response) =>
     res.status(500).json({ error: 'database error' })
   }
   return
+})
+
+/**
+ * PATCH '/:id/proposal-limit'
+ * Updates the proposal limit for a book club. Only club admins may update it.
+ */
+bookClubRouter.patch('/:id/proposal-limit', userExtractor, async (req: Request<{ id: string }>, res: Response) => {
+  if (!req.user) {
+    res.status(401).json({ error: 'Missing user' })
+    return
+  }
+
+  const id = req.params.id
+  const parsedBody = proposalLimitRequestSchema.safeParse(req.body)
+  if (!parsedBody.success) {
+    res.status(400).json({ error: 'Proposal limit must be a positive whole number or null.' })
+    return
+  }
+
+  const { proposalLimit } = parsedBody.data
+
+  try {
+    const club = await prisma.bookClub.findUnique({ where: { id } })
+    if (!club) {
+      res.status(404).json({ error: 'Unknown club' })
+      return
+    }
+    const isAdmin = await isClubAdmin(req.user.id, id)
+    if (!isAdmin) {
+      res.status(403).json({ error: 'Must be an admin of the club to change the proposal limit' })
+      return
+    }
+
+    const updated = await prisma.bookClub.update({
+      where: { id },
+      data: { proposalLimit }
+    })
+    res.status(200).json(updated)
+  } catch (error) {
+    console.error('PATCH /api/bookclubs/:id/proposal-limit error:', error)
+    res.status(500).json({ error: 'database error' })
+  }
 })
 
 /**

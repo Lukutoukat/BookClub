@@ -17,10 +17,12 @@ interface ButtonDialogProps {
 	children?: ReactNode
 	buttonText?: string
 	buttonTitle?: string
+	buttonAriaLabel?: string
 	alertDialogText?: string
 	alertDialogDescription?: string
 	alertDialogCancelText?: string
 	alertDialogContinueText?: string
+	alertDialogContinueVariant?: React.ComponentProps<typeof Button>['variant']
 	//eslint-disable-next-line
 	buttonOnClick?: any
 	buttonVariant?:
@@ -55,10 +57,12 @@ export function ButtonDialog({
 	children,
 	buttonText,
 	buttonTitle,
+	buttonAriaLabel,
 	alertDialogText,
 	alertDialogDescription,
 	alertDialogCancelText,
 	alertDialogContinueText,
+	alertDialogContinueVariant,
 	buttonOnClick,
 	buttonVariant = 'default',
 	disabled,
@@ -69,7 +73,7 @@ export function ButtonDialog({
 	return (
 		<AlertDialog>
 			<AlertDialogTrigger asChild>
-				<Button className={buttonClassName} variant={buttonVariant} title={buttonTitle}>
+				<Button className={buttonClassName} variant={buttonVariant} title={buttonTitle} aria-label={buttonAriaLabel}>
 					{buttonText ?? t('defaults.buttonText')}
 					{children ?? null}
 				</Button>
@@ -89,6 +93,7 @@ export function ButtonDialog({
 						title={t('actions.continue')} // eslint-disable-next-line
 						onClick={buttonOnClick}
 						disabled={disabled}
+						variant={alertDialogContinueVariant}
 					>
 						{alertDialogContinueText ?? t('actions.continue')}
 					</AlertDialogAction>

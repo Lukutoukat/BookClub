@@ -69,6 +69,10 @@ BookClubApp is developed for all readers, who are looking for a way to manage th
 	npx prisma generate
 	```
 
+	Apply database migrations with `npx prisma migrate deploy` before starting the updated backend.
+	Deploy the backend and frontend together: password changes now return a refreshed token and
+	invalidate all previously issued tokens for that account.
+
 6. **Run the Application with Docker**
 
     ```bash

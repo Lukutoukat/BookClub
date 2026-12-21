@@ -77,7 +77,7 @@ describe('LoginPage', () => {
 		})
 
 		test('shows error message on wrong input', async () => {
-		  	const loginSpy = vi.spyOn(LoginService, 'login')
+			const loginSpy = vi.spyOn(LoginService, 'login')
 			loginSpy.mockRejectedValue(new Error('Request failed'))
 
 			const userSession = user.setup()

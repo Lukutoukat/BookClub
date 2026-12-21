@@ -21,6 +21,8 @@ Keep frontend and backend changes isolated to the relevant package unless an API
 - Treat user input and all external request data as untrusted; validate it at API boundaries.
 - Preserve accessibility in UI changes: use semantic elements, labels, keyboard support, and visible focus states.
 - Update documentation when commands, environment variables, API behavior, or deployment steps change.
+- When working with tests, run only the relevant test suites for the changes you are making to save time and resources.
+- For end-to-end tests, run only chromium initially to save resources, run other browsers only on demand.
 
 ## Frontend instructions (`bookclub-front`)
 
